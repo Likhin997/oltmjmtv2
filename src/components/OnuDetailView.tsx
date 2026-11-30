@@ -884,17 +884,46 @@ Username:              ${onu.pppoe_username || onu.customer_name || onu.serial_n
     }
   };
 
-  // Automatically fetch real-time status, traffic, signal & MikroTik WAN IP when viewing this ONU
+  // Fast-path real-time optical power & status check via Persistent VTY Pool (~200-500ms)
+  const pollFastSignal = async (includeWanIp = false, isBackground = true) => {
+    if (!onu.is_authorized || !onu.onu_index || onu.onu_index <= 0) return;
+    try {
+      const resp = await fetch(`/api/onus/${onu.id}/fast-signal`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(isBackground ? { 'X-Background-Poll': '1' } : {}),
+        },
+        body: JSON.stringify({ includeWanIp }),
+      });
+      const data = await resp.json();
+      if (data && data.ok && data.updatedFields) {
+        if (data.onlineDuration && data.onlineDuration !== '0000h:00m:00s') {
+          setOnlineDuration(data.onlineDuration);
+        }
+        void onExecuteAction(
+          onu.id,
+          'POLL_SIGNAL',
+          `show pon power attenuation ${data.onuInterface || onuInterface}`,
+          data.updatedFields
+        );
+      }
+    } catch {
+      // Silent fallback on transient network/VTY skip
+    }
+  };
+
+  // Automatically fetch stored charts immediately + fast-path optical signal & WAN IP on open
   useEffect(() => {
     void fetchStoredTelemetry();
-    void pollLiveOnuStatusAndWanIp(false);
+    void pollFastSignal(true, false);
   }, [onu.id, onuInterface]);
 
-  // Continuous real-time polling for Traffic & Signal History (5s when LIVE!, 15s default)
+  // Continuous real-time polling for Signal & Status (5s when LIVE!, 15s default) via 2-command fast-signal
   useEffect(() => {
     const intervalMs = livePolling ? 5000 : 15000;
     const timer = setInterval(() => {
-      void pollLiveOnuStatusAndWanIp(false);
+      void pollFastSignal(false, true);
     }, intervalMs);
     return () => clearInterval(timer);
   }, [livePolling, onu.id, onuInterface]);
@@ -906,7 +935,7 @@ Username:              ${onu.pppoe_username || onu.customer_name || onu.serial_n
   const handleRefreshWanIp = async () => {
     setRefreshingWanIp(true);
     try {
-      await pollLiveOnuStatusAndWanIp(true);
+      await pollFastSignal(true, false);
     } finally {
       setRefreshingWanIp(false);
     }

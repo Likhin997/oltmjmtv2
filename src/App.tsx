@@ -89,8 +89,15 @@ import {
   Building2,
   ShieldAlert,
   ArrowLeft,
+  Zap,
 } from 'lucide-react';
 import { TenantManagerView } from './components/TenantManagerView';
+import { GlobalCommandPalette } from './components/GlobalCommandPalette';
+import { QuickAuthorizeDrawer } from './components/QuickAuthorizeDrawer';
+import {
+  EngineMonitorDrawer,
+  type OnuOpticalAlertItem,
+} from './components/EngineMonitorDrawer';
 
 import {
   AUTH_SESSION_TOKEN_KEY,
@@ -597,6 +604,251 @@ export default function App() {
       }
     };
   }, [db, dbLoaded, loggedInUserId]);
+
+  // 2b. Phase 2 Real-Time SSE Push Stream (/api/events) — live optical signal patching & uncfg ONU updates across tabs
+  useEffect(() => {
+    if (!dbLoaded || !loggedInUserId || typeof EventSource === 'undefined') return;
+    let disposed = false;
+    let es: EventSource | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
+
+    const connectSse = async () => {
+      if (disposed) return;
+      try {
+        let streamUrl = '/api/events';
+        try {
+          const ticketRes = await fetch('/api/events/ticket', {
+            method: 'POST',
+            headers: { 'X-Background-Poll': '1' },
+          });
+          if (ticketRes.ok) {
+            const ticketJson = (await ticketRes.json()) as { ok?: boolean; ticket?: string };
+            if (ticketJson?.ok && ticketJson.ticket) {
+              streamUrl = `/api/events?ticket=${encodeURIComponent(ticketJson.ticket)}`;
+            }
+          }
+        } catch {
+          // Fallback to HttpOnly cookie auth on same-origin
+        }
+
+        if (disposed) return;
+        const source = new EventSource(streamUrl);
+        es = source;
+
+        source.addEventListener('connected', () => {
+          attempt = 0;
+          setSseConnected(true);
+        });
+
+        source.addEventListener('onu_signal_updated', (ev) => {
+          try {
+            const payload = JSON.parse((ev as MessageEvent).data) as {
+              onuId?: number;
+              updatedFields?: Partial<OnuRecord>;
+            };
+            if (!payload?.onuId || !payload.updatedFields) return;
+            skipNextServerSyncRef.current = true;
+            setDb((prev) => {
+              let changed = false;
+              const nextOnus = prev.onus.map((u) => {
+                if (u.id !== payload.onuId) return u;
+                changed = true;
+                return { ...u, ...payload.updatedFields };
+              });
+              return changed ? { ...prev, onus: nextOnus } : prev;
+            });
+          } catch {
+            // ignore malformed SSE payload
+          }
+        });
+
+        source.addEventListener('uncfg_discovered', (ev) => {
+          try {
+            const payload = JSON.parse((ev as MessageEvent).data) as {
+              oltId?: number;
+              uncfgOnus?: OnuRecord[];
+            };
+            if (!payload?.oltId || !Array.isArray(payload.uncfgOnus)) return;
+            const targetOltId = payload.oltId;
+            const incomingUncfg = payload.uncfgOnus;
+            const incomingSns = new Set(
+              incomingUncfg.map((u) => String(u.serial_number || '').trim().toUpperCase())
+            );
+            skipNextServerSyncRef.current = true;
+            setDb((prev) => {
+              const preserved = prev.onus.filter((u) => {
+                if (u.olt_id !== targetOltId) return true;
+                if (!u.is_authorized) return false;
+                const sn = String(u.serial_number || '').trim().toUpperCase();
+                return !incomingSns.has(sn);
+              });
+              return { ...prev, onus: [...preserved, ...incomingUncfg] };
+            });
+          } catch {
+            // ignore malformed SSE payload
+          }
+        });
+
+        source.addEventListener('onu_alert', (ev) => {
+          try {
+            const payload = JSON.parse((ev as MessageEvent).data) as {
+              alert?: OnuOpticalAlertItem;
+            };
+            const alertItem = payload?.alert;
+            if (!alertItem) return;
+            setLiveOpticalAlerts((prev) =>
+              [alertItem, ...prev.filter((x) => x.id !== alertItem.id)].slice(0, 50)
+            );
+            if (alertItem.kind === 'LOS' || alertItem.kind === 'LOW_SIGNAL') {
+              showToast(`⚠ ${alertItem.message}`);
+            }
+          } catch {
+            // ignore malformed alert payload
+          }
+        });
+
+        source.onerror = () => {
+          setSseConnected(false);
+          source.close();
+          if (es === source) es = null;
+          if (disposed) return;
+          attempt = Math.min(attempt + 1, 4);
+          const backoffMs = attempt === 1 ? 3000 : attempt === 2 ? 6000 : attempt === 3 ? 15000 : 30000;
+          reconnectTimer = setTimeout(() => {
+            void connectSse();
+          }, backoffMs);
+        };
+      } catch {
+        if (!disposed) {
+          reconnectTimer = setTimeout(() => {
+            void connectSse();
+          }, 10000);
+        }
+      }
+    };
+
+    void connectSse();
+
+    return () => {
+      disposed = true;
+      setSseConnected(false);
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (es) es.close();
+    };
+  }, [dbLoaded, loggedInUserId]);
+
+  // Phase 3 & 4 SmartOLT UX State: Command Palette (Ctrl+K), Quick Authorize, Fast Signal & Engine Monitor
+  const [sseConnected, setSseConnected] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [engineMonitorOpen, setEngineMonitorOpen] = useState(false);
+  const [liveOpticalAlerts, setLiveOpticalAlerts] = useState<OnuOpticalAlertItem[]>([]);
+  const [quickAuthorizingOnu, setQuickAuthorizingOnu] = useState<OnuRecord | null>(null);
+  const [checkingSignalOnuId, setCheckingSignalOnuId] = useState<number | null>(null);
+  const [isBatchCheckingSignals, setIsBatchCheckingSignals] = useState(false);
+  const [copiedSnOnuId, setCopiedSnOnuId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!loggedInUserId) return;
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onGlobalKey);
+    return () => window.removeEventListener('keydown', onGlobalKey);
+  }, [loggedInUserId]);
+
+  const handleQuickSignalCheck = useCallback(
+    async (onu: OnuRecord, options?: { silentToast?: boolean }) => {
+      if (!onu.is_authorized || !onu.onu_index) return;
+      setCheckingSignalOnuId(onu.id);
+      try {
+        const resp = await fetch(`/api/onus/${onu.id}/fast-signal`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ includeWanIp: true }),
+        });
+        const data = await resp.json();
+        if (data?.ok && data.updatedFields) {
+          skipNextServerSyncRef.current = true;
+          setDb((prev) => ({
+            ...prev,
+            onus: prev.onus.map((u) =>
+              u.id === onu.id ? { ...u, ...data.updatedFields } : u
+            ),
+          }));
+          if (!options?.silentToast) {
+            const rx = data.updatedFields.onu_rx_dbm;
+            const rxLabel = typeof rx === 'number' ? `${rx.toFixed(2)} dBm` : data.updatedFields.phase_state || 'N/A';
+            const ipLabel = data.updatedFields.ip_address ? ` · IP ${data.updatedFields.ip_address}` : '';
+            const msLabel = typeof data.durationMs === 'number' ? ` (${data.durationMs}ms)` : '';
+            showToast(`⚡ ${onu.customer_name || onu.serial_number}: ${rxLabel}${ipLabel}${msLabel}`);
+          }
+        } else if (!options?.silentToast) {
+          showToast(`⚠ Gagal cek sinyal ${onu.serial_number}: ${data?.error || 'OLT tidak merespons'}`);
+        }
+      } catch (err) {
+        if (!options?.silentToast) {
+          showToast(`⚠ Error cek sinyal: ${(err as Error).message}`);
+        }
+      } finally {
+        setCheckingSignalOnuId((curr) => (curr === onu.id ? null : curr));
+      }
+    },
+    []
+  );
+
+  const handleBatchCheckPageSignals = useCallback(
+    async (targetOnus: OnuRecord[]) => {
+      if (isBatchCheckingSignals || targetOnus.length === 0) return;
+      const eligible = targetOnus.filter((u) => u.is_authorized && u.onu_index).slice(0, 15);
+      if (eligible.length === 0) return;
+      setIsBatchCheckingSignals(true);
+      showToast(`⚡ Mengecek sinyal optik ${eligible.length} ONU di halaman ini...`);
+      let okCount = 0;
+      for (const item of eligible) {
+        try {
+          setCheckingSignalOnuId(item.id);
+          const resp = await fetch(`/api/onus/${item.id}/fast-signal`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Background-Poll': '1' },
+            body: JSON.stringify({ includeWanIp: false }),
+          });
+          const data = await resp.json();
+          if (data?.ok && data.updatedFields) {
+            okCount++;
+            skipNextServerSyncRef.current = true;
+            setDb((prev) => ({
+              ...prev,
+              onus: prev.onus.map((u) =>
+                u.id === item.id ? { ...u, ...data.updatedFields } : u
+              ),
+            }));
+          }
+        } catch {
+          // continue next ONU
+        }
+      }
+      setCheckingSignalOnuId(null);
+      setIsBatchCheckingSignals(false);
+      showToast(`✓ Cek sinyal selesai: ${okCount}/${eligible.length} ONU diperbarui.`);
+    },
+    [isBatchCheckingSignals]
+  );
+
+  const handleCopyOnuSn = useCallback((onu: OnuRecord) => {
+    try {
+      void navigator.clipboard?.writeText(onu.serial_number);
+    } catch {
+      // ignore clipboard error
+    }
+    setCopiedSnOnuId(onu.id);
+    setTimeout(() => {
+      setCopiedSnOnuId((curr) => (curr === onu.id ? null : curr));
+    }, 1400);
+  }, []);
 
   const [activeView, setActiveView] = useState<NavigationView>('DASHBOARD');
   const [selectedOltId, setSelectedOltId] = useState<number>(1);
@@ -5771,6 +6023,47 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCommandPaletteOpen(true)}
+                title="Pencarian Cepat ONU, SN, PPPoE, IP, atau OLT (Ctrl+K)"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/90 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white whitespace-nowrap shrink-0"
+              >
+                <Search className="h-3.5 w-3.5 text-sky-400" />
+                <span className="hidden sm:inline">Quick Search</span>
+                <kbd className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                  Ctrl+K
+                </kbd>
+              </button>
+              {!isViewerUser && (
+                <button
+                  type="button"
+                  onClick={() => setEngineMonitorOpen(true)}
+                  title="Monitor Background OLT Scheduler, VTY Session Pool & Optical/LOS Alerts"
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap shrink-0 ${
+                    liveOpticalAlerts.some((a) => a.kind === 'LOS' || a.kind === 'LOW_SIGNAL')
+                      ? 'border-amber-500/45 bg-amber-950/40 text-amber-300 hover:bg-amber-900/50'
+                      : 'border-slate-700/90 bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  <Activity className="h-3.5 w-3.5 text-sky-400" />
+                  <span className="hidden md:inline">Engine</span>
+                  {liveOpticalAlerts.length > 0 && (
+                    <span className="font-mono text-[11px] font-semibold tabular-nums text-amber-300">
+                      ({liveOpticalAlerts.length})
+                    </span>
+                  )}
+                </button>
+              )}
+              {sseConnected && (
+                <span
+                  title="Real-time SSE telemetry aktif"
+                  className="hidden items-center gap-1.5 text-[11px] font-medium text-emerald-400 xl:inline-flex whitespace-nowrap shrink-0"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span>Live</span>
+                </span>
+              )}
               {isViewerUser && (
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-950/40 px-3 py-1.5 text-xs font-semibold text-amber-300">
                   Mode Viewer (Hanya Lihat)
@@ -6638,13 +6931,21 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                           )}
                                           <button
                                             type="button"
+                                            onClick={() => setQuickAuthorizingOnu(u)}
+                                            className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500"
+                                          >
+                                            <Zap className="h-3.5 w-3.5" />
+                                            <span>Quick Auth</span>
+                                          </button>
+                                          <button
+                                            type="button"
                                             onClick={() => {
                                               setAuthorizingOnu(u);
                                               setActiveView('AUTHORIZE_FORM');
                                             }}
-                                            className="rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-sky-500"
+                                            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white"
                                           >
-                                            Authorize
+                                            Full Form
                                           </button>
                                         </div>
                                       ) : (
@@ -6760,13 +7061,23 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                               )}
                                               <button
                                                 type="button"
+                                                onClick={() => setQuickAuthorizingOnu(u)}
+                                                title="1-Klik Quick Authorize dengan preset OLT terakhir"
+                                                className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 cursor-pointer whitespace-nowrap"
+                                              >
+                                                <Zap className="h-3.5 w-3.5" />
+                                                <span>Quick Auth</span>
+                                              </button>
+                                              <button
+                                                type="button"
                                                 onClick={() => {
                                                   setAuthorizingOnu(u);
                                                   setActiveView('AUTHORIZE_FORM');
                                                 }}
-                                                className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500 cursor-pointer"
+                                                title="Buka form otorisasi lengkap (TR-069, WiFi, Hotspot, Static IP)"
+                                                className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white cursor-pointer whitespace-nowrap"
                                               >
-                                                Authorize
+                                                Full Form
                                               </button>
                                             </div>
                                           ) : (
@@ -7212,8 +7523,28 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   )}
                 </div>
               </div>
-              <div className="font-mono text-[11px]">
-                {paginatedConfiguredOnus.length} of {filteredConfiguredOnus.length} ONUs
+              <div className="flex items-center gap-3">
+                {paginatedConfiguredOnus.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={isBatchCheckingSignals}
+                    onClick={() => void handleBatchCheckPageSignals(paginatedConfiguredOnus)}
+                    title="Cek redaman optik real-time hingga 15 ONU pada halaman ini via Fast Signal Pool"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-300 transition hover:bg-sky-600 hover:text-white disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {isBatchCheckingSignals ? (
+                      <RefreshCw className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Zap className="h-3 w-3" />
+                    )}
+                    <span>
+                      {isBatchCheckingSignals ? 'Cek Sinyal...' : 'Cek Sinyal (Page)'}
+                    </span>
+                  </button>
+                )}
+                <div className="font-mono text-[11px] tabular-nums">
+                  {paginatedConfiguredOnus.length} of {filteredConfiguredOnus.length} ONUs
+                </div>
               </div>
             </div>
 
@@ -7291,9 +7622,25 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         {sp ? ` · ${sp.name}` : ''}
                         {vl ? ` · VLAN ${vl.vlan_id}` : ''}
                       </span>
-                      <span className="shrink-0 font-medium text-sky-400">
-                        Detail →
-                      </span>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={checkingSignalOnuId === o.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleQuickSignalCheck(o);
+                          }}
+                          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-medium text-sky-300 hover:bg-sky-600 hover:text-white disabled:opacity-50"
+                        >
+                          {checkingSignalOnuId === o.id ? (
+                            <RefreshCw className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Zap className="h-3 w-3" />
+                          )}
+                          <span>Signal</span>
+                        </button>
+                        <span className="font-medium text-sky-400">Detail →</span>
+                      </div>
                     </div>
                   </div>
                 );
@@ -7368,16 +7715,32 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     return (
                       <tr key={o.id} className="hover:bg-slate-800/40">
                         <td className="px-3 py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedOnuId(o.id);
-                              setActiveView('ONU_DETAIL');
-                            }}
-                            className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-500"
-                          >
-                            View
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedOnuId(o.id);
+                                setActiveView('ONU_DETAIL');
+                              }}
+                              className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-500"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              disabled={checkingSignalOnuId === o.id}
+                              onClick={() => void handleQuickSignalCheck(o)}
+                              title="Cek sinyal optik & WAN IP instan (~200-400ms)"
+                              aria-label={`Cek sinyal ${o.serial_number}`}
+                              className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/90 p-1.5 text-sky-300 transition hover:border-sky-500/60 hover:bg-sky-600 hover:text-white disabled:opacity-50"
+                            >
+                              {checkingSignalOnuId === o.id ? (
+                                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Zap className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
                         </td>
                         <td className="px-2 py-2.5">
                           {o.phase_state === 'working' ? (
@@ -7409,13 +7772,25 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               setSelectedOnuId(o.id);
                               setActiveView('ONU_DETAIL');
                             }}
-                            className="hover:text-sky-400 hover:underline"
+                            className="hover:text-sky-400 hover:underline text-left"
                           >
                             {o.customer_name}
                           </button>
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-slate-300">
-                          {o.serial_number}
+                        <td className="px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyOnuSn(o)}
+                            title="Klik untuk salin Serial Number"
+                            className="group/sn inline-flex items-center gap-1.5 hover:text-white"
+                          >
+                            <span>{o.serial_number}</span>
+                            {copiedSnOnuId === o.id ? (
+                              <Check className="h-3 w-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-3 w-3 text-slate-600 opacity-0 transition group-hover/sn:opacity-100" />
+                            )}
+                          </button>
                         </td>
                         <td className="px-2 py-2.5 font-mono text-white">
                           {o.olt_id}
@@ -14537,6 +14912,59 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           <span>Menu</span>
         </button>
       </nav>
+
+      {/* Phase 3: Global Instant Command Palette (Ctrl+K) */}
+      <GlobalCommandPalette
+        open={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        configuredOnus={configuredOnus}
+        unconfiguredOnus={unconfiguredOnus}
+        olts={visibleOlts}
+        isViewerUser={isViewerUser}
+        checkingSignalOnuId={checkingSignalOnuId}
+        onSelectOnu={(onuId) => {
+          setSelectedOnuId(onuId);
+          setActiveView('ONU_DETAIL');
+        }}
+        onQuickSignalCheck={(onu) => void handleQuickSignalCheck(onu)}
+        onQuickAuthorizeOnu={(onu) => setQuickAuthorizingOnu(onu)}
+        onSelectOlt={(oltId) => {
+          setSelectedOltId(oltId);
+          setInitialOltTab('OLT_DETAILS');
+          setActiveView('OLT_DETAIL');
+        }}
+        onNavigateView={(view) => setActiveView(view)}
+      />
+
+      {/* Phase 3: 1-Click Quick Authorize Slide-Over Drawer */}
+      <QuickAuthorizeDrawer
+        onu={quickAuthorizingOnu}
+        db={db}
+        onClose={() => setQuickAuthorizingOnu(null)}
+        onOpenFullForm={(onu) => {
+          setAuthorizingOnu(onu);
+          setActiveView('AUTHORIZE_FORM');
+        }}
+        onConfirmAuthorize={handleConfirmAuthorize}
+      />
+
+      {/* Phase 4: Background OLT Scheduler, VTY Pool & Optical Alert Monitor */}
+      <EngineMonitorDrawer
+        open={engineMonitorOpen}
+        onClose={() => setEngineMonitorOpen(false)}
+        canControlScheduler={
+          currentUser?.role === 'ADMIN' ||
+          currentUser?.role === 'SUPERADMIN' ||
+          currentUser?.role === 'OPERATOR'
+        }
+        liveAlerts={liveOpticalAlerts}
+        onSyncAlerts={setLiveOpticalAlerts}
+        onSelectOnu={(onuId) => {
+          setSelectedOnuId(onuId);
+          setActiveView('ONU_DETAIL');
+        }}
+        onToast={showToast}
+      />
     </div>
   );
 }

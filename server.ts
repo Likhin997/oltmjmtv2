@@ -42,6 +42,10 @@ import {
   parseZteMultiInterfaceTraffic,
   findNextAvailableOnuIndex,
 } from './src/services/oltEngine.js';
+import { OltSessionPool, TelnetJobPriority } from './server/olt/OltSessionPool.js';
+import { OnuIndexStore } from './server/db/OnuIndexStore.js';
+import { sseEventHub } from './server/realtime/SseEventHub.js';
+import { OltBackgroundScheduler } from './server/jobs/OltBackgroundScheduler.js';
 
 function isOltSlotEpon(
   state: Pick<SmartOltDatabaseState, 'olt_cards' | 'pon_ports' | 'olts'>,
@@ -478,6 +482,9 @@ try {
   // ignore index migration warning
 }
 
+// Phase 2: Indexed relational SQLite store for sub-5ms ONU pagination, KPI summary, and log search
+const onuIndexStore = new OnuIndexStore(sqliteDb);
+
 const POSTGRES_SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS smartolt_relational_store (
     store_key VARCHAR(64) PRIMARY KEY,
@@ -626,6 +633,17 @@ const POSTGRES_SCHEMA_SQL = `
     page_title VARCHAR(200) NOT NULL DEFAULT '',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
+
+  CREATE INDEX IF NOT EXISTS idx_onus_olt_auth_phase
+    ON onus (olt_id, is_authorized, phase_state);
+  CREATE INDEX IF NOT EXISTS idx_onus_sn
+    ON onus (serial_number);
+  CREATE INDEX IF NOT EXISTS idx_onus_rx
+    ON onus (onu_rx_dbm) WHERE is_authorized = TRUE;
+  CREATE INDEX IF NOT EXISTS idx_prov_logs_olt_id
+    ON provisioning_logs (olt_id, id DESC);
+  CREATE INDEX IF NOT EXISTS idx_onu_telemetry_onu_time
+    ON onu_telemetry_samples (onu_id, recorded_at DESC);
 `;
 
 function formatPgError(err: unknown): string {
@@ -1664,7 +1682,7 @@ async function saveDatabaseState(
   // Serialize ONCE (avoid double JSON.stringify + JSON.parse of 10,000+ ONUs)
   const payload = JSON.stringify(boundedState);
   memoryStatesByTenant.set(tenantId, boundedState);
-  bumpTenantStateVersion(tenantId);
+  const nextStateVersion = bumpTenantStateVersion(tenantId);
   const now = new Date().toISOString();
 
   // 1. Write synchronously to SQLite WAL first so local persistence is instant
@@ -1676,9 +1694,15 @@ async function saveDatabaseState(
          ON CONFLICT(store_key) DO UPDATE SET json_payload = excluded.json_payload, updated_at = excluded.updated_at`
       )
       .run(storeKey, payload, now);
+    onuIndexStore.syncState(tenantId, boundedState);
   } catch (err) {
     console.warn('[SQLite Save Warning]:', (err as Error).message);
   }
+
+  sseEventHub.broadcast(tenantId, 'state_version', {
+    version: nextStateVersion,
+    updatedAt: now,
+  });
 
   // 2. Persist JSON payload to PostgreSQL immediately, and coalesce relational table mirror in background
   if (pgPool && pgConnected) {
@@ -2476,6 +2500,28 @@ function runRawTelnetSession(params: {
   });
 }
 
+const oltSessionPool = new OltSessionPool(
+  normalizeCliCommandsForExecution,
+  (endpointKey, reachable) => {
+    const nowTs = Date.now();
+    if (reachable) {
+      oltLastReachableAt.set(endpointKey, nowTs);
+      oltTcpProbeCache.set(endpointKey, { ok: true, checkedAt: nowTs });
+    } else {
+      oltTcpProbeCache.set(endpointKey, { ok: false, checkedAt: nowTs });
+    }
+  }
+);
+
+process.once('SIGINT', () => {
+  oltBackgroundScheduler?.stop();
+  oltSessionPool.closeAllSessions();
+});
+process.once('SIGTERM', () => {
+  oltBackgroundScheduler?.stop();
+  oltSessionPool.closeAllSessions();
+});
+
 async function executeTelnetSession(params: {
   host: string;
   port: number;
@@ -2485,6 +2531,7 @@ async function executeTelnetSession(params: {
   commands: string[];
   timeoutMs?: number;
   isBackground?: boolean;
+  priority?: TelnetJobPriority;
 }): Promise<{
   ok: boolean;
   reachable: boolean;
@@ -2493,107 +2540,12 @@ async function executeTelnetSession(params: {
   durationMs: number;
   error?: string;
   skipped?: boolean;
+  reusedSession?: boolean;
 }> {
-  const endpointKey = getOltEndpointKey(params.host, params.port);
-  const credKey = getOltCredKey(params.host, params.port, params.username);
-  const now = Date.now();
-
-  // 1. Circuit breaker: saat OLT sedang cooldown (max-session / user locked / auth fail),
-  //    skip polling background agar tidak memperpanjang blokir akun OLT!
-  const cooldown = oltAuthCooldownMap.get(credKey);
-  if (cooldown) {
-    if (cooldown.until > now) {
-      if (params.isBackground) {
-        const remainingSec = Math.ceil((cooldown.until - now) / 1000);
-        return {
-          ok: false,
-          reachable: true,
-          skipped: true,
-          output: '',
-          commandsExecuted: [],
-          durationMs: 0,
-          error: `${cooldown.reason} (jeda ${remainingSec} detik)`,
-        };
-      }
-    } else {
-      oltAuthCooldownMap.delete(credKey);
-    }
-  }
-
-  // 2. Jika ini background poll dan sudah ada sesi Telnet aktif/antre di OLT yang sama,
-  //    skip langsung agar tidak menumpuk antrean atau membuka sesi ganda!
-  const activeCount = oltTelnetActiveCount.get(endpointKey) || 0;
-  if (params.isBackground && activeCount > 0) {
-    return {
-      ok: false,
-      reachable: true,
-      skipped: true,
-      output: '',
-      commandsExecuted: [],
-      durationMs: 0,
-      error: 'Sesi Telnet lain sedang berjalan pada OLT ini — background poll dilewati.',
-    };
-  }
-
-  // 3. Per-OLT strict mutex queue: hanya 1 koneksi Telnet per OLT pada satu waktu
-  oltTelnetActiveCount.set(endpointKey, activeCount + 1);
-  const prevChain = oltTelnetChains.get(endpointKey) || Promise.resolve();
-
-  let releaseNext!: () => void;
-  const currentChain = new Promise<void>((resolve) => {
-    releaseNext = resolve;
+  return oltSessionPool.execute({
+    ...params,
+    priority: params.priority || (params.isBackground ? 'LOW' : 'HIGH'),
   });
-  oltTelnetChains.set(
-    endpointKey,
-    prevChain.then(() => currentChain)
-  );
-
-  try {
-    await prevChain;
-
-    // Pastikan jeda minimal 350ms setelah sesi sebelumnya ditutup agar ZTE telnetd melepas slot VTY
-    const lastClosed = oltLastSessionClosedAt.get(endpointKey) || 0;
-    const elapsed = Date.now() - lastClosed;
-    if (elapsed < TELNET_SESSION_GAP_MS) {
-      await new Promise((r) => setTimeout(r, TELNET_SESSION_GAP_MS - elapsed));
-    }
-
-    const res = await runRawTelnetSession(params);
-
-    if (res.ok) {
-      oltLastReachableAt.set(endpointKey, Date.now());
-      oltTcpProbeCache.set(endpointKey, { ok: true, checkedAt: Date.now() });
-      oltAuthCooldownMap.delete(credKey);
-    } else if (res.errorKind) {
-      const durationMs =
-        res.errorKind === 'LOCKED'
-          ? COOLDOWN_USER_LOCKED_MS
-          : res.errorKind === 'MAX_SESSION'
-            ? COOLDOWN_MAX_SESSION_MS
-            : COOLDOWN_AUTH_FAIL_MS;
-      oltAuthCooldownMap.set(credKey, {
-        until: Date.now() + durationMs,
-        reason: res.error || 'OLT menolak sesi Telnet.',
-        kind: res.errorKind,
-      });
-      console.warn(
-        `[ZTE Telnet Guard] ${endpointKey} (${params.username || 'zte'}) -> ${res.errorKind}, jeda polling ${Math.round(durationMs / 1000)}s`
-      );
-    } else if (!res.reachable) {
-      oltTcpProbeCache.set(endpointKey, { ok: false, checkedAt: Date.now() });
-    }
-
-    return res;
-  } finally {
-    oltLastSessionClosedAt.set(endpointKey, Date.now());
-    const remaining = Math.max(0, (oltTelnetActiveCount.get(endpointKey) || 1) - 1);
-    if (remaining === 0) {
-      oltTelnetActiveCount.delete(endpointKey);
-    } else {
-      oltTelnetActiveCount.set(endpointKey, remaining);
-    }
-    releaseNext();
-  }
 }
 
 /**
@@ -4729,7 +4681,8 @@ app.use('/api', async (req, res, next) => {
     req.path === '/auth/keepalive' ||
     req.path === '/auth/switch-user' ||
     req.path === '/auth/change-password' ||
-    (req.path === '/branding' && req.method === 'GET')
+    (req.path === '/branding' && req.method === 'GET') ||
+    (req.path === '/events' && req.method === 'GET')
   ) {
     next();
     return;
@@ -6642,6 +6595,24 @@ function verifyOnuInPostExecOutput(params: {
   return { ranCheck, verified: false, detectedType: null };
 }
 
+interface OltProfileCacheEntry {
+  fetchedAt: number;
+  availableOnuTypes: string[];
+  availableTcontProfiles: string[];
+  availableTrafficProfiles: string[];
+}
+const OLT_PROFILE_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const oltProfileCache = new Map<string, OltProfileCacheEntry>();
+
+function getOltProfileCacheKey(host: string, port: number, isEpon: boolean): string {
+  return `${getOltEndpointKey(host, port)}:${isEpon ? 'epon' : 'gpon'}`;
+}
+
+function invalidateOltProfileCache(host: string, port: number): void {
+  oltProfileCache.delete(getOltProfileCacheKey(host, port, false));
+  oltProfileCache.delete(getOltProfileCacheKey(host, port, true));
+}
+
 async function inspectLivePonPortIndices(params: {
   host: string;
   port: number;
@@ -6653,6 +6624,7 @@ async function inspectLivePonPortIndices(params: {
   serialNumber?: string;
   dbUsedIndices?: number[];
   isEpon?: boolean;
+  forceRefreshProfiles?: boolean;
 }): Promise<{
   reachable: boolean;
   usedIndices: number[];
@@ -6666,35 +6638,52 @@ async function inspectLivePonPortIndices(params: {
   const isEpon = Boolean(params.isEpon);
   const ponIf = `${isEpon ? 'epon-olt_' : 'gpon-olt_'}1/${params.boardNum}/${params.portNum}`;
   const maxCap = isEpon ? 64 : 128;
+
+  const profCacheKey = getOltProfileCacheKey(params.host, params.port, isEpon);
+  const cachedProf = !params.forceRefreshProfiles ? oltProfileCache.get(profCacheKey) : undefined;
+  const hasFreshProfileCache = Boolean(
+    cachedProf &&
+      Date.now() - cachedProf.fetchedAt < OLT_PROFILE_CACHE_TTL_MS &&
+      cachedProf.availableOnuTypes.length > 0
+  );
+
+  // Fast-path: on profile cache hit, run ONLY 2 lightweight PON commands instead of 5!
+  const cmds = isEpon
+    ? [
+        `show onu all-status ${ponIf}`,
+        `show running-config interface ${ponIf}`,
+        ...(hasFreshProfileCache ? [] : [`show onu-type epon`]),
+      ]
+    : [
+        `show gpon onu state ${ponIf}`,
+        `show running-config interface ${ponIf}`,
+        ...(hasFreshProfileCache
+          ? []
+          : [`show onu-type gpon`, `show gpon profile tcont`, `show gpon profile traffic`]),
+      ];
+
   const telnetRes = await executeTelnetSession({
     host: params.host,
     port: params.port,
     username: params.username,
     password: params.password,
     enablePassword: params.enablePassword,
-    commands: isEpon
-      ? [
-          `show onu all-status ${ponIf}`,
-          `show running-config interface ${ponIf}`,
-          `show onu-type epon`,
-        ]
-      : [
-          `show gpon onu state ${ponIf}`,
-          `show running-config interface ${ponIf}`,
-          `show onu-type gpon`,
-          `show gpon profile tcont`,
-          `show gpon profile traffic`,
-        ],
-    timeoutMs: 18000,
+    commands: cmds,
+    timeoutMs: hasFreshProfileCache ? 10_000 : 18_000,
+    priority: 'HIGH',
   });
 
   const usedSet = new Set<number>(params.dbUsedIndices || []);
   const snByIndex = new Map<number, string>();
   let existingSnIndex: number | null = null;
   const targetSn = (params.serialNumber || '').trim().toUpperCase();
-  let availableOnuTypes: string[] = [];
-  let availableTcontProfiles: string[] = [];
-  let availableTrafficProfiles: string[] = [];
+  let availableOnuTypes: string[] = hasFreshProfileCache ? [...cachedProf!.availableOnuTypes] : [];
+  let availableTcontProfiles: string[] = hasFreshProfileCache
+    ? [...cachedProf!.availableTcontProfiles]
+    : [];
+  let availableTrafficProfiles: string[] = hasFreshProfileCache
+    ? [...cachedProf!.availableTrafficProfiles]
+    : [];
 
   if (telnetRes.reachable && telnetRes.output) {
     // 1. Parse `onu <idx> type <type> (sn|mac) <SN/MAC>` from `show running-config interface (gpon|epon)-olt_1/B/P`
@@ -6720,18 +6709,28 @@ async function inspectLivePonPortIndices(params: {
       }
     }
 
-    // 3. Parse real ONU types, TCONT profiles, and Traffic profiles present on the OLT
-    availableOnuTypes = parseZteOnuTypeNames(telnetRes.output);
-    if (!isEpon) {
-      availableTcontProfiles = parseZteGponProfileSection(
-        telnetRes.output,
-        /show\s+gpon\s+profile\s+tcont/i,
-        /show\s+gpon\s+profile\s+traffic/i
-      );
-      availableTrafficProfiles = parseZteGponProfileSection(
-        telnetRes.output,
-        /show\s+gpon\s+profile\s+traffic/i
-      );
+    // 3. Parse & cache real ONU types, TCONT profiles, and Traffic profiles present on the OLT
+    if (!hasFreshProfileCache) {
+      availableOnuTypes = parseZteOnuTypeNames(telnetRes.output);
+      if (!isEpon) {
+        availableTcontProfiles = parseZteGponProfileSection(
+          telnetRes.output,
+          /show\s+gpon\s+profile\s+tcont/i,
+          /show\s+gpon\s+profile\s+traffic/i
+        );
+        availableTrafficProfiles = parseZteGponProfileSection(
+          telnetRes.output,
+          /show\s+gpon\s+profile\s+traffic/i
+        );
+      }
+      if (availableOnuTypes.length > 0 || availableTcontProfiles.length > 0) {
+        oltProfileCache.set(profCacheKey, {
+          fetchedAt: Date.now(),
+          availableOnuTypes,
+          availableTcontProfiles,
+          availableTrafficProfiles,
+        });
+      }
     }
   }
 
@@ -7124,6 +7123,7 @@ app.post('/api/telnet/exec', async (req, res) => {
 
       if (preEnsureLines.length > 0) {
         rawScript = injectAfterConfigureTerminal(rawScript, preEnsureLines);
+        invalidateOltProfileCache(targetHost, targetPort);
       }
 
       const verifyCmd = `show running-config interface ${proto}-olt_1/${boardNum}/${portNum}`;
@@ -7147,8 +7147,9 @@ app.post('/api/telnet/exec', async (req, res) => {
     ? insertVerifyShowAfterEnd(rawScript, authContext.verifyCmd)
     : rawScript;
   const cmdList = [execScriptWithVerify];
+  const isBgExec = req.headers['x-background-poll'] === '1';
   console.log(
-    `[OLT Telnet Exec] Connecting to ${olt?.name || targetHost} (${targetHost}:${targetPort}) to run ${cmdList.length} command block(s)...`
+    `[OLT Telnet Exec] ${isBgExec ? '[LOW]' : '[HIGH]'} ${olt?.name || targetHost} (${targetHost}:${targetPort}) -> ${cmdList.length} block(s)`
   );
 
   let result = await executeTelnetSession({
@@ -7158,6 +7159,8 @@ app.post('/api/telnet/exec', async (req, res) => {
     password: targetPass,
     enablePassword: targetEnablePass,
     commands: cmdList,
+    isBackground: isBgExec,
+    priority: isBgExec ? 'LOW' : 'HIGH',
   });
 
   let onuVerifiedOnOlt: boolean | undefined = undefined;
@@ -9339,6 +9342,468 @@ app.post(
   }
 });
 
+// Short-lived single-use SSE tickets (30s TTL) so long-lived session tokens never appear in URLs
+interface SseTicketEntry {
+  tenantId: string;
+  userId: number;
+  allowedOltIds: number[] | null;
+  expiresAt: number;
+}
+const sseOneTimeTickets = new Map<string, SseTicketEntry>();
+
+function pruneExpiredSseTickets(): void {
+  const now = Date.now();
+  for (const [k, entry] of sseOneTimeTickets.entries()) {
+    if (entry.expiresAt <= now) {
+      sseOneTimeTickets.delete(k);
+    }
+  }
+}
+
+// POST /api/events/ticket — Issues a 30s single-use SSE stream ticket for authenticated users
+app.post('/api/events/ticket', (req, res) => {
+  if (!checkApiRateLimit(req, 'sse-ticket', 60, 60_000)) {
+    res.status(429).json({ ok: false, error: 'Rate limit SSE ticket tercapai.' });
+    return;
+  }
+  const authed = req as AuthedRequest;
+  const authUser = authed.authUser;
+  const tenantId = authed.authTenantId || getActiveTenantId();
+  if (!authUser) {
+    res.status(401).json({ ok: false, error: 'Unauthorized' });
+    return;
+  }
+  pruneExpiredSseTickets();
+  const ticket = crypto.randomBytes(24).toString('hex');
+  const allowedOltIds = authUser.access_all_olts
+    ? null
+    : Array.isArray(authUser.allowed_olt_ids)
+      ? authUser.allowed_olt_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+      : [];
+  sseOneTimeTickets.set(ticket, {
+    tenantId,
+    userId: authUser.id,
+    allowedOltIds,
+    expiresAt: Date.now() + 30_000,
+  });
+  res.json({ ok: true, ticket, expiresInMs: 30_000 });
+});
+
+// GET /api/events — Tenant & RBAC-scoped Server-Sent Events (SSE) push stream
+app.get('/api/events', async (req, res) => {
+  try {
+    if (!checkApiRateLimit(req, 'sse-connect', 40, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Rate limit SSE tercapai.' });
+      return;
+    }
+
+    let tenantId: string | null = null;
+    let userId: number | null = null;
+    let allowedOltIds: number[] | null = null;
+
+    // 1. Prefer single-use ticket (works cleanly inside cross-site/iframe previews without putting session tokens in URLs)
+    const rawTicket = typeof req.query.ticket === 'string' ? req.query.ticket.trim() : '';
+    if (rawTicket.length >= 32) {
+      pruneExpiredSseTickets();
+      const entry = sseOneTimeTickets.get(rawTicket);
+      if (entry && entry.expiresAt > Date.now()) {
+        sseOneTimeTickets.delete(rawTicket); // Single-use consumption
+        tenantId = entry.tenantId;
+        userId = entry.userId;
+        allowedOltIds = entry.allowedOltIds;
+      }
+    }
+
+    // 2. Fallback to standard HttpOnly cookie / Authorization header session
+    if (!tenantId || userId === null) {
+      const resolved = await resolveActiveSessionUser(req, { touchActivity: false });
+      if (!resolved || resolved.isolated) {
+        res.status(401).json({ ok: false, error: 'Unauthorized SSE stream.' });
+        return;
+      }
+      tenantId = resolved.tenantId;
+      userId = resolved.user.id;
+      allowedOltIds = resolved.user.access_all_olts
+        ? null
+        : Array.isArray(resolved.user.allowed_olt_ids)
+          ? resolved.user.allowed_olt_ids.map(Number).filter((n) => Number.isInteger(n) && n > 0)
+          : [];
+    }
+
+    sseEventHub.addClient({ tenantId, userId, allowedOltIds, res });
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({ ok: false, error: (err as Error).message });
+    }
+  }
+});
+
+// GET /api/onus — Fast SQLite-indexed server-side pagination, multi-facet filter & RBAC enforcement
+app.get('/api/onus', async (req, res) => {
+  try {
+    const authed = req as AuthedRequest;
+    const authUser = authed.authUser;
+    const tenantId = authed.authTenantId || getActiveTenantId();
+    const state = await loadDatabaseState(tenantId);
+    onuIndexStore.ensureSynced(tenantId, state);
+
+    const allowedOltIds =
+      authUser && !authUser.access_all_olts
+        ? (authUser.allowed_olt_ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+        : null;
+
+    const parsePosInt = (v: unknown): number | null => {
+      const n = Number(v);
+      return Number.isInteger(n) && n > 0 ? n : null;
+    };
+
+    const isAuthorizedRaw = String(req.query.isAuthorized ?? 'true').toLowerCase();
+    const isAuthorized =
+      isAuthorizedRaw === 'all' ? undefined : isAuthorizedRaw !== 'false' && isAuthorizedRaw !== '0';
+
+    const requestedVlan = parsePosInt(req.query.vlanId);
+    let vlanRecordIds: number[] | null = null;
+    if (requestedVlan) {
+      const matched = state.vlans
+        .filter((v) => v.id === requestedVlan || v.vlan_id === requestedVlan)
+        .map((v) => v.id);
+      vlanRecordIds = matched.length > 0 ? matched : [requestedVlan];
+    }
+
+    const statusRaw = String(req.query.status || 'ALL').toUpperCase();
+    const allowedStatuses = new Set(['ALL', 'ONLINE', 'OFFLINE', 'LOS', 'PWRFAIL', 'NA']);
+    const status = (allowedStatuses.has(statusRaw) ? statusRaw : 'ALL') as
+      | 'ALL'
+      | 'ONLINE'
+      | 'OFFLINE'
+      | 'LOS'
+      | 'PWRFAIL'
+      | 'NA';
+
+    const signalRaw = String(req.query.signal || 'ALL').toUpperCase();
+    const allowedSignals = new Set(['ALL', 'LOW', 'GOOD', 'WARNING', 'CRITICAL']);
+    const signal = (allowedSignals.has(signalRaw) ? signalRaw : 'ALL') as
+      | 'ALL'
+      | 'LOW'
+      | 'GOOD'
+      | 'WARNING'
+      | 'CRITICAL';
+
+    const result = onuIndexStore.queryOnus({
+      tenantId,
+      isAuthorized,
+      oltId: parsePosInt(req.query.oltId),
+      allowedOltIds,
+      board: parsePosInt(req.query.board),
+      port: parsePosInt(req.query.port),
+      zoneId: parsePosInt(req.query.zoneId),
+      odbId: parsePosInt(req.query.odbId),
+      vlanId: requestedVlan,
+      vlanRecordIds,
+      status,
+      signal,
+      q: typeof req.query.q === 'string' ? req.query.q.slice(0, 120) : '',
+      sortField: typeof req.query.sortField === 'string' ? req.query.sortField : undefined,
+      sortDir: String(req.query.sortDir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc',
+      page: parsePosInt(req.query.page) || 1,
+      limit: parsePosInt(req.query.limit) || 50,
+    });
+
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: (err as Error).message });
+  }
+});
+
+// GET /api/dashboard/summary — Sub-5ms indexed SQL KPI aggregation (scoped to tenant & allowed OLTs)
+app.get('/api/dashboard/summary', async (req, res) => {
+  try {
+    const authed = req as AuthedRequest;
+    const authUser = authed.authUser;
+    const tenantId = authed.authTenantId || getActiveTenantId();
+    const state = await loadDatabaseState(tenantId);
+    const allowedOltIds =
+      authUser && !authUser.access_all_olts
+        ? (authUser.allowed_olt_ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+        : null;
+    const summary = onuIndexStore.getDashboardSummary(tenantId, state, allowedOltIds);
+    res.json({ ok: true, summary, sseClients: sseEventHub.getClientCount(tenantId) });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: (err as Error).message });
+  }
+});
+
+// GET /api/provisioning-logs — Indexed paginated provisioning & CLI audit logs
+app.get('/api/provisioning-logs', async (req, res) => {
+  try {
+    const authed = req as AuthedRequest;
+    const authUser = authed.authUser;
+    const tenantId = authed.authTenantId || getActiveTenantId();
+    const state = await loadDatabaseState(tenantId);
+    onuIndexStore.ensureSynced(tenantId, state);
+
+    const allowedOltIds =
+      authUser && !authUser.access_all_olts
+        ? (authUser.allowed_olt_ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+        : null;
+
+    const parsePosInt = (v: unknown): number | null => {
+      const n = Number(v);
+      return Number.isInteger(n) && n > 0 ? n : null;
+    };
+
+    const result = onuIndexStore.queryLogs({
+      tenantId,
+      oltId: parsePosInt(req.query.oltId),
+      allowedOltIds,
+      onuId: parsePosInt(req.query.onuId),
+      status: typeof req.query.status === 'string' ? req.query.status.slice(0, 32) : 'ALL',
+      q: typeof req.query.q === 'string' ? req.query.q.slice(0, 120) : '',
+      page: parsePosInt(req.query.page) || 1,
+      limit: parsePosInt(req.query.limit) || 50,
+    });
+
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: (err as Error).message });
+  }
+});
+
+// GET /api/olt-pool/stats — Diagnostics for Persistent VTY Session Pool & Profile Cache
+app.get('/api/olt-pool/stats', requireRoles('ADMIN', 'OPERATOR', 'TECHNICIAN'), (req, res) => {
+  const tenantId = (req as AuthedRequest).authTenantId || getActiveTenantId();
+  res.json({
+    ok: true,
+    pool: oltSessionPool.getStats(),
+    profileCacheEntries: oltProfileCache.size,
+    sseClients: sseEventHub.getClientCount(tenantId),
+  });
+});
+
+// Phase 4: Engine Diagnostics, Background Scheduler Controls & Real-Time Optical/LOS Alerts
+app.get('/api/system/engine-stats', requireRoles('ADMIN', 'OPERATOR', 'TECHNICIAN'), (req, res) => {
+  const authed = req as AuthedRequest;
+  const authUser = authed.authUser;
+  const tenantId = authed.authTenantId || getActiveTenantId();
+  const allowedOltIds =
+    authUser && !authUser.access_all_olts
+      ? (authUser.allowed_olt_ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+      : null;
+
+  res.json({
+    ok: true,
+    pool: oltSessionPool.getStats(),
+    profileCacheEntries: oltProfileCache.size,
+    sseClients: sseEventHub.getClientCount(tenantId),
+    scheduler: oltBackgroundScheduler.getStats(),
+    alerts: oltBackgroundScheduler.getAlerts(tenantId, allowedOltIds),
+  });
+});
+
+app.post('/api/system/scheduler/toggle', requireRoles('ADMIN', 'OPERATOR'), (req, res) => {
+  const enabled = Boolean((req.body || {}).enabled);
+  oltBackgroundScheduler.setEnabled(enabled);
+  res.json({ ok: true, enabled, scheduler: oltBackgroundScheduler.getStats() });
+});
+
+app.post('/api/system/scheduler/trigger', requireRoles('ADMIN', 'OPERATOR'), async (req, res) => {
+  if (!checkApiRateLimit(req, 'scheduler-trigger', 12, 60_000)) {
+    res.status(429).json({ ok: false, error: 'Rate limit trigger scheduler tercapai.' });
+    return;
+  }
+  const tenantId = (req as AuthedRequest).authTenantId || getActiveTenantId();
+  const kind = (req.body || {}).kind === 'optical' ? 'optical' : 'uncfg';
+  const result = await oltBackgroundScheduler.triggerNow(kind, tenantId);
+  res.json({ ok: true, ...result, scheduler: oltBackgroundScheduler.getStats() });
+});
+
+app.post('/api/system/alerts/clear', requireRoles('ADMIN', 'OPERATOR'), (req, res) => {
+  const tenantId = (req as AuthedRequest).authTenantId || getActiveTenantId();
+  oltBackgroundScheduler.clearAlerts(tenantId);
+  res.json({ ok: true });
+});
+
+// POST /api/onus/:id/fast-signal — Ultra-fast Optical Power & Status Check via Persistent VTY Pool (HIGH priority)
+// Runs only 2-3 essential CLI commands instead of 6 heavy ones, achieving ~200-500ms latency on warm VTY.
+app.post('/api/onus/:id/fast-signal', async (req, res) => {
+  try {
+    if (!checkApiRateLimit(req, 'onu-fast-signal', 120, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Rate limit fast-signal tercapai.' });
+      return;
+    }
+    const onuId = Number(req.params.id);
+    if (!Number.isInteger(onuId) || onuId <= 0) {
+      res.status(400).json({ ok: false, error: 'ONU ID tidak valid.' });
+      return;
+    }
+    const includeWanIp = Boolean((req.body || {}).includeWanIp);
+    const isBg = req.headers['x-background-poll'] === '1';
+
+    const authed = req as AuthedRequest;
+    const authUser = authed.authUser;
+    const tenantId = authed.authTenantId || getActiveTenantId();
+    const state = await loadDatabaseState(tenantId);
+    const onu = state.onus.find((u) => u.id === onuId);
+    if (!onu) {
+      res.status(404).json({ ok: false, error: 'ONU not found' });
+      return;
+    }
+    if (!onu.is_authorized || !onu.onu_index || onu.onu_index <= 0) {
+      res.status(400).json({ ok: false, error: 'ONU belum di-authorize di OLT.' });
+      return;
+    }
+    const olt = state.olts.find((o) => o.id === onu.olt_id) || state.olts[0];
+    if (!olt) {
+      res.status(404).json({ ok: false, error: 'OLT not found' });
+      return;
+    }
+    if (
+      authUser &&
+      !authUser.access_all_olts &&
+      !(authUser.allowed_olt_ids || []).includes(olt.id)
+    ) {
+      res.status(403).json({ ok: false, error: 'Akses ditolak untuk OLT ini.' });
+      return;
+    }
+    if (isBlockedSsrfHost(olt.ip_address, { allowLoopback: false }) || !isValidTcpPort(olt.telnet_port)) {
+      res.status(400).json({ ok: false, error: 'Alamat OLT diblokir oleh proteksi SSRF.' });
+      return;
+    }
+
+    const pon = buildPonOltIf(state, olt.id, onu.board, onu.port);
+    const onuInterface = pon.onuIf(onu.onu_index);
+    const cmds = pon.isEpon
+      ? [
+          `show pon power attenuation ${onuInterface}`,
+          `show onu detail-info ${onuInterface}`,
+        ]
+      : [
+          `show pon power attenuation ${onuInterface}`,
+          `show gpon onu detail-info ${onuInterface}`,
+          ...(includeWanIp ? [`show gpon remote-onu ip-host ${onuInterface}`] : []),
+        ];
+
+    const telnetRes = await executeTelnetSession({
+      host: olt.ip_address,
+      port: olt.telnet_port,
+      username: olt.olt_username,
+      password: olt.olt_password,
+      enablePassword: olt.enable_password,
+      commands: cmds,
+      timeoutMs: 9000,
+      isBackground: isBg,
+      priority: isBg ? 'LOW' : 'HIGH',
+    });
+
+    if (!telnetRes.ok || !telnetRes.output) {
+      res.json({
+        ok: false,
+        skipped: Boolean(telnetRes.skipped),
+        error: telnetRes.error || 'Gagal membaca sinyal optik dari OLT',
+        durationMs: telnetRes.durationMs,
+        reusedSession: Boolean(telnetRes.reusedSession),
+      });
+      return;
+    }
+
+    const parsedPower = parseZteOpticalAttenuation(telnetRes.output);
+    const parsedDetail = parseZteOnuDetailInfo(telnetRes.output);
+    const parsedWan = includeWanIp ? parseZteWanIpOutput(telnetRes.output) : null;
+
+    const nextPhase = parsedDetail.phaseState || onu.phase_state;
+    const nextOnuRx =
+      nextPhase === 'working'
+        ? parsedPower.onuRxDbm !== null
+          ? parsedPower.onuRxDbm
+          : onu.onu_rx_dbm
+        : null;
+    const nextOltRx =
+      nextPhase === 'working'
+        ? parsedPower.oltRxDbm !== null
+          ? parsedPower.oltRxDbm
+          : onu.olt_rx_dbm
+        : null;
+    const nextOnuTx =
+      nextPhase === 'working'
+        ? parsedPower.onuTxDbm !== null
+          ? parsedPower.onuTxDbm
+          : onu.onu_tx_dbm
+        : null;
+
+    let nextIp = onu.ip_address;
+    if (parsedWan) {
+      if (parsedWan.currentIp) {
+        nextIp = parsedWan.currentIp;
+      } else if (parsedWan.hasLiveWanResponse || nextPhase !== 'working') {
+        nextIp = null;
+      }
+    } else if (nextPhase !== 'working') {
+      nextIp = null;
+    }
+
+    const updatedFields: Partial<OnuRecord> = {
+      phase_state: nextPhase,
+      onu_rx_dbm: nextOnuRx,
+      olt_rx_dbm: nextOltRx,
+      onu_tx_dbm: nextOnuTx,
+      distance_m: parsedDetail.distanceM ?? onu.distance_m,
+      ip_address: nextIp,
+      ...(parsedDetail.lastAuthTime ? { last_online_at: parsedDetail.lastAuthTime } : {}),
+      ...(parsedDetail.lastOfflineReason
+        ? { last_offline_reason: parsedDetail.lastOfflineReason }
+        : {}),
+    };
+
+    // Persist optical sample & updated ONU state quietly
+    const nowMs = Date.now();
+    recordOnuTelemetrySample({
+      onu_id: onu.id,
+      olt_id: olt.id,
+      onu_interface: onuInterface,
+      recorded_at: nowMs,
+      download_mbps: 0,
+      upload_mbps: 0,
+      rx_bytes: 0,
+      tx_bytes: 0,
+      onu_rx_dbm: nextOnuRx,
+      olt_rx_dbm: nextOltRx,
+      onu_tx_dbm: nextOnuTx,
+      phase_state: nextPhase,
+    });
+
+    const updatedOnu: OnuRecord = { ...onu, ...updatedFields };
+    state.onus = state.onus.map((u) => (u.id === onu.id ? updatedOnu : u));
+    onuIndexStore.upsertSingleOnu(tenantId, updatedOnu);
+    await saveDatabaseState(state, tenantId);
+
+    sseEventHub.broadcast(
+      tenantId,
+      'onu_signal_updated',
+      {
+        onuId: onu.id,
+        oltId: olt.id,
+        updatedFields,
+        onlineDuration: parsedDetail.onlineDuration || null,
+        updatedAt: new Date(nowMs).toISOString(),
+      },
+      olt.id
+    );
+
+    res.json({
+      ok: true,
+      onuInterface,
+      durationMs: telnetRes.durationMs,
+      reusedSession: Boolean(telnetRes.reusedSession),
+      updatedFields,
+      onlineDuration: parsedDetail.onlineDuration,
+      wan: parsedWan,
+      rawOutput: telnetRes.output,
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: (err as Error).message });
+  }
+});
+
 // POST /api/onus/:id/poll-telemetry — Live Telnet poll of ONU interface traffic + optical power + status
 app.post('/api/onus/:id/poll-telemetry', async (req, res) => {
   try {
@@ -9537,6 +10002,26 @@ app.post('/api/onus/:id/poll-telemetry', async (req, res) => {
         onus: freshState.onus.map((u) => (u.id === onu.id ? mergedOnu : u)),
       };
       await saveDatabaseState(nextState);
+      const pollTenantId = (req as AuthedRequest).authTenantId || getActiveTenantId();
+      sseEventHub.broadcast(
+        pollTenantId,
+        'onu_signal_updated',
+        {
+          onuId: mergedOnu.id,
+          oltId: olt.id,
+          updatedFields: {
+            phase_state: mergedOnu.phase_state,
+            onu_rx_dbm: mergedOnu.onu_rx_dbm,
+            olt_rx_dbm: mergedOnu.olt_rx_dbm,
+            onu_tx_dbm: mergedOnu.onu_tx_dbm,
+            distance_m: mergedOnu.distance_m,
+            ip_address: mergedOnu.ip_address,
+          },
+          onlineDuration: parsedDetail.onlineDuration || null,
+          updatedAt: new Date().toISOString(),
+        },
+        olt.id
+      );
 
       res.json({
         ok: true,
@@ -10532,6 +11017,18 @@ app.post(
       onus: [...preservedOnus, ...newUnconfiguredOnus],
     };
     await saveDatabaseState(nextState);
+    const uncfgTenantId = (req as AuthedRequest).authTenantId || getActiveTenantId();
+    sseEventHub.broadcast(
+      uncfgTenantId,
+      'uncfg_discovered',
+      {
+        oltId: olt.id,
+        discoveredCount: newUnconfiguredOnus.length,
+        uncfgOnus: newUnconfiguredOnus,
+        updatedAt: new Date().toISOString(),
+      },
+      olt.id
+    );
 
       res.json({
         ok: true,
@@ -10546,6 +11043,44 @@ app.post(
     }
   }
 );
+
+// Phase 4: Instantiate server-side background OLT poller daemon (strictly LOW VTY priority)
+const oltBackgroundScheduler = new OltBackgroundScheduler({
+  getTenantIds: () => {
+    const ids = new Set<string>([ROOT_TENANT_ID]);
+    try {
+      for (const t of listAllTenantsSync()) {
+        if (t.status === 'ACTIVE' && !isTenantExpired(t)) {
+          ids.add(t.id);
+        }
+      }
+    } catch {
+      // fallback to root tenant only
+    }
+    return Array.from(ids);
+  },
+  loadState: (tenantId) => loadDatabaseState(tenantId),
+  saveState: (state, tenantId) => saveDatabaseState(state, tenantId),
+  isBlockedOlt: (olt) =>
+    isBlockedSsrfHost(olt.ip_address, { allowLoopback: false }) ||
+    !isValidTcpPort(olt.telnet_port),
+  executeLowPriorityTelnet: (olt, commands, timeoutMs) =>
+    executeTelnetSession({
+      host: olt.ip_address,
+      port: olt.telnet_port,
+      username: olt.olt_username,
+      password: olt.olt_password,
+      enablePassword: olt.enable_password,
+      commands,
+      timeoutMs,
+      isBackground: true,
+      priority: 'LOW',
+    }),
+  recordOpticalSample: (sample) => recordOnuTelemetrySample(sample),
+  upsertSingleOnu: (tenantId, onu) => onuIndexStore.upsertSingleOnu(tenantId, onu),
+  broadcastSse: (tenantId, event, payload, targetOltId) =>
+    sseEventHub.broadcast(tenantId, event, payload, targetOltId),
+});
 
 // ============================================================================
 // 4. VITE MIDDLEWARE (DEV) OR STATIC ASSETS (PROD / DOCKER PORT 3006)
@@ -10577,6 +11112,9 @@ async function startServer() {
       `[JETCYBERNET SmartOLT Server] Running on http://${bindHost}:${port} | Target DB: ${currentPgConfig.user}@${currentPgConfig.host}:${currentPgConfig.port}/${currentPgConfig.database}`
     );
     void initPostgresConnection(currentPgConfig);
+    if (process.env.DISABLE_BG_SCHEDULER !== '1') {
+      oltBackgroundScheduler.start();
+    }
   });
 }
 
