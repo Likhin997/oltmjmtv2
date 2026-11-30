@@ -1044,32 +1044,32 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
     db.speed_profiles.find((s) => s.id === speedId)?.profile_name || '-';
 
   return (
-    <div className="space-y-4 text-slate-100">
+    <div className="space-y-4 text-[#012970] dark:text-slate-100">
       {/* Notification Toast Banner */}
       {toastBanner && (
         <div
           className={`flex items-center justify-between px-4 py-3 rounded-xl border text-xs font-semibold shadow-sm ${
             toastBanner.type === 'success'
-              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300'
+              ? 'bg-[#e6f7ee] dark:bg-emerald-950/60 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
               : toastBanner.type === 'warning'
-              ? 'bg-amber-950/60 border-amber-500/40 text-amber-300'
-              : 'bg-rose-950/60 border-rose-500/40 text-rose-300'
+              ? 'bg-[#fff4e5] dark:bg-amber-950/60 border-amber-500/40 text-amber-700 dark:text-amber-300'
+              : 'bg-rose-50 dark:bg-rose-950/60 border-rose-500/40 text-rose-700 dark:text-rose-300'
           }`}
         >
           <div className="flex items-center gap-2">
             {toastBanner.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#198754] dark:text-emerald-400 shrink-0" />
             ) : toastBanner.type === 'warning' ? (
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-[#c2410c] dark:text-amber-400 shrink-0" />
             ) : (
-              <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <XCircle className="w-4 h-4 text-[#dc3545] dark:text-rose-400 shrink-0" />
             )}
             <span>{toastBanner.text}</span>
           </div>
           <button
             type="button"
             onClick={() => setToastBanner(null)}
-            className="text-slate-400 hover:text-white"
+            className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1077,17 +1077,17 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       )}
 
       {/* Top Navigation & Summary Bar */}
-      <div className="bg-slate-900/80 rounded-xl border border-slate-800/90 shadow-sm p-3.5 sm:p-4">
+      <div className="bg-white dark:bg-slate-900/80 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 shadow-sm p-3.5 sm:p-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3">
-            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 shrink-0">
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600/20 border border-blue-500/30 text-[#0d6efd] dark:text-blue-400 shrink-0">
               <Layers className="w-4 h-4" />
             </span>
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              <h2 className="text-sm sm:text-base font-bold text-[#012970] dark:text-white tracking-tight">
                 SmartOLT Auto ONU Provisioning Engine
               </h2>
-              <p className="text-[11px] sm:text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-[#6c7f99] dark:text-slate-400">
                 Otomatisasi konfigurasi Unconfigured ONU berbasis Task, Priority Matching, Conflict Detection &amp; Verifikasi OLT
               </p>
             </div>
@@ -1128,14 +1128,14 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
         </div>
 
         {/* Sub-Menu Tabs (Responsive horizontal scroll on mobile) */}
-        <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-slate-800/80 overflow-x-auto pb-1">
+        <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-[#e5edf8] dark:border-slate-800/80 overflow-x-auto pb-1">
           <button
             type="button"
             onClick={() => setSubTab('TASKS')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               subTab === 'TASKS'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -1143,8 +1143,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
             <span
               className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                 subTab === 'TASKS'
-                  ? 'bg-blue-800 text-white'
-                  : 'bg-slate-700 text-slate-200'
+                  ? 'bg-blue-800 text-[#012970] dark:text-white'
+                  : 'bg-slate-200 dark:bg-slate-700 text-[#334155] dark:text-slate-200'
               }`}
             >
               {tasks.length}
@@ -1157,7 +1157,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               subTab === 'HISTORY'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <History className="w-3.5 h-3.5" />
@@ -1165,8 +1165,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
             <span
               className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                 subTab === 'HISTORY'
-                  ? 'bg-blue-800 text-white'
-                  : 'bg-slate-700 text-slate-200'
+                  ? 'bg-blue-800 text-[#012970] dark:text-white'
+                  : 'bg-slate-200 dark:bg-slate-700 text-[#334155] dark:text-slate-200'
               }`}
             >
               {historyList.length}
@@ -1179,7 +1179,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               subTab === 'FAILED'
                 ? 'bg-rose-600 text-white shadow-xs'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -1187,10 +1187,10 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
             <span
               className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                 subTab === 'FAILED'
-                  ? 'bg-rose-800 text-white'
+                  ? 'bg-rose-800 text-[#012970] dark:text-white'
                   : failedHistoryRecords.length > 0
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                  : 'bg-slate-700 text-slate-200'
+                  ? 'bg-[#fee2e2] dark:bg-rose-500/20 text-[#b02a37] dark:text-rose-300 border border-rose-500/30'
+                  : 'bg-slate-200 dark:bg-slate-700 text-[#334155] dark:text-slate-200'
               }`}
             >
               {failedHistoryRecords.length}
@@ -1204,7 +1204,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 subTab === 'AUDIT'
                   ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -1212,8 +1212,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               <span
                 className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                   subTab === 'AUDIT'
-                    ? 'bg-blue-800 text-white'
-                    : 'bg-slate-700 text-slate-200'
+                    ? 'bg-blue-800 text-[#012970] dark:text-white'
+                    : 'bg-slate-200 dark:bg-slate-700 text-[#334155] dark:text-slate-200'
                 }`}
               >
                 {auditLogs.length}
@@ -1227,11 +1227,11 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* TAB 1: TASK MANAGEMENT DASHBOARD                                     */}
       {/* ==================================================================== */}
       {subTab === 'TASKS' && (
-        <div className="bg-slate-900/80 rounded-xl border border-slate-800/90 shadow-sm overflow-hidden">
+        <div className="bg-white dark:bg-slate-900/80 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 shadow-sm overflow-hidden">
           {/* Search & Filters */}
-          <div className="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/50 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="p-3.5 sm:p-4 border-b border-[#e5edf8] dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/50 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             <div className="relative flex-1 lg:max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#6c7f99] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -1240,7 +1240,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   setCurrentPage(1);
                 }}
                 placeholder="Cari Task Name, OLT, atau VLAN..."
-                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#012970] dark:text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
               />
             </div>
 
@@ -1251,7 +1251,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   setFilterOltId(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 font-medium"
+                className="px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#334155] dark:text-slate-200 font-medium"
               >
                 <option value="ALL">Semua OLT</option>
                 {db.olts.map((o) => (
@@ -1267,7 +1267,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   setFilterStatus(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 font-medium"
+                className="px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#334155] dark:text-slate-200 font-medium"
               >
                 <option value="ALL">Semua Status</option>
                 <option value="ENABLED">Enabled (Active)</option>
@@ -1281,7 +1281,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   setFilterVlanId(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 font-medium"
+                className="px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#334155] dark:text-slate-200 font-medium"
               >
                 <option value="ALL">Semua VLAN</option>
                 {Array.from(new Set(db.vlans.map((v) => v.vlan_id)))
@@ -1296,54 +1296,54 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               <button
                 type="button"
                 onClick={() => setSortByPriorityAsc((prev) => !prev)}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#334155] dark:text-slate-200 hover:bg-[#eef4ff] dark:hover:bg-slate-800 cursor-pointer"
               >
-                <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowUpDown className="w-3.5 h-3.5 text-[#6c7f99] dark:text-slate-400" />
                 <span>Priority ({sortByPriorityAsc ? '1 → 9' : '9 → 1'})</span>
               </button>
             </div>
           </div>
 
           {/* Mobile Card View (< md) */}
-          <div className="md:hidden divide-y divide-slate-800/80">
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800/80">
             {paginatedTasks.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-xs">
+              <div className="p-8 text-center text-[#6c7f99] dark:text-slate-400 text-xs">
                 Belum ada Auto Configuration Task. Klik <strong>+ Add New Task</strong> untuk membuat aturan baru.
               </div>
             ) : (
               paginatedTasks.map((task) => (
-                <div key={task.id} className="p-3.5 space-y-2.5 hover:bg-slate-800/30">
+                <div key={task.id} className="p-3.5 space-y-2.5 hover:bg-[#eef4ff] dark:hover:bg-slate-800/30">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400">
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 border border-[#d4dfee] dark:border-slate-700 text-xs font-bold text-[#0d6efd] dark:text-sky-400">
                         #{task.priority}
                       </span>
                       <div>
-                        <div className="text-xs font-bold text-white">{task.name}</div>
-                        <div className="text-[11px] text-slate-400">{getOltName(task.olt_id)}</div>
+                        <div className="text-xs font-bold text-[#012970] dark:text-white">{task.name}</div>
+                        <div className="text-[11px] text-[#6c7f99] dark:text-slate-400">{getOltName(task.olt_id)}</div>
                       </div>
                     </div>
                     {task.status === 'ENABLED' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         Active
                       </span>
                     ) : task.status === 'DRAFT' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold">
                         Draft
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[#6c7f99] dark:text-slate-400 border border-[#d4dfee] dark:border-slate-700 text-[10px] font-bold">
                         Disabled
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
+                  <div className="grid grid-cols-2 gap-2 text-[11px] bg-slate-100/80 dark:bg-slate-950/60 p-2.5 rounded-lg border border-[#e5edf8] dark:border-slate-800/80">
                     <div>
                       <span className="text-slate-500 block">VLAN &amp; Target</span>
-                      <span className="font-semibold text-sky-300">VLAN {task.vlan_id}</span>
-                      <span className="text-slate-400">
+                      <span className="font-semibold text-sky-700 dark:text-sky-300">VLAN {task.vlan_id}</span>
+                      <span className="text-[#6c7f99] dark:text-slate-400">
                         {' '}•{' '}
                         {task.board_selection_mode === 'ALL'
                           ? 'All Board'
@@ -1356,7 +1356,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
                     <div>
                       <span className="text-slate-500 block">Profile &amp; Speed</span>
-                      <span className="font-semibold text-slate-200">
+                      <span className="font-semibold text-[#334155] dark:text-slate-200">
                         {task.service_profile} • {getSpeedName(task.speed_profile_id)}
                       </span>
                     </div>
@@ -1368,7 +1368,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       <button
                         type="button"
                         onClick={() => setViewingTask(task)}
-                        className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white"
+                        className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -1377,14 +1377,14 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                           <button
                             type="button"
                             onClick={() => handleOpenEditWizard(task)}
-                            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-sky-400"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:text-sky-400"
                           >
                             <Edit className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDuplicateTask(task)}
-                            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-indigo-400"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:text-indigo-400"
                           >
                             <Copy className="w-3.5 h-3.5" />
                           </button>
@@ -1393,8 +1393,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             onClick={() => handleToggleTaskStatus(task)}
                             className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${
                               task.status === 'ENABLED'
-                                ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                                ? 'bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300 border-amber-500/30'
+                                : 'bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border-emerald-500/30'
                             }`}
                           >
                             {task.status === 'ENABLED' ? 'Disable' : 'Enable'}
@@ -1402,7 +1402,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                           <button
                             type="button"
                             onClick={() => setDeletingTask(task)}
-                            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-rose-400"
+                            className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:text-rose-400"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -1419,7 +1419,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-900/90 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <tr className="bg-white/95 dark:bg-slate-900/90 border-b border-[#e5edf8] dark:border-slate-800 text-[11px] font-semibold text-[#6c7f99] dark:text-slate-400 uppercase tracking-wider">
                   <th className="py-3 px-4">Priority</th>
                   <th className="py-3 px-4">Task Name</th>
                   <th className="py-3 px-4">OLT</th>
@@ -1434,17 +1434,17 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs text-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-xs text-[#334155] dark:text-slate-200">
                 {paginatedTasks.length === 0 ? (
                   <tr>
-                    <td colSpan={12} className="py-10 text-center text-slate-400">
+                    <td colSpan={12} className="py-10 text-center text-[#6c7f99] dark:text-slate-400">
                       <div className="flex flex-col items-center gap-2">
                         <Layers className="w-8 h-8 text-slate-600" />
-                        <p className="font-semibold text-slate-300">
+                        <p className="font-semibold text-[#475569] dark:text-slate-300">
                           Belum ada Auto Configuration Task
                         </p>
                         <p className="text-xs text-slate-500 max-w-md">
-                          Klik tombol <strong className="text-slate-300">+ Add New Task</strong> untuk membuat aturan Auto Provisioning ONU baru berdasarkan OLT, Board, PON, dan VLAN.
+                          Klik tombol <strong className="text-[#475569] dark:text-slate-300">+ Add New Task</strong> untuk membuat aturan Auto Provisioning ONU baru berdasarkan OLT, Board, PON, dan VLAN.
                         </p>
                       </div>
                     </td>
@@ -1453,79 +1453,79 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   paginatedTasks.map((task) => (
                     <tr
                       key={task.id}
-                      className="hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                     >
                       <td className="py-3 px-4 font-bold">
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-800 border border-slate-700 text-xs font-bold text-sky-400">
+                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 dark:bg-slate-800 border border-[#d4dfee] dark:border-slate-700 text-xs font-bold text-[#0d6efd] dark:text-sky-400">
                           #{task.priority}
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-bold text-white">{task.name}</div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[180px]">
+                        <div className="font-bold text-[#012970] dark:text-white">{task.name}</div>
+                        <div className="text-[11px] text-[#6c7f99] dark:text-slate-400 truncate max-w-[180px]">
                           {task.description || '-'}
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-slate-200">
+                      <td className="py-3 px-4 font-semibold text-[#334155] dark:text-slate-200">
                         {getOltName(task.olt_id)}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded bg-blue-500/15 text-sky-300 border border-blue-500/30 font-bold text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-blue-500/15 text-[#0a58ca] dark:text-sky-300 border border-blue-500/30 font-bold text-[11px]">
                           VLAN {task.vlan_id}
                         </span>
                       </td>
                       <td className="py-3 px-4">
                         {task.board_selection_mode === 'ALL' ? (
-                          <span className="text-emerald-400 font-semibold">All Board</span>
+                          <span className="text-[#198754] dark:text-emerald-400 font-semibold">All Board</span>
                         ) : (
-                          <span className="font-mono font-semibold text-slate-200">
+                          <span className="font-mono font-semibold text-[#334155] dark:text-slate-200">
                             Board {task.selected_boards.join(', ')}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4">
                         {task.pon_selection_mode === 'ALL' ? (
-                          <span className="text-emerald-400 font-semibold">All PON</span>
+                          <span className="text-[#198754] dark:text-emerald-400 font-semibold">All PON</span>
                         ) : (
-                          <span className="font-mono font-semibold text-slate-200">
+                          <span className="font-mono font-semibold text-[#334155] dark:text-slate-200">
                             PON {task.selected_pons.join(', ')}
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">
+                        <div className="font-semibold text-[#334155] dark:text-slate-200">
                           {task.onu_vendor} / {task.onu_model}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                           {task.onu_profile_mode} • {task.config_method}
                         </div>
                       </td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-[#d4dfee] dark:border-slate-700 text-[#334155] dark:text-slate-200 font-semibold text-[11px]">
                           {task.service_profile}
                           {task.enable_nat ? ' (NAT)' : ''}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-slate-200">
+                      <td className="py-3 px-4 font-semibold text-[#334155] dark:text-slate-200">
                         {getSpeedName(task.speed_profile_id)}
                       </td>
                       <td className="py-3 px-4">
                         {task.status === 'ENABLED' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             Active
                           </span>
                         ) : task.status === 'DRAFT' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold">
                             Draft
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[#6c7f99] dark:text-slate-400 border border-[#d4dfee] dark:border-slate-700 text-[11px] font-bold">
                             Disabled
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-[11px] text-slate-400 font-mono">
+                      <td className="py-3 px-4 text-[11px] text-[#6c7f99] dark:text-slate-400 font-mono">
                         {task.created_at}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -1534,7 +1534,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             type="button"
                             onClick={() => setViewingTask(task)}
                             title="View Task Details"
-                            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-sky-400 cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-sky-400 cursor-pointer"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -1544,7 +1544,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 type="button"
                                 onClick={() => handleOpenEditWizard(task)}
                                 title="Edit Task"
-                                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-sky-400 cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-sky-400 cursor-pointer"
                               >
                                 <Edit className="w-4 h-4" />
                               </button>
@@ -1552,7 +1552,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 type="button"
                                 onClick={() => handleDuplicateTask(task)}
                                 title="Duplicate Task"
-                                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-indigo-400 cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-indigo-400 cursor-pointer"
                               >
                                 <Copy className="w-4 h-4" />
                               </button>
@@ -1566,8 +1566,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 }
                                 className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
                                   task.status === 'ENABLED'
-                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
-                                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                                    ? 'bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
+                                    : 'bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
                                 }`}
                               >
                                 {task.status === 'ENABLED' ? 'Disable' : 'Enable'}
@@ -1576,7 +1576,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 type="button"
                                 onClick={() => setDeletingTask(task)}
                                 title="Delete Task"
-                                className="p-1.5 rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#6c7f99] dark:text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1593,7 +1593,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
 
           {/* Pagination Footer */}
           {filteredTasks.length > pageSize && (
-            <div className="px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <div className="px-4 py-3 border-t border-[#e5edf8] dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6c7f99] dark:text-slate-400">
               <span>
                 Menampilkan {(currentPage - 1) * pageSize + 1} –{' '}
                 {Math.min(currentPage * pageSize, filteredTasks.length)} dari{' '}
@@ -1604,18 +1604,18 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-slate-200 disabled:opacity-40 hover:bg-slate-800"
+                  className="px-2.5 py-1 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#334155] dark:text-slate-200 disabled:opacity-40 hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                 >
                   Prev
                 </button>
-                <span className="font-semibold px-2 text-slate-200">
+                <span className="font-semibold px-2 text-[#334155] dark:text-slate-200">
                   Hal {currentPage} / {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-slate-200 disabled:opacity-40 hover:bg-slate-800"
+                  className="px-2.5 py-1 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 text-[#334155] dark:text-slate-200 disabled:opacity-40 hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                 >
                   Next
                 </button>
@@ -1629,16 +1629,16 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* TAB 2 & 3: PROVISIONING HISTORY & FAILED PROVISIONING                */}
       {/* ==================================================================== */}
       {(subTab === 'HISTORY' || subTab === 'FAILED') && (
-        <div className="bg-slate-900/80 rounded-xl border border-slate-800/90 shadow-sm overflow-hidden">
-          <div className="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white dark:bg-slate-900/80 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 shadow-sm overflow-hidden">
+          <div className="p-3.5 sm:p-4 border-b border-[#e5edf8] dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 sm:max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#6c7f99] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Cari Serial Number ONU, Task Name, OLT, atau pesan error..."
-                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#012970] dark:text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
               />
             </div>
 
@@ -1647,7 +1647,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                 <select
                   value={historyStatusFilter}
                   onChange={(e) => setHistoryStatusFilter(e.target.value)}
-                  className="px-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-lg text-slate-200 font-medium"
+                  className="px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700/80 rounded-lg text-[#334155] dark:text-slate-200 font-medium"
                 >
                   <option value="ALL">Semua Status Eksekusi</option>
                   <option value="SUCCESS">Success</option>
@@ -1679,44 +1679,44 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
           </div>
 
           {/* Mobile Card View (< md) */}
-          <div className="md:hidden divide-y divide-slate-800/80">
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800/80">
             {filteredHistoryRecords.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-xs">
+              <div className="p-8 text-center text-[#6c7f99] dark:text-slate-400 text-xs">
                 {subTab === 'FAILED'
                   ? 'Tidak ada Failed Provisioning.'
                   : 'Belum ada riwayat Auto Provisioning.'}
               </div>
             ) : (
               filteredHistoryRecords.map((item) => (
-                <div key={item.id} className="p-3.5 space-y-2 hover:bg-slate-800/30">
+                <div key={item.id} className="p-3.5 space-y-2 hover:bg-[#eef4ff] dark:hover:bg-slate-800/30">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-mono font-bold text-xs text-white">
+                      <div className="font-mono font-bold text-xs text-[#012970] dark:text-white">
                         {item.serial_number}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                         {item.olt_name} • gpon-onu_1/{item.board}/{item.pon}:{item.onu_id}
                       </div>
                     </div>
                     {item.status === 'SUCCESS' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
                         <CheckCircle2 className="w-3 h-3" />
                         Success
                       </span>
                     ) : item.status === 'FAILED' ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fdecec] dark:bg-rose-500/15 text-[#b02a37] dark:text-rose-300 border border-rose-500/30 text-[10px] font-bold">
                         <XCircle className="w-3 h-3" />
                         Failed
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300 border border-amber-500/30 text-[10px] font-bold">
                         {item.status}
                       </span>
                     )}
                   </div>
 
-                  <div className="text-[11px] text-slate-300 flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-blue-500/15 text-sky-300 font-bold">
+                  <div className="text-[11px] text-[#475569] dark:text-slate-300 flex flex-wrap items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-blue-500/15 text-[#0a58ca] dark:text-sky-300 font-bold">
                       VLAN {item.applied_vlan}
                     </span>
                     <span>{item.task_name}</span>
@@ -1724,7 +1724,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   </div>
 
                   {item.error_message && (
-                    <div className="text-[11px] text-rose-300 bg-rose-950/40 border border-rose-500/30 rounded-lg p-2">
+                    <div className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-500/30 rounded-lg p-2">
                       {item.error_message}
                     </div>
                   )}
@@ -1735,7 +1735,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       <button
                         type="button"
                         onClick={() => setViewingHistoryDetail(item)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 text-[#334155] dark:text-slate-200"
                       >
                         <Terminal className="w-3.5 h-3.5" />
                         <span>Details</span>
@@ -1762,7 +1762,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-900/90 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <tr className="bg-white/95 dark:bg-slate-900/90 border-b border-[#e5edf8] dark:border-slate-800 text-[11px] font-semibold text-[#6c7f99] dark:text-slate-400 uppercase tracking-wider">
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">ONU Serial Number</th>
                   <th className="py-3 px-4">Model</th>
@@ -1776,13 +1776,13 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs text-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-xs text-[#334155] dark:text-slate-200">
                 {filteredHistoryRecords.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="py-10 text-center text-slate-400">
+                    <td colSpan={11} className="py-10 text-center text-[#6c7f99] dark:text-slate-400">
                       <div className="flex flex-col items-center gap-2">
                         <History className="w-8 h-8 text-slate-600" />
-                        <p className="font-semibold text-slate-300">
+                        <p className="font-semibold text-[#475569] dark:text-slate-300">
                           {subTab === 'FAILED'
                             ? 'Tidak ada Failed Provisioning'
                             : 'Belum ada riwayat Auto Provisioning'}
@@ -1792,66 +1792,66 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   </tr>
                 ) : (
                   filteredHistoryRecords.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-800/40">
-                      <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
+                    <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-3 px-4 font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                         {item.timestamp}
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-white">
+                      <td className="py-3 px-4 font-mono font-bold text-[#012970] dark:text-white">
                         {item.serial_number}
                       </td>
-                      <td className="py-3 px-4 text-slate-300 font-semibold">
+                      <td className="py-3 px-4 text-[#475569] dark:text-slate-300 font-semibold">
                         {item.onu_vendor} {item.onu_model}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-white">
+                        <div className="font-semibold text-[#012970] dark:text-white">
                           {item.olt_name}
                         </div>
-                        <div className="font-mono text-[11px] text-slate-400">
+                        <div className="font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                           gpon-onu_1/{item.board}/{item.pon}:{item.onu_id}
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-sky-400">
+                      <td className="py-3 px-4 font-semibold text-[#0d6efd] dark:text-sky-400">
                         {item.task_name}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="px-2 py-0.5 rounded bg-blue-500/15 text-sky-300 border border-blue-500/30 font-bold text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-blue-500/15 text-[#0a58ca] dark:text-sky-300 border border-blue-500/30 font-bold text-[11px]">
                           VLAN {item.applied_vlan}
                         </span>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-200">
+                        <div className="font-semibold text-[#334155] dark:text-slate-200">
                           {item.service_profile}
                         </div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                           {item.speed_profile}
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-slate-300">
+                      <td className="py-3 px-4 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                         {item.duration_ms} ms
                       </td>
                       <td className="py-3 px-4">
                         {item.status === 'SUCCESS' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
                             <CheckCircle2 className="w-3 h-3" />
                             Success
                           </span>
                         ) : item.status === 'FAILED' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fdecec] dark:bg-rose-500/15 text-[#b02a37] dark:text-rose-300 border border-rose-500/30 text-[11px] font-bold">
                             <XCircle className="w-3 h-3" />
                             Failed
                           </span>
                         ) : item.status === 'RETRY' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold">
                             <RefreshCw className="w-3 h-3 animate-spin" />
                             Retry (#{item.retry_count})
                           </span>
                         ) : item.status === 'PROCESSING' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/15 text-sky-300 border border-blue-500/30 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/15 text-[#0a58ca] dark:text-sky-300 border border-blue-500/30 text-[11px] font-bold">
                             <RefreshCw className="w-3 h-3 animate-spin" />
                             Processing
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 text-[11px] font-bold">
                             <Clock className="w-3 h-3" />
                             Pending
                           </span>
@@ -1859,11 +1859,11 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       </td>
                       <td className="py-3 px-4 max-w-[220px]">
                         {item.error_message ? (
-                          <span className="text-[11px] text-rose-400 font-medium line-clamp-2">
+                          <span className="text-[11px] text-[#dc3545] dark:text-rose-400 font-medium line-clamp-2">
                             {item.error_message}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-emerald-400 font-medium">
+                          <span className="text-[11px] text-[#198754] dark:text-emerald-400 font-medium">
                             Verified on OLT
                           </span>
                         )}
@@ -1873,7 +1873,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                           <button
                             type="button"
                             onClick={() => setViewingHistoryDetail(item)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 text-[#334155] dark:text-slate-200 cursor-pointer"
                           >
                             <Terminal className="w-3.5 h-3.5" />
                             <span>Details</span>
@@ -1904,19 +1904,19 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* TAB 4: TASK AUDIT LOG                                                */}
       {/* ==================================================================== */}
       {subTab === 'AUDIT' && (
-        <div className="bg-slate-900/80 rounded-xl border border-slate-800/90 shadow-sm overflow-hidden">
-          <div className="p-3.5 sm:p-4 border-b border-slate-800/80 bg-slate-900/50 flex items-center justify-between">
-            <div className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+        <div className="bg-white dark:bg-slate-900/80 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 shadow-sm overflow-hidden">
+          <div className="p-3.5 sm:p-4 border-b border-[#e5edf8] dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between">
+            <div className="text-xs font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">
               Audit Log Perubahan Auto Provisioning Task
             </div>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-[#6c7f99] dark:text-slate-400">
               Total {auditLogs.length} kejadian tercatat
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-900/90 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <tr className="bg-white/95 dark:bg-slate-900/90 border-b border-[#e5edf8] dark:border-slate-800 text-[11px] font-semibold text-[#6c7f99] dark:text-slate-400 uppercase tracking-wider">
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">Actor</th>
                   <th className="py-3 px-4">Action</th>
@@ -1924,31 +1924,31 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   <th className="py-3 px-4">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs text-slate-200">
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-xs text-[#334155] dark:text-slate-200">
                 {auditLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-400">
+                    <td colSpan={5} className="py-8 text-center text-[#6c7f99] dark:text-slate-400">
                       Belum ada aktivitas perubahan Task.
                     </td>
                   </tr>
                 ) : (
                   auditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-800/40">
-                      <td className="py-2.5 px-4 font-mono text-[11px] text-slate-400">
+                    <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td className="py-2.5 px-4 font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                         {log.timestamp}
                       </td>
-                      <td className="py-2.5 px-4 font-semibold text-white">
+                      <td className="py-2.5 px-4 font-semibold text-[#012970] dark:text-white">
                         {log.actor}
                       </td>
                       <td className="py-2.5 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-[#334155] dark:text-slate-200 border border-[#d4dfee] dark:border-slate-700">
                           {log.action}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 font-semibold text-sky-400">
+                      <td className="py-2.5 px-4 font-semibold text-[#0d6efd] dark:text-sky-400">
                         {log.task_name} (#{log.task_id})
                       </td>
-                      <td className="py-2.5 px-4 text-slate-300">{log.details}</td>
+                      <td className="py-2.5 px-4 text-[#475569] dark:text-slate-300">{log.details}</td>
                     </tr>
                   ))
                 )}
@@ -1963,30 +1963,30 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* ==================================================================== */}
       {showWizardModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[94vh] text-slate-100">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#d4dfee] dark:border-slate-700/80 shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[94vh] text-[#012970] dark:text-slate-100">
             {/* Modal Header */}
-            <div className="px-4 sm:px-6 py-4 bg-slate-950 border-b border-slate-800 text-white flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 bg-slate-100 dark:bg-slate-950 border-b border-[#e5edf8] dark:border-slate-800 text-[#012970] dark:text-white flex items-center justify-between">
               <div>
                 <h3 className="text-sm sm:text-base font-bold">
                   {editingTask
                     ? `Edit Auto Provisioning Task — ${editingTask.name}`
                     : 'Add New Auto ONU Provisioning Task'}
                 </h3>
-                <p className="text-[11px] sm:text-xs text-slate-400">
+                <p className="text-[11px] sm:text-xs text-[#6c7f99] dark:text-slate-400">
                   Step {wizardStep} of 7 • Sistem konfigurasi otomatis ONU baru pada OLT
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowWizardModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#eef4ff] dark:hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* 7-Step Progress Indicator Bar */}
-            <div className="px-4 sm:px-6 py-3 bg-slate-900/90 border-b border-slate-800 overflow-x-auto">
+            <div className="px-4 sm:px-6 py-3 bg-white/95 dark:bg-slate-900/90 border-b border-[#e5edf8] dark:border-slate-800 overflow-x-auto">
               <div className="flex items-center justify-between min-w-[620px] gap-1">
                 {[
                   { step: 1, title: 'General Info', icon: Server },
@@ -2014,8 +2014,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                           isActive
                             ? 'bg-blue-600 text-white shadow-xs'
                             : isDone
-                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                            : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                            ? 'bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#146c43] dark:text-emerald-300 border border-emerald-500/30'
+                            : 'text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-[#012970] dark:hover:text-slate-200'
                         }`}
                       >
                         <span
@@ -2024,7 +2024,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               ? 'bg-white text-blue-600'
                               : isDone
                               ? 'bg-emerald-500 text-slate-950'
-                              : 'bg-slate-800 text-slate-400'
+                              : 'bg-slate-100 dark:bg-slate-800 text-[#6c7f99] dark:text-slate-400'
                           }`}
                         >
                           {isDone ? <Check className="w-3 h-3" /> : item.step}
@@ -2035,7 +2035,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       {idx < 6 && (
                         <div
                           className={`h-0.5 flex-1 min-w-[10px] ${
-                            wizardStep > item.step ? 'bg-emerald-500/60' : 'bg-slate-800'
+                            wizardStep > item.step ? 'bg-emerald-500/60' : 'bg-slate-100 dark:bg-slate-800'
                           }`}
                         />
                       )}
@@ -2047,8 +2047,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
 
             {/* Validation Error Alert */}
             {wizardError && (
-              <div className="mx-4 sm:mx-6 mt-4 px-4 py-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+              <div className="mx-4 sm:mx-6 mt-4 px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#dc3545] dark:text-rose-400" />
                 <span>{wizardError}</span>
               </div>
             )}
@@ -2060,19 +2060,19 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 1 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 1 – General Information
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Tentukan nama Task, OLT target, urutan prioritas pencocokan, serta status aktivasi.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
-                        Task Name <span className="text-rose-400">*</span>
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                        Task Name <span className="text-[#dc3545] dark:text-rose-400">*</span>
                       </label>
                       <input
                         type="text"
@@ -2081,13 +2081,13 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                           setFormData({ ...formData, name: e.target.value })
                         }
                         placeholder="Contoh: AUTO-FTTH-BOARD3-VLAN101"
-                        className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700 rounded-lg text-[#012970] dark:text-white focus:outline-none focus:border-blue-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
-                        OLT Selection <span className="text-rose-400">*</span>
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                        OLT Selection <span className="text-[#dc3545] dark:text-rose-400">*</span>
                       </label>
                       <select
                         value={formData.olt_id}
@@ -2104,7 +2104,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             selected_pons: [],
                           });
                         }}
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         {db.olts.map((o) => (
                           <option key={o.id} value={o.id}>
@@ -2115,7 +2115,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         Description
                       </label>
                       <textarea
@@ -2125,14 +2125,14 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                           setFormData({ ...formData, description: e.target.value })
                         }
                         placeholder="Deskripsi aturan provisioning otomatis ini..."
-                        className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                        className="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700 rounded-lg text-[#012970] dark:text-white focus:outline-none focus:border-blue-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         Task Priority (1 = Prioritas Tertinggi){' '}
-                        <span className="text-rose-400">*</span>
+                        <span className="text-[#dc3545] dark:text-rose-400">*</span>
                       </label>
                       <input
                         type="number"
@@ -2145,16 +2145,16 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             priority: Math.max(1, parseInt(e.target.value || '1', 10)),
                           })
                         }
-                        className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg font-mono font-bold text-white"
+                        className="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700 rounded-lg font-mono font-bold text-[#012970] dark:text-white"
                       />
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-[#6c7f99] dark:text-slate-400 mt-1">
                         Jika beberapa Task cocok dengan ONU yang sama, Task dengan angka Priority terkecil dieksekusi.
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3 rounded-xl border border-slate-800 bg-slate-950/60">
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      <div className="p-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1.5">
                           Task Status
                         </label>
                         <select
@@ -2165,15 +2165,15 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               status: e.target.value as 'ENABLED' | 'DISABLED',
                             })
                           }
-                          className="w-full px-2.5 py-1.5 text-xs border border-slate-700 rounded-lg bg-slate-900 font-semibold text-white"
+                          className="w-full px-2.5 py-1.5 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold text-[#012970] dark:text-white"
                         >
                           <option value="ENABLED">Enable</option>
                           <option value="DISABLED">Disable</option>
                         </select>
                       </div>
 
-                      <div className="p-3 rounded-xl border border-slate-800 bg-slate-950/60">
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                      <div className="p-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1.5">
                           Auto Provisioning
                         </label>
                         <select
@@ -2184,7 +2184,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               auto_provisioning: e.target.value === 'ENABLE',
                             })
                           }
-                          className="w-full px-2.5 py-1.5 text-xs border border-slate-700 rounded-lg bg-slate-900 font-semibold text-white"
+                          className="w-full px-2.5 py-1.5 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold text-[#012970] dark:text-white"
                         >
                           <option value="ENABLE">Enable (Auto Run)</option>
                           <option value="DISABLE">Disable (Manual Trigger)</option>
@@ -2200,21 +2200,21 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 2 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 2 – VLAN, Board &amp; PON Configuration
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Pilih VLAN dari database VLAN Inventory serta cakupan Board dan PON pada{' '}
-                      <strong className="text-white">{getOltName(formData.olt_id)}</strong>.
+                      <strong className="text-[#012970] dark:text-white">{getOltName(formData.olt_id)}</strong>.
                     </p>
                   </div>
 
                   {/* Searchable VLAN Dropdown */}
-                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-2">
-                    <label className="block text-xs font-bold text-slate-200">
+                  <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-2">
+                    <label className="block text-xs font-bold text-[#334155] dark:text-slate-200">
                       VLAN ID (Database VLAN Inventory){' '}
-                      <span className="text-rose-400">*</span>
+                      <span className="text-[#dc3545] dark:text-rose-400">*</span>
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
@@ -2222,7 +2222,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         value={vlanDropdownSearch}
                         onChange={(e) => setVlanDropdownSearch(e.target.value)}
                         placeholder="Filter/cari VLAN ID atau nama VLAN..."
-                        className="px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white"
+                        className="px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 rounded-lg text-[#012970] dark:text-white"
                       />
                       <select
                         value={formData.vlan_id}
@@ -2232,7 +2232,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             vlan_id: Number(e.target.value),
                           })
                         }
-                        className="px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg font-bold text-sky-400"
+                        className="px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 rounded-lg font-bold text-[#0d6efd] dark:text-sky-400"
                       >
                         {filteredOltVlans.map((v) => (
                           <option key={v.id} value={v.vlan_id}>
@@ -2245,12 +2245,12 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
 
                   {/* Board Selection & PON Selection */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-3">
+                    <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs font-bold text-slate-200">
+                        <label className="text-xs font-bold text-[#334155] dark:text-slate-200">
                           Board Selection
                         </label>
-                        <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs font-semibold">
+                        <div className="inline-flex rounded-lg border border-[#d4dfee] dark:border-slate-700 overflow-hidden text-xs font-semibold">
                           <button
                             type="button"
                             onClick={() =>
@@ -2263,7 +2263,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             className={`px-3 py-1 cursor-pointer ${
                               formData.board_selection_mode === 'ALL'
                                 ? 'bg-blue-600 text-white'
-                                : 'bg-slate-900 text-slate-300'
+                                : 'bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300'
                             }`}
                           >
                             All Board
@@ -2283,7 +2283,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             className={`px-3 py-1 cursor-pointer ${
                               formData.board_selection_mode === 'SPECIFIC'
                                 ? 'bg-blue-600 text-white'
-                                : 'bg-slate-900 text-slate-300'
+                                : 'bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300'
                             }`}
                           >
                             Specific Board
@@ -2292,7 +2292,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       </div>
 
                       {formData.board_selection_mode === 'ALL' ? (
-                        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+                        <div className="p-3 rounded-lg bg-[#edf9f2] dark:bg-emerald-500/10 border border-emerald-500/30 text-[#146c43] dark:text-emerald-300 text-xs">
                           Mencakup seluruh Board GPON pada OLT ini (Board{' '}
                           {availableBoardsForOlt.join(', ')}).
                         </div>
@@ -2315,7 +2315,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                                   checked
                                     ? 'bg-blue-600 text-white border-blue-500'
-                                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                                    : 'bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 border-[#d4dfee] dark:border-slate-700 hover:bg-[#eef4ff] dark:hover:bg-slate-800'
                                 }`}
                               >
                                 Board / Slot {bNum}
@@ -2327,12 +2327,12 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     {/* PON Selection */}
-                    <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-3">
+                    <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs font-bold text-slate-200">
+                        <label className="text-xs font-bold text-[#334155] dark:text-slate-200">
                           PON Selection
                         </label>
-                        <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs font-semibold">
+                        <div className="inline-flex rounded-lg border border-[#d4dfee] dark:border-slate-700 overflow-hidden text-xs font-semibold">
                           <button
                             type="button"
                             onClick={() =>
@@ -2345,7 +2345,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             className={`px-3 py-1 cursor-pointer ${
                               formData.pon_selection_mode === 'ALL'
                                 ? 'bg-blue-600 text-white'
-                                : 'bg-slate-900 text-slate-300'
+                                : 'bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300'
                             }`}
                           >
                             All PON
@@ -2365,7 +2365,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             className={`px-3 py-1 cursor-pointer ${
                               formData.pon_selection_mode === 'SPECIFIC'
                                 ? 'bg-blue-600 text-white'
-                                : 'bg-slate-900 text-slate-300'
+                                : 'bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300'
                             }`}
                           >
                             Specific PON
@@ -2374,7 +2374,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       </div>
 
                       {formData.pon_selection_mode === 'ALL' ? (
-                        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+                        <div className="p-3 rounded-lg bg-[#edf9f2] dark:bg-emerald-500/10 border border-emerald-500/30 text-[#146c43] dark:text-emerald-300 text-xs">
                           Mencakup seluruh PON Port (PON 1 s/d{' '}
                           {availablePonsForSelection.length}) pada Board yang dipilih.
                         </div>
@@ -2397,7 +2397,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 className={`py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
                                   checked
                                     ? 'bg-blue-600 text-white border-blue-500'
-                                    : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+                                    : 'bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 border-[#d4dfee] dark:border-slate-700 hover:bg-[#eef4ff] dark:hover:bg-slate-800'
                                 }`}
                               >
                                 P{pNum}
@@ -2416,18 +2416,18 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 3 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 3 – ONU Configuration &amp; Profiles
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Semua profil diambil langsung dari database Speed Profile &amp; DBA/T-CONT Profile sistem.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         ONU Vendor / Manufacturer
                       </label>
                       <select
@@ -2435,7 +2435,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         onChange={(e) =>
                           setFormData({ ...formData, onu_vendor: e.target.value })
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         {VENDOR_OPTIONS.map((v) => (
                           <option key={v} value={v}>
@@ -2446,7 +2446,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         ONU Model / Type
                       </label>
                       <select
@@ -2454,7 +2454,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         onChange={(e) =>
                           setFormData({ ...formData, onu_model: e.target.value })
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         {MODEL_OPTIONS.map((m) => (
                           <option key={m} value={m}>
@@ -2465,7 +2465,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         ONU Configuration Profile (Mode)
                       </label>
                       <select
@@ -2479,7 +2479,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               mode === 'Bridging' ? 'BRIDGE' : 'PPPOE',
                           });
                         }}
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         <option value="Routing">Routing Gateway (OMCI / VEIP)</option>
                         <option value="Bridging">Bridging L2 (Transparent VLAN)</option>
@@ -2487,7 +2487,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         Service Profile (WAN Mode)
                       </label>
                       <select
@@ -2498,7 +2498,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             service_profile: e.target.value as WanModeOption,
                           })
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         <option value="PPPOE">PPPoE Client (OMCI Auto-Fill)</option>
                         <option value="DHCP">DHCP / IPoE Dynamic</option>
@@ -2508,8 +2508,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
-                        Speed Profile <span className="text-rose-400">*</span>
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                        Speed Profile <span className="text-[#dc3545] dark:text-rose-400">*</span>
                       </label>
                       <select
                         value={formData.speed_profile_id}
@@ -2519,7 +2519,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             speed_profile_id: Number(e.target.value),
                           })
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-sky-400"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#0d6efd] dark:text-sky-400"
                       >
                         {db.speed_profiles.map((sp) => (
                           <option key={sp.id} value={sp.id}>
@@ -2531,7 +2531,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         DBA / T-CONT Profile (Optional)
                       </label>
                       <select
@@ -2544,7 +2544,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               : null,
                           })
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         <option value="">Auto (Ikuti Speed Profile)</option>
                         {db.tcont_profiles.map((tp) => (
@@ -2559,9 +2559,9 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
 
                   {/* PPPoE & Enable NAT Config */}
                   {formData.service_profile === 'PPPOE' && (
-                    <div className="p-4 rounded-xl border border-blue-500/30 bg-blue-950/20 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div className="p-4 rounded-xl border border-blue-500/30 bg-[#e8f1ff] dark:bg-blue-950/20 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Template PPPoE Username
                         </label>
                         <input
@@ -2574,15 +2574,15 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             })
                           }
                           placeholder="AUTO-{{SN}}"
-                          className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg font-mono text-white"
+                          className="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700 rounded-lg font-mono text-[#012970] dark:text-white"
                         />
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                           Gunakan <code>{'{{SN}}'}</code> atau <code>{'{{SN4}}'}</code>
                         </span>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Default PPPoE Password
                         </label>
                         <input
@@ -2594,7 +2594,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               pppoe_password_default: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700 rounded-lg font-mono text-white"
+                          className="w-full px-3 py-2 text-xs bg-slate-100 dark:bg-slate-950 border border-[#d4dfee] dark:border-slate-700 rounded-lg font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
@@ -2611,7 +2611,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             }
                             className="w-4 h-4 rounded text-blue-600"
                           />
-                          <span className="text-xs font-bold text-slate-200">
+                          <span className="text-xs font-bold text-[#334155] dark:text-slate-200">
                             Enable NAT (<code>pppoe 1 nat enable</code>)
                           </span>
                         </label>
@@ -2620,7 +2620,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   )}
 
                   {/* WiFi Profile (Optional) */}
-                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-3">
+                  <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-3">
                     <label className="inline-flex items-center gap-2 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -2630,7 +2630,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         }
                         className="w-4 h-4 rounded text-blue-600"
                       />
-                      <span className="text-xs font-bold text-slate-200">
+                      <span className="text-xs font-bold text-[#334155] dark:text-slate-200">
                         Aktifkan WiFi Profile Otomatis (Optional)
                       </span>
                     </label>
@@ -2638,7 +2638,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     {formData.wifi_enabled && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                         <div>
-                          <label className="block text-xs font-bold text-slate-300 mb-1">
+                          <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                             Template SSID WiFi
                           </label>
                           <input
@@ -2651,11 +2651,11 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               })
                             }
                             placeholder="JETCYBER-{{SN4}}"
-                            className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white"
+                            className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 rounded-lg text-[#012970] dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-slate-300 mb-1">
+                          <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                             WPA2 WiFi Password (Min. 8 Karakter)
                           </label>
                           <input
@@ -2667,7 +2667,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 wifi_password: e.target.value,
                               })
                             }
-                            className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-lg font-mono text-white"
+                            className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 rounded-lg font-mono text-[#012970] dark:text-white"
                           />
                         </div>
                       </div>
@@ -2681,19 +2681,19 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 4 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 4 – Location Configuration (Zone → Splitter → Splitter Port)
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Dropdown bertingkat dinamis dari Location Management (Zone &amp; ODP/Splitter).
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* 1. Zone */}
-                    <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-2">
-                      <label className="block text-xs font-bold text-slate-200">
+                    <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-2">
+                      <label className="block text-xs font-bold text-[#334155] dark:text-slate-200">
                         1. Zone (Location Management)
                       </label>
                       <input
@@ -2701,7 +2701,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         value={zoneDropdownSearch}
                         onChange={(e) => setZoneDropdownSearch(e.target.value)}
                         placeholder="Cari Zone..."
-                        className="w-full px-2.5 py-1.5 text-xs bg-slate-900 border border-slate-700 rounded-lg text-white"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 rounded-lg text-[#012970] dark:text-white"
                       />
                       <select
                         value={formData.zone_id || ''}
@@ -2716,7 +2716,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             odb_port: null,
                           });
                         }}
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-900 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold text-[#012970] dark:text-white"
                       >
                         <option value="">-- Tanpa Zone Spesifik --</option>
                         {filteredZones.map((z) => (
@@ -2728,8 +2728,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     {/* 2. Splitter (ODP) */}
-                    <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-2">
-                      <label className="block text-xs font-bold text-slate-200">
+                    <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-2">
+                      <label className="block text-xs font-bold text-[#334155] dark:text-slate-200">
                         2. Splitter / ODP
                       </label>
                       <SearchableSplitterSelect
@@ -2755,7 +2755,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         maxVisibleItems={10}
                       />
                       {selectedSplitterObj && (
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                           Terpakai: {occupiedPortsInSplitter.size} /{' '}
                           {selectedSplitterObj.total_ports} Port
                         </p>
@@ -2763,8 +2763,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     </div>
 
                     {/* 3. Splitter Port */}
-                    <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 space-y-2">
-                      <label className="block text-xs font-bold text-slate-200">
+                    <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-2">
+                      <label className="block text-xs font-bold text-[#334155] dark:text-slate-200">
                         3. Splitter Port
                       </label>
                       <select
@@ -2790,7 +2790,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             });
                           }
                         }}
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-900 font-semibold text-white disabled:opacity-50"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-semibold text-[#012970] dark:text-white disabled:opacity-50"
                       >
                         <option value="AUTO">
                           Auto-Assign Port Kosong Berikutnya
@@ -2819,21 +2819,21 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 5 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 5 – TR-069 CWMP ACS Configuration
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Jika TR-069 dinonaktifkan, seluruh parameter TR-069 tidak akan diterapkan ke ONU.
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-slate-800 bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="p-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-bold text-white">
+                      <div className="text-xs font-bold text-[#012970] dark:text-white">
                         Enable / Disable TR-069
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                         Hubungkan ONU secara otomatis ke server ACS (GenieACS / SmartOLT ACS)
                       </div>
                     </div>
@@ -2860,7 +2860,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             formData.tr069_inform_interval,
                         });
                       }}
-                      className="px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-900 font-bold text-white"
+                      className="px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 font-bold text-[#012970] dark:text-white"
                     >
                       <option value="DISABLE">Disable TR-069</option>
                       <option value="ENABLE">Enable TR-069</option>
@@ -2868,10 +2868,10 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   </div>
 
                   {formData.tr069_enabled && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-blue-500/30 bg-blue-950/20">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-blue-500/30 bg-[#e8f1ff] dark:bg-blue-950/20">
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
-                          ACS Profile <span className="text-rose-400">*</span>
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                          ACS Profile <span className="text-[#dc3545] dark:text-rose-400">*</span>
                         </label>
                         <select
                           value={formData.tr069_profile_id || ''}
@@ -2892,7 +2892,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                                 formData.tr069_inform_interval,
                             });
                           }}
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                         >
                           {db.tr069_profiles.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -2903,7 +2903,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Inform Interval (Detik)
                         </label>
                         <input
@@ -2916,12 +2916,12 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               tr069_inform_interval: Number(e.target.value || 300),
                             })
                           }
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Connection Request Username
                         </label>
                         <input
@@ -2933,12 +2933,12 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               tr069_conn_req_username: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Connection Request Password
                         </label>
                         <input
@@ -2950,7 +2950,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               tr069_conn_req_password: e.target.value,
                             })
                           }
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                     </div>
@@ -2963,18 +2963,18 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 6 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 6 – Management IP Settings
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Konfigurasi IP Host Management ONU (DHCP / Static) beserta Management VLAN dari daftar VLAN.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-300 mb-1">
+                      <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                         Management Mode
                       </label>
                       <select
@@ -2988,7 +2988,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               | 'STATIC',
                           })
                         }
-                        className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-white"
+                        className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#012970] dark:text-white"
                       >
                         <option value="DHCP">DHCP (Otomatis dari Server DHCP)</option>
                         <option value="STATIC">Static IP (Wajib Validasi IP)</option>
@@ -2998,7 +2998,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
 
                     {formData.mgmt_ip_mode !== 'INACTIVE' && (
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Management VLAN (Dari VLAN List)
                         </label>
                         <select
@@ -3009,7 +3009,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                               mgmt_vlan_id: Number(e.target.value),
                             })
                           }
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-semibold text-sky-400"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-semibold text-[#0d6efd] dark:text-sky-400"
                         >
                           {oltVlans.map((v) => (
                             <option key={v.id} value={v.vlan_id}>
@@ -3022,10 +3022,10 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                   </div>
 
                   {formData.mgmt_ip_mode === 'STATIC' && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-4 rounded-xl border border-amber-500/30 bg-amber-950/20">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 p-4 rounded-xl border border-amber-500/30 bg-[#fff4e5] dark:bg-amber-950/20">
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
-                          IP Address <span className="text-rose-400">*</span>
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                          IP Address <span className="text-[#dc3545] dark:text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
@@ -3037,13 +3037,13 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             })
                           }
                           placeholder="10.69.10.25"
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
-                          Subnet Mask <span className="text-rose-400">*</span>
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                          Subnet Mask <span className="text-[#dc3545] dark:text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
@@ -3055,13 +3055,13 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             })
                           }
                           placeholder="255.255.255.0"
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
-                          Gateway <span className="text-rose-400">*</span>
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
+                          Gateway <span className="text-[#dc3545] dark:text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
@@ -3073,12 +3073,12 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             })
                           }
                           placeholder="10.69.10.1"
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Primary DNS
                         </label>
                         <input
@@ -3088,12 +3088,12 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             setFormData({ ...formData, mgmt_dns1: e.target.value })
                           }
                           placeholder="8.8.8.8"
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1">
+                        <label className="block text-xs font-bold text-[#475569] dark:text-slate-300 mb-1">
                           Secondary DNS
                         </label>
                         <input
@@ -3103,7 +3103,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                             setFormData({ ...formData, mgmt_dns2: e.target.value })
                           }
                           placeholder="8.8.4.4"
-                          className="w-full px-3 py-2 text-xs border border-slate-700 rounded-lg bg-slate-950 font-mono text-white"
+                          className="w-full px-3 py-2 text-xs border border-[#d4dfee] dark:border-slate-700 rounded-lg bg-slate-100 dark:bg-slate-950 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                     </div>
@@ -3116,56 +3116,56 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               {/* ============================================================ */}
               {wizardStep === 7 && (
                 <div className="space-y-4">
-                  <div className="border-b border-slate-800 pb-2">
-                    <h4 className="text-sm font-bold text-white">
+                  <div className="border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                    <h4 className="text-sm font-bold text-[#012970] dark:text-white">
                       STEP 7 – Review &amp; Save Configuration
                     </h4>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Periksa kembali seluruh parameter Task sebelum disimpan atau diaktifkan.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
-                      <div className="font-bold text-sky-400 uppercase text-[11px] tracking-wider">
+                    <div className="p-3.5 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-1.5">
+                      <div className="font-bold text-[#0d6efd] dark:text-sky-400 uppercase text-[11px] tracking-wider">
                         1. General &amp; Target OLT
                       </div>
                       <div>
-                        <span className="text-slate-400">Task Name:</span>{' '}
-                        <strong className="text-white">{formData.name}</strong>
+                        <span className="text-[#6c7f99] dark:text-slate-400">Task Name:</span>{' '}
+                        <strong className="text-[#012970] dark:text-white">{formData.name}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">OLT:</span>{' '}
-                        <strong className="text-slate-200">{getOltName(formData.olt_id)}</strong>
+                        <span className="text-[#6c7f99] dark:text-slate-400">OLT:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">{getOltName(formData.olt_id)}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">Priority:</span>{' '}
-                        <strong className="text-slate-200">#{formData.priority}</strong> • Auto Provisioning:{' '}
-                        <strong className="text-emerald-400">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Priority:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">#{formData.priority}</strong> • Auto Provisioning:{' '}
+                        <strong className="text-[#198754] dark:text-emerald-400">
                           {formData.auto_provisioning ? 'Enabled' : 'Disabled'}
                         </strong>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
-                      <div className="font-bold text-sky-400 uppercase text-[11px] tracking-wider">
+                    <div className="p-3.5 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-1.5">
+                      <div className="font-bold text-[#0d6efd] dark:text-sky-400 uppercase text-[11px] tracking-wider">
                         2. VLAN, Board &amp; PON
                       </div>
                       <div>
-                        <span className="text-slate-400">Service VLAN:</span>{' '}
-                        <strong className="text-sky-300">VLAN {formData.vlan_id}</strong>
+                        <span className="text-[#6c7f99] dark:text-slate-400">Service VLAN:</span>{' '}
+                        <strong className="text-sky-700 dark:text-sky-300">VLAN {formData.vlan_id}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">Board Target:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Board Target:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           {formData.board_selection_mode === 'ALL'
                             ? 'All Board'
                             : `Specific Board (${formData.selected_boards.join(', ')})`}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">PON Target:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">PON Target:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           {formData.pon_selection_mode === 'ALL'
                             ? 'All PON'
                             : `Specific PON (${formData.selected_pons.join(', ')})`}
@@ -3173,36 +3173,36 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
-                      <div className="font-bold text-sky-400 uppercase text-[11px] tracking-wider">
+                    <div className="p-3.5 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-1.5">
+                      <div className="font-bold text-[#0d6efd] dark:text-sky-400 uppercase text-[11px] tracking-wider">
                         3. ONU &amp; Service Profile
                       </div>
                       <div>
-                        <span className="text-slate-400">Filter ONU:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Filter ONU:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           Vendor {formData.onu_vendor} / Model {formData.onu_model}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">Mode &amp; Service:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Mode &amp; Service:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           {formData.onu_profile_mode} • {formData.service_profile}{' '}
                           {formData.enable_nat ? '(NAT Enabled)' : ''}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">Speed Profile:</span>{' '}
-                        <strong className="text-slate-200">{getSpeedName(formData.speed_profile_id)}</strong>
+                        <span className="text-[#6c7f99] dark:text-slate-400">Speed Profile:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">{getSpeedName(formData.speed_profile_id)}</strong>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 space-y-1.5">
-                      <div className="font-bold text-sky-400 uppercase text-[11px] tracking-wider">
+                    <div className="p-3.5 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 space-y-1.5">
+                      <div className="font-bold text-[#0d6efd] dark:text-sky-400 uppercase text-[11px] tracking-wider">
                         4. Location, TR-069 &amp; Management IP
                       </div>
                       <div>
-                        <span className="text-slate-400">Location ODP:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Location ODP:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           {formData.zone_id
                             ? db.zones.find((z) => z.id === formData.zone_id)?.name
                             : 'Any Zone'}{' '}
@@ -3214,16 +3214,16 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                         </strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">TR-069 ACS:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">TR-069 ACS:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           {formData.tr069_enabled
                             ? `Enabled (Interval ${formData.tr069_inform_interval}s)`
                             : 'Disabled'}
                         </strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">Management IP:</span>{' '}
-                        <strong className="text-slate-200">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Management IP:</span>{' '}
+                        <strong className="text-[#334155] dark:text-slate-200">
                           {formData.mgmt_ip_mode}
                           {formData.mgmt_ip_mode !== 'INACTIVE'
                             ? ` (VLAN ${formData.mgmt_vlan_id || formData.vlan_id})`
@@ -3237,7 +3237,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
             </div>
 
             {/* Modal Footer Controls */}
-            <div className="px-4 sm:px-6 py-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-4 sm:px-6 py-4 bg-slate-100 dark:bg-slate-950 border-t border-[#e5edf8] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
                 {wizardStep > 1 && (
                   <button
@@ -3246,7 +3246,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                       setWizardError(null);
                       setWizardStep((s) => Math.max(1, s - 1));
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 text-[#334155] dark:text-slate-200 hover:bg-[#eef4ff] dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Back</span>
@@ -3258,7 +3258,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                 <button
                   type="button"
                   onClick={() => setShowWizardModal(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-[#d4dfee] dark:border-slate-700 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -3302,32 +3302,32 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* ==================================================================== */}
       {viewingTask && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-xl w-full max-w-2xl overflow-hidden text-slate-100">
-            <div className="px-6 py-4 bg-slate-950 border-b border-slate-800 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#d4dfee] dark:border-slate-700/80 shadow-xl w-full max-w-2xl overflow-hidden text-[#012970] dark:text-slate-100">
+            <div className="px-6 py-4 bg-slate-100 dark:bg-slate-950 border-b border-[#e5edf8] dark:border-slate-800 text-[#012970] dark:text-white flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold">{viewingTask.name}</h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                   Priority #{viewingTask.priority} • Status: {viewingTask.status}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setViewingTask(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400 block">Target OLT</span>
-                <strong className="text-white">
+              <div className="p-3 rounded-lg bg-slate-100/80 dark:bg-slate-950/60 border border-[#e5edf8] dark:border-slate-800">
+                <span className="text-[#6c7f99] dark:text-slate-400 block">Target OLT</span>
+                <strong className="text-[#012970] dark:text-white">
                   {getOltName(viewingTask.olt_id)}
                 </strong>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400 block">VLAN &amp; Coverage</span>
-                <strong className="text-sky-300">
+              <div className="p-3 rounded-lg bg-slate-100/80 dark:bg-slate-950/60 border border-[#e5edf8] dark:border-slate-800">
+                <span className="text-[#6c7f99] dark:text-slate-400 block">VLAN &amp; Coverage</span>
+                <strong className="text-sky-700 dark:text-sky-300">
                   VLAN {viewingTask.vlan_id} • Board:{' '}
                   {viewingTask.board_selection_mode === 'ALL'
                     ? 'ALL'
@@ -3338,30 +3338,30 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                     : viewingTask.selected_pons.join(',')}
                 </strong>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400 block">ONU &amp; Service Profile</span>
-                <strong className="text-white">
+              <div className="p-3 rounded-lg bg-slate-100/80 dark:bg-slate-950/60 border border-[#e5edf8] dark:border-slate-800">
+                <span className="text-[#6c7f99] dark:text-slate-400 block">ONU &amp; Service Profile</span>
+                <strong className="text-[#012970] dark:text-white">
                   {viewingTask.onu_vendor} / {viewingTask.onu_model} •{' '}
                   {viewingTask.onu_profile_mode} ({viewingTask.service_profile})
                 </strong>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400 block">Speed Profile</span>
-                <strong className="text-white">
+              <div className="p-3 rounded-lg bg-slate-100/80 dark:bg-slate-950/60 border border-[#e5edf8] dark:border-slate-800">
+                <span className="text-[#6c7f99] dark:text-slate-400 block">Speed Profile</span>
+                <strong className="text-[#012970] dark:text-white">
                   {getSpeedName(viewingTask.speed_profile_id)}
                 </strong>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400 block">TR-069 CWMP</span>
-                <strong className="text-white">
+              <div className="p-3 rounded-lg bg-slate-100/80 dark:bg-slate-950/60 border border-[#e5edf8] dark:border-slate-800">
+                <span className="text-[#6c7f99] dark:text-slate-400 block">TR-069 CWMP</span>
+                <strong className="text-[#012970] dark:text-white">
                   {viewingTask.tr069_enabled
                     ? `Enabled (Interval ${viewingTask.tr069_inform_interval}s)`
                     : 'Disabled'}
                 </strong>
               </div>
-              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="text-slate-400 block">Management IP</span>
-                <strong className="text-white">
+              <div className="p-3 rounded-lg bg-slate-100/80 dark:bg-slate-950/60 border border-[#e5edf8] dark:border-slate-800">
+                <span className="text-[#6c7f99] dark:text-slate-400 block">Management IP</span>
+                <strong className="text-[#012970] dark:text-white">
                   {viewingTask.mgmt_ip_mode}{' '}
                   {viewingTask.mgmt_ip_mode === 'STATIC'
                     ? `(${viewingTask.mgmt_ip_address})`
@@ -3369,11 +3369,11 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                 </strong>
               </div>
             </div>
-            <div className="px-6 py-3 bg-slate-950 border-t border-slate-800 flex justify-end">
+            <div className="px-6 py-3 bg-slate-100 dark:bg-slate-950 border-t border-[#e5edf8] dark:border-slate-800 flex justify-end">
               <button
                 type="button"
                 onClick={() => setViewingTask(null)}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white"
+                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 text-[#012970] dark:text-white"
               >
                 Tutup
               </button>
@@ -3387,17 +3387,17 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* ==================================================================== */}
       {deletingTask && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-xl w-full max-w-md p-6 space-y-4 text-slate-100">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#d4dfee] dark:border-slate-700/80 shadow-xl w-full max-w-md p-6 space-y-4 text-[#012970] dark:text-slate-100">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#fdecec] dark:bg-rose-500/15 border border-rose-500/30 text-[#dc3545] dark:text-rose-400 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                   Hapus Auto Provisioning Task?
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Task <strong className="text-white">{deletingTask.name}</strong> akan dihapus permanen.
+                <p className="text-xs text-[#6c7f99] dark:text-slate-400">
+                  Task <strong className="text-[#012970] dark:text-white">{deletingTask.name}</strong> akan dihapus permanen.
                 </p>
               </div>
             </div>
@@ -3405,7 +3405,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               <button
                 type="button"
                 onClick={() => setDeletingTask(null)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+                className="px-4 py-2 rounded-lg text-xs font-semibold border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
               >
                 Batal
               </button>
@@ -3426,13 +3426,13 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
       {/* ==================================================================== */}
       {viewingHistoryDetail && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-slate-900 rounded-2xl border border-slate-700/80 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh] text-slate-100">
-            <div className="px-5 sm:px-6 py-4 bg-slate-950 border-b border-slate-800 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#d4dfee] dark:border-slate-700/80 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh] text-[#012970] dark:text-slate-100">
+            <div className="px-5 sm:px-6 py-4 bg-slate-100 dark:bg-slate-950 border-b border-[#e5edf8] dark:border-slate-800 text-[#012970] dark:text-white flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold">
                   Detail Eksekusi Provisioning — {viewingHistoryDetail.serial_number}
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                   {viewingHistoryDetail.olt_name} • gpon-onu_1/
                   {viewingHistoryDetail.board}/{viewingHistoryDetail.pon}:
                   {viewingHistoryDetail.onu_id} • Duration:{' '}
@@ -3442,7 +3442,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               <button
                 type="button"
                 onClick={() => setViewingHistoryDetail(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3450,25 +3450,25 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
 
             <div className="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs">
               {viewingHistoryDetail.error_message && (
-                <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold">
+                <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 font-semibold">
                   Error / Kegagalan: {viewingHistoryDetail.error_message}
                 </div>
               )}
 
               <div>
-                <div className="font-bold text-slate-300 mb-1">
+                <div className="font-bold text-[#475569] dark:text-slate-300 mb-1">
                   1. Generated OLT Provisioning CLI Script:
                 </div>
-                <pre className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-emerald-400 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap max-h-48">
+                <pre className="p-3 rounded-xl bg-[#0b1320] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-emerald-400 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap max-h-48">
                   {viewingHistoryDetail.cli_script || '# No CLI executed'}
                 </pre>
               </div>
 
               <div>
-                <div className="font-bold text-slate-300 mb-1">
+                <div className="font-bold text-[#475569] dark:text-slate-300 mb-1">
                   2. Raw OLT Telnet Response &amp; Verification Output:
                 </div>
-                <pre className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap max-h-56">
+                <pre className="p-3 rounded-xl bg-[#0b1320] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 font-mono text-[11px] overflow-x-auto whitespace-pre-wrap max-h-56">
                   {viewingHistoryDetail.olt_response ||
                     viewingHistoryDetail.verification_output ||
                     '# No response from OLT'}
@@ -3476,8 +3476,8 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
               </div>
             </div>
 
-            <div className="px-5 sm:px-6 py-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
-              <span className="text-xs text-slate-400">
+            <div className="px-5 sm:px-6 py-3 bg-slate-100 dark:bg-slate-950 border-t border-[#e5edf8] dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs text-[#6c7f99] dark:text-slate-400">
                 Retry Count: {viewingHistoryDetail.retry_count}
               </span>
               <div className="flex items-center gap-2">
@@ -3498,7 +3498,7 @@ export const AutoProvisioningTaskManager: React.FC<AutoProvisioningTaskManagerPr
                 <button
                   type="button"
                   onClick={() => setViewingHistoryDetail(null)}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white"
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 text-[#012970] dark:text-white"
                 >
                   Tutup
                 </button>

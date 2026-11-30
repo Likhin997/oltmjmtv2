@@ -740,7 +740,7 @@ ${oltVlans
   ];
 
   return (
-    <div className="space-y-4 text-xs text-slate-200">
+    <div className="space-y-4 text-xs text-[#334155] dark:text-slate-200">
       {/* Top "Back to OLTs list" button + Live Sync from OLT button */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -772,23 +772,23 @@ ${oltVlans
             </button>
           )}
           {isReadOnly && (
-            <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-950/60 px-2.5 py-1.5 font-mono text-[11px] font-bold text-amber-300">
+            <span className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-[#fff4e5] dark:bg-amber-950/60 px-2.5 py-1.5 font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300">
               MODE VIEWER (READ-ONLY)
             </span>
           )}
         </div>
-        <div className="font-mono text-xs text-slate-300">
-          Connected OLT: <strong className="text-white">{olt.id} - {olt.name}</strong> ({olt.ip_address}:{olt.telnet_port})
+        <div className="font-mono text-xs text-[#475569] dark:text-slate-300">
+          Connected OLT: <strong className="text-[#012970] dark:text-white">{olt.id} - {olt.name}</strong> ({olt.ip_address}:{olt.telnet_port})
         </div>
       </div>
 
       {/* Live Executed ZTE CLI Banner when any Uplink / VLAN / PON action is applied */}
       {lastCliBanner && (
-        <div className="rounded-lg border border-emerald-500/50 bg-slate-950 p-3.5 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="rounded-lg border border-emerald-500/50 bg-slate-100 dark:bg-slate-950 p-3.5 shadow-xl">
+          <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 pb-2">
             <div className="flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-emerald-400" />
-              <span className="font-mono text-xs font-bold text-emerald-400">
+              <Terminal className="h-4 w-4 text-[#198754] dark:text-emerald-400" />
+              <span className="font-mono text-xs font-bold text-[#198754] dark:text-emerald-400">
                 {lastCliBanner.title}
               </span>
             </div>
@@ -800,10 +800,10 @@ ${oltVlans
                   setCopiedCli(true);
                   setTimeout(() => setCopiedCli(false), 1800);
                 }}
-                className="flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200 hover:text-white"
+                className="flex items-center gap-1 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] text-[#334155] dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"
               >
                 {copiedCli ? (
-                  <Check className="h-3 w-3 text-emerald-400" />
+                  <Check className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
@@ -812,7 +812,7 @@ ${oltVlans
               <button
                 type="button"
                 onClick={() => setLastCliBanner(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -825,7 +825,7 @@ ${oltVlans
       )}
 
       {/* 10 Navigation Tabs — Clean Horizontally Scrollable Strip on Mobile */}
-      <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto border-b border-slate-800 px-1">
+      <div className="no-scrollbar -mx-1 flex items-center gap-1 overflow-x-auto border-b border-[#e5edf8] dark:border-slate-800 px-1">
         {tabs.map((t) => {
           const Icon = t.icon;
           const isActive = activeTab === t.id;
@@ -836,8 +836,8 @@ ${oltVlans
               onClick={() => handleSelectTab(t.id)}
               className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition ${
                 isActive
-                  ? 'border-sky-400 bg-slate-900/80 text-sky-300'
-                  : 'border-transparent text-slate-400 hover:bg-slate-900/40 hover:text-slate-200'
+                  ? 'border-sky-400 bg-white dark:bg-slate-900/80 text-[#0a58ca] dark:text-sky-300'
+                  : 'border-transparent text-[#6c7f99] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900/40 hover:text-[#012970] dark:hover:text-slate-200'
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -874,7 +874,7 @@ ${oltVlans
                 >
                   SNMP Traps
                   <span
-                    className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] text-white ${
+                    className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] text-[#012970] dark:text-white ${
                       olt.snmp_traps_enabled ? 'bg-emerald-500' : 'bg-red-500'
                     }`}
                   >
@@ -916,9 +916,9 @@ ${oltVlans
 
           {/* Interactive Telnet CLI Drawer */}
           {cliDrawerOpen && (
-            <div className="rounded-lg border border-emerald-500/40 bg-slate-950 p-4 font-mono text-xs text-emerald-300">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                <span className="font-bold text-emerald-400">
+            <div className="rounded-lg border border-emerald-500/40 bg-slate-100 dark:bg-slate-950 p-4 font-mono text-xs text-emerald-700 dark:text-emerald-300">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#e5edf8] dark:border-slate-800 pb-2">
+                <span className="font-bold text-[#198754] dark:text-emerald-400">
                   Interactive ZTE Telnet Session — {olt.name} ({olt.ip_address}:{olt.telnet_port})
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -934,7 +934,7 @@ ${oltVlans
                       key={cmd}
                       type="button"
                       onClick={() => handleRunCliCommand(cmd)}
-                      className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] text-sky-300 hover:bg-slate-800"
+                      className="rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-[10px] text-[#0a58ca] dark:text-sky-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                     >
                       {cmd}
                     </button>
@@ -942,7 +942,7 @@ ${oltVlans
                   <button
                     type="button"
                     onClick={() => setCliDrawerOpen(false)}
-                    className="ml-2 text-slate-400 hover:text-white"
+                    className="ml-2 text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     Close
                   </button>
@@ -956,15 +956,15 @@ ${oltVlans
                   e.preventDefault();
                   handleRunCliCommand(cliInput);
                 }}
-                className="mt-2 flex items-center gap-2 border-t border-slate-800 pt-2"
+                className="mt-2 flex items-center gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-2"
               >
-                <span className="text-sky-400">{olt.name}#</span>
+                <span className="text-[#0d6efd] dark:text-sky-400">{olt.name}#</span>
                 <input
                   type="text"
                   value={cliInput}
                   onChange={(e) => setCliInput(e.target.value)}
                   placeholder="Type ZTE CLI command (e.g. show vlan summary)..."
-                  className="flex-1 bg-transparent text-xs text-white focus:outline-hidden"
+                  className="flex-1 bg-transparent text-xs text-[#012970] dark:text-white focus:outline-hidden"
                 />
                 <button
                   type="submit"
@@ -979,28 +979,28 @@ ${oltVlans
           {/* 2-Column Layout: Settings Table on Left + ZTE C300 Chassis & Telemetry on Right */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Left Settings Table */}
-            <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70 lg:col-span-8">
+            <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 lg:col-span-8">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
+                <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#6c7f99] dark:text-slate-400">
                   <tr>
                     <th className="w-1/3 px-4 py-2.5">OLT setting</th>
                     <th className="px-4 py-2.5">Value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">Name</td>
-                    <td className="px-4 py-2.5 font-semibold text-white">{olt.name}</td>
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">Name</td>
+                    <td className="px-4 py-2.5 font-semibold text-[#012970] dark:text-white">{olt.name}</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">OLT IP</td>
-                    <td className="px-4 py-2.5 font-mono text-white">{olt.ip_address}</td>
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">OLT IP</td>
+                    <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">{olt.ip_address}</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Connection
                     </td>
-                    <td className="px-4 py-2.5 text-white">
+                    <td className="px-4 py-2.5 text-[#012970] dark:text-white">
                       VPN tunnel, VPN tunnel{' '}
                       <span className="underline">{olt.vpn_name}</span>, route{' '}
                       <span className="rounded bg-[#0275d8] px-1.5 py-0.5 font-mono text-[11px] font-bold text-white">
@@ -1008,12 +1008,12 @@ ${oltVlans
                       </span>{' '}
                       ·{' '}
                       {olt.status === 'ONLINE' ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#198754] dark:text-emerald-400">
                           <span className="h-2 w-2 rounded-full bg-emerald-400" />
                           Online (TCP Reachable)
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-semibold text-rose-400">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#dc3545] dark:text-rose-400">
                           <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
                           Offline (Unreachable)
                         </span>
@@ -1021,23 +1021,23 @@ ${oltVlans
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Telnet TCP port
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-white">
+                    <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       {olt.telnet_port}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       OLT telnet username
                     </td>
-                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-white">
+                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       <span>{showTelnetUser ? olt.olt_username : '**********'}</span>
                       <button
                         type="button"
                         onClick={() => setShowTelnetUser(!showTelnetUser)}
-                        className="text-sky-400 hover:text-sky-300"
+                        className="text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                       >
                         {showTelnetUser ? (
                           <EyeOff className="h-3.5 w-3.5" />
@@ -1048,15 +1048,15 @@ ${oltVlans
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       OLT telnet password
                     </td>
-                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-white">
+                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       <span>{showTelnetPass ? olt.olt_password : '**********'}</span>
                       <button
                         type="button"
                         onClick={() => setShowTelnetPass(!showTelnetPass)}
-                        className="text-sky-400 hover:text-sky-300"
+                        className="text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                       >
                         {showTelnetPass ? (
                           <EyeOff className="h-3.5 w-3.5" />
@@ -1067,17 +1067,17 @@ ${oltVlans
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       SNMP read-only community
                     </td>
-                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-white">
+                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       <span>
                         {showSnmpRo ? olt.snmp_read_community : '**********'}
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowSnmpRo(!showSnmpRo)}
-                        className="text-sky-400 hover:text-sky-300"
+                        className="text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                       >
                         {showSnmpRo ? (
                           <EyeOff className="h-3.5 w-3.5" />
@@ -1088,17 +1088,17 @@ ${oltVlans
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       SNMP read-write community
                     </td>
-                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-white">
+                    <td className="flex items-center gap-2 px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       <span>
                         {showSnmpRw ? olt.snmp_write_community : '**********'}
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowSnmpRw(!showSnmpRw)}
-                        className="text-sky-400 hover:text-sky-300"
+                        className="text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                       >
                         {showSnmpRw ? (
                           <EyeOff className="h-3.5 w-3.5" />
@@ -1109,79 +1109,79 @@ ${oltVlans
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       SNMP UDP port
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-white">
+                    <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       {olt.snmp_port}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       SNMP Traps
                     </td>
-                    <td className="px-4 py-2.5 text-white">
+                    <td className="px-4 py-2.5 text-[#012970] dark:text-white">
                       <div>{olt.snmp_traps_enabled ? 'Enabled' : 'Disabled'}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                         Traps received from this OLT in the last 24 hours: 181 (last one: 18 s ago).
                       </div>
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       IPTV module
                     </td>
-                    <td className="px-4 py-2.5 text-white">Disabled</td>
+                    <td className="px-4 py-2.5 text-[#012970] dark:text-white">Disabled</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       OLT hardware version
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-white">
+                    <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       {olt.hardware_model}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       OLT software version
                     </td>
-                    <td className="px-4 py-2.5 text-white">2.1.0 (Detected)</td>
+                    <td className="px-4 py-2.5 text-[#012970] dark:text-white">2.1.0 (Detected)</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Supported PON types
                     </td>
-                    <td className="px-4 py-2.5 text-white">
+                    <td className="px-4 py-2.5 text-[#012970] dark:text-white">
                       GPON+EPON (select this only if you use both)
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Signal RX level "warning" (dBm)
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-white">
+                    <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       {olt.warning_rx_dbm}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Signal RX level "critical" (dBm)
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-white">
+                    <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       {olt.critical_rx_dbm}
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Reject authorizations below (dBm)
                     </td>
-                    <td className="px-4 py-2.5 text-white">No limit</td>
+                    <td className="px-4 py-2.5 text-[#012970] dark:text-white">No limit</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       NTP servers
                     </td>
-                    <td className="flex flex-wrap items-center gap-3 px-4 py-2.5 font-mono text-white">
+                    <td className="flex flex-wrap items-center gap-3 px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                       <span>{olt.ntp_servers}</span>
                       {!isReadOnly && (
                         <button
@@ -1196,7 +1196,7 @@ ${oltVlans
                   </tr>
                   {/* TR069 Profile row */}
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       TR069 Profile
                     </td>
                     <td className="flex flex-wrap items-center gap-3 px-4 py-2.5">
@@ -1204,7 +1204,7 @@ ${oltVlans
                         value={tr069ProfileName}
                         disabled={isReadOnly}
                         onChange={(e) => setTr069ProfileName(e.target.value)}
-                        className="rounded border border-[#284870] bg-[#10233a] px-3 py-1.5 text-xs text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-1.5 text-xs text-[#012970] dark:text-white disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {db.tr069_profiles.map((p) => (
                           <option key={p.id} value={p.profile_name}>
@@ -1218,7 +1218,7 @@ ${oltVlans
                           onClick={() =>
                             onUpdateOltTr069(olt.id, tr069ProfileName, tr069DefaultIf)
                           }
-                          className="rounded border border-slate-600 bg-slate-700/80 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-600"
+                          className="rounded border border-[#c7d6ec] dark:border-slate-600 bg-slate-700/80 px-3 py-1.5 text-xs font-semibold text-[#334155] dark:text-slate-200 hover:bg-slate-600"
                         >
                           Set profiles
                         </button>
@@ -1226,7 +1226,7 @@ ${oltVlans
                       <button
                         type="button"
                         onClick={() => handleSelectTab('PROFILES')}
-                        className="text-xs text-sky-400 underline"
+                        className="text-xs text-[#0d6efd] dark:text-sky-400 underline"
                       >
                         {isReadOnly ? 'View TR069 profiles' : 'Manage TR069 profiles'}
                       </button>
@@ -1234,7 +1234,7 @@ ${oltVlans
                   </tr>
                   {/* Default ONU TR069 interface */}
                   <tr>
-                    <td className="px-4 py-2.5 font-semibold text-slate-200">
+                    <td className="px-4 py-2.5 font-semibold text-[#334155] dark:text-slate-200">
                       Default ONU TR069 interface
                     </td>
                     <td className="px-4 py-2.5">
@@ -1246,7 +1246,7 @@ ${oltVlans
                           setTr069DefaultIf(e.target.value);
                           onUpdateOltTr069(olt.id, tr069ProfileName, e.target.value);
                         }}
-                        className="rounded border border-[#284870] bg-[#10233a] px-3 py-1.5 text-xs text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-1.5 text-xs text-[#012970] dark:text-white disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <option value="Mgmt IP (recommended)">
                           Mgmt IP (recommended)
@@ -1261,17 +1261,17 @@ ${oltVlans
 
             {/* Right Column: ZTE Chassis Visual & Telemetry Box */}
             <div className="space-y-4 lg:col-span-4">
-              <div className="flex flex-col items-center rounded border border-[#1e3a5f] bg-[#0c1c30]/70 p-4">
-                <div className="mb-2 text-xl font-bold tracking-wider text-sky-400">
+              <div className="flex flex-col items-center rounded border border-slate-200 dark:border-[#1e3a5f] bg-white dark:bg-[#0c1c30]/70 p-4">
+                <div className="mb-2 text-xl font-bold tracking-wider text-[#0d6efd] dark:text-sky-400">
                   ZTE中兴
                 </div>
                 <div className="w-56 rounded border-2 border-slate-400 bg-gradient-to-b from-slate-200 to-slate-300 p-2 text-slate-900 shadow-xl">
-                  <div className="mb-1 flex items-center justify-between rounded bg-slate-800 px-2 py-0.5 text-[9px] font-bold text-amber-400">
+                  <div className="mb-1 flex items-center justify-between rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[9px] font-bold text-[#c2410c] dark:text-amber-400">
                     <span>ZXA10 {olt.hardware_model}</span>
                     {olt.status === 'ONLINE' ? (
-                      <span className="text-emerald-400">● RUN</span>
+                      <span className="text-[#198754] dark:text-emerald-400">● RUN</span>
                     ) : (
-                      <span className="text-rose-400 animate-pulse">● OFFLINE</span>
+                      <span className="text-[#dc3545] dark:text-rose-400 animate-pulse">● OFFLINE</span>
                     )}
                   </div>
                   <div className="grid grid-cols-10 gap-0.5 border border-slate-500 bg-slate-100 p-1">
@@ -1295,15 +1295,15 @@ ${oltVlans
                 </div>
               </div>
 
-              <div className="divide-y divide-[#1e3a5f] rounded border border-[#1e3a5f] bg-[#0c1c30]/90 text-xs">
+              <div className="divide-y divide-[#1e3a5f] rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90 text-xs">
                 <div className="flex items-center justify-between px-4 py-2.5">
-                  <span className="font-semibold text-slate-200">⚙ Uptime</span>
-                  <span className="font-mono text-slate-200">
+                  <span className="font-semibold text-[#334155] dark:text-slate-200">⚙ Uptime</span>
+                  <span className="font-mono text-[#334155] dark:text-slate-200">
                     ↻ {olt.uptime_str}, {olt.temperature_c}°C
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-4 py-2.5">
-                  <span className="font-semibold text-slate-200">☢ Fans</span>
+                  <span className="font-semibold text-[#334155] dark:text-slate-200">☢ Fans</span>
                   {!isReadOnly && (
                     <button
                       type="button"
@@ -1313,24 +1313,24 @@ ${oltVlans
                           cli: `${olt.name}# show fan\nFanTray 1: Normal (Speed: 4200 RPM, Auto-Temp Mode)`,
                         })
                       }
-                      className="rounded border border-slate-500 bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-white"
+                      className="rounded border border-slate-500 bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-[#012970] dark:text-white"
                     >
                       Configure
                     </button>
                   )}
                 </div>
-                <div className="px-4 py-2 text-slate-300">No fan speed data</div>
+                <div className="px-4 py-2 text-[#475569] dark:text-slate-300">No fan speed data</div>
                 <div className="flex items-center justify-between px-4 py-2.5">
-                  <span className="font-semibold text-slate-200">🔌 Voltage</span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="font-semibold text-[#334155] dark:text-slate-200">🔌 Voltage</span>
+                  <span className="font-mono font-bold text-[#012970] dark:text-white">
                     📈 {olt.voltage_v} V
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-4 py-2.5">
-                  <span className="font-semibold text-slate-200">
+                  <span className="font-semibold text-[#334155] dark:text-slate-200">
                     ⚡ Power usage
                   </span>
-                  <span className="font-mono font-bold text-white">
+                  <span className="font-mono font-bold text-[#012970] dark:text-white">
                     📈 {olt.power_usage_w} W
                   </span>
                 </div>
@@ -1373,9 +1373,9 @@ ${oltVlans
             </div>
           )}
 
-          <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+          <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                 <tr>
                   <th className="px-4 py-3">Slot</th>
                   <th className="px-4 py-3">Type</th>
@@ -1388,18 +1388,18 @@ ${oltVlans
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e3a5f]/70">
+              <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                 {oltCards.map((card) => (
-                  <tr key={card.id} className="hover:bg-[#132842]/50">
-                    <td className="px-4 py-3 font-mono text-white">{card.slot}</td>
-                    <td className="px-4 py-3 font-mono text-white">{card.type}</td>
-                    <td className="px-4 py-3 font-mono text-white">
+                  <tr key={card.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/50">
+                    <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">{card.slot}</td>
+                    <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">{card.type}</td>
+                    <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                       {card.real_type}
                     </td>
-                    <td className="px-4 py-3 font-mono text-white">
+                    <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                       {card.ports ?? ''}
                     </td>
-                    <td className="px-4 py-3 font-mono text-white">
+                    <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                       {card.sw_version}
                     </td>
                     <td className="px-4 py-3">
@@ -1407,14 +1407,14 @@ ${oltVlans
                         className={
                           card.status === 'Online'
                             ? 'text-white'
-                            : 'font-semibold text-red-400'
+                            : 'font-semibold text-[#dc3545] dark:text-red-400'
                         }
                       >
                         {card.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-white">{card.role}</td>
-                    <td className="px-4 py-3 font-mono text-white">
+                    <td className="px-4 py-3 text-[#012970] dark:text-white">{card.role}</td>
+                    <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                       {card.updated_at}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -1529,11 +1529,11 @@ ${oltVlans
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="font-bold text-white">OLT slot</span>
+            <span className="font-bold text-[#012970] dark:text-white">OLT slot</span>
             <select
               value={slotFilter}
               onChange={(e) => setSlotFilter(e.target.value)}
-              className="rounded border border-[#284870] bg-[#10233a] px-3 py-1.5 text-xs text-white"
+              className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-1.5 text-xs text-[#012970] dark:text-white"
             >
               <option value="Any">Any</option>
               {gponSlotGroups.map((g) => (
@@ -1542,17 +1542,17 @@ ${oltVlans
                 </option>
               ))}
             </select>
-            <span className="text-slate-300">All loaded.</span>
+            <span className="text-[#475569] dark:text-slate-300">All loaded.</span>
           </div>
 
           {filteredGponSlotGroups.map((group) => (
             <div key={group.slot} className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between pt-1">
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-[#012970] dark:text-white">
                   OLT slot {group.slot}, board type: {group.boardModel} ({group.isEpon ? 'EPON' : 'GPON'})
                 </h3>
                 {!isReadOnly && (
-                  <div className="flex items-center gap-4 text-xs text-sky-400">
+                  <div className="flex items-center gap-4 text-xs text-[#0d6efd] dark:text-sky-400">
                     <button
                       type="button"
                       onClick={() => {
@@ -1584,9 +1584,9 @@ ${oltVlans
                 )}
               </div>
 
-              <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+              <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                  <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                     <tr>
                       <th className="px-3 py-2.5">Port</th>
                       <th className="px-3 py-2.5">Type</th>
@@ -1601,7 +1601,7 @@ ${oltVlans
                       <th className="px-3 py-2.5">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1e3a5f]/70">
+                  <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                     {group.ports.map((p) => {
                       const isPortEpon =
                         group.isEpon ||
@@ -1610,33 +1610,33 @@ ${oltVlans
                       const maxCap = p.max_onu_capacity || (isPortEpon ? 64 : 128);
                       const pct = Math.round((p.total_onus / maxCap) * 100);
                       return (
-                        <tr key={p.interface_name} className="hover:bg-[#132842]/50">
-                          <td className="px-3 py-2.5 font-mono text-white">
+                        <tr key={p.interface_name} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/50">
+                          <td className="px-3 py-2.5 font-mono text-[#012970] dark:text-white">
                             {p.port_number}
                           </td>
-                          <td className="px-3 py-2.5 text-white">
+                          <td className="px-3 py-2.5 text-[#012970] dark:text-white">
                             {isPortEpon ? 'EPON' : 'GPON'}
                           </td>
-                          <td className="px-3 py-2.5 text-white">
+                          <td className="px-3 py-2.5 text-[#012970] dark:text-white">
                             {p.admin_state === 'ENABLED' ? 'Enabled' : 'Disabled'}
                           </td>
                           <td className="px-3 py-2.5">
                             <span
                               className={
                                 p.oper_status === 'Up'
-                                  ? 'font-semibold text-emerald-400'
-                                  : 'font-semibold text-red-400'
+                                  ? 'font-semibold text-[#198754] dark:text-emerald-400'
+                                  : 'font-semibold text-[#dc3545] dark:text-red-400'
                               }
                             >
                               {p.oper_status}
                             </span>
                           </td>
-                          <td className="px-3 py-2.5 text-sky-400">
+                          <td className="px-3 py-2.5 text-[#0d6efd] dark:text-sky-400">
                             <div>Online: {p.online_onus}</div>
                             <div>Total: {p.total_onus}</div>
                           </td>
                           <td className="px-3 py-2.5">
-                            <div className="relative h-4 w-28 overflow-hidden rounded bg-slate-700 text-center text-[10px] font-bold leading-4 text-white">
+                            <div className="relative h-4 w-28 overflow-hidden rounded bg-slate-200 dark:bg-slate-700 text-center text-[10px] font-bold leading-4 text-[#012970] dark:text-white">
                               <div
                                 className="absolute inset-y-0 left-0 bg-emerald-600"
                                 style={{
@@ -1650,7 +1650,7 @@ ${oltVlans
                           </td>
                           <td className="px-3 py-2.5 font-mono">
                             {p.avg_signal_dbm !== null ? (
-                              <span className="flex items-center gap-1.5 text-sky-400">
+                              <span className="flex items-center gap-1.5 text-[#0d6efd] dark:text-sky-400">
                                 {p.avg_signal_dbm}
                                 <span className="inline-flex items-end gap-0.5">
                                   <span className="h-1.5 w-0.5 bg-emerald-400" />
@@ -1662,12 +1662,12 @@ ${oltVlans
                               ''
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-medium text-slate-200">
+                          <td className="px-3 py-2.5 font-medium text-[#334155] dark:text-slate-200">
                             {p.description}
                           </td>
-                          <td className="px-3 py-2.5 text-slate-300">
+                          <td className="px-3 py-2.5 text-[#475569] dark:text-slate-300">
                             <div>
-                              Range: <strong className="text-white">0 - 20000 m</strong>
+                              Range: <strong className="text-[#012970] dark:text-white">0 - 20000 m</strong>
                             </div>
                             <div>
                               Rogue ONU detect:{' '}
@@ -1676,16 +1676,16 @@ ${oltVlans
                                 onClick={() =>
                                   setRogueStatus('No rogue ONU detected (Clean)')
                                 }
-                                className="text-sky-400 underline"
+                                className="text-[#0d6efd] dark:text-sky-400 underline"
                               >
                                 {rogueStatus}
                               </button>
                             </div>
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-white">
+                          <td className="px-3 py-2.5 font-mono text-[#012970] dark:text-white">
                             {p.tx_power_dbm}
                           </td>
-                          <td className="space-y-1 px-3 py-2.5 text-sky-400">
+                          <td className="space-y-1 px-3 py-2.5 text-[#0d6efd] dark:text-sky-400">
                             {!isReadOnly && (
                               <button
                                 type="button"
@@ -1773,15 +1773,15 @@ ${oltVlans
                   Create LAG
                 </button>
               </div>
-              <div className="text-xs text-sky-300">
+              <div className="text-xs text-sky-700 dark:text-sky-300">
                 Klik <strong>⚙ Configure</strong> pada port Uplink di bawah untuk mengatur mode Hybrid/Trunk, PVID, dan <strong>Tag VLAN ke Uplink</strong>.
               </div>
             </div>
           )}
 
-          <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+          <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                 <tr>
                   <th className="px-3 py-3">Uplink port</th>
                   <th className="px-3 py-3">Description</th>
@@ -1798,10 +1798,10 @@ ${oltVlans
                   <th className="px-3 py-3">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e3a5f]/70">
+              <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                 {uplinkPorts.map((u) => (
-                  <tr key={u.id} className="hover:bg-[#132842]/50">
-                    <td className="px-3 py-3 font-mono font-bold text-sky-400">
+                  <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/50">
+                    <td className="px-3 py-3 font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                       {!isReadOnly ? (
                         <button
                           type="button"
@@ -1814,32 +1814,32 @@ ${oltVlans
                         <span>{u.name}</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-slate-200">{u.description}</td>
-                    <td className="px-3 py-3 text-white">{u.type}</td>
-                    <td className="px-3 py-3 text-white">{u.admin_state}</td>
+                    <td className="px-3 py-3 text-[#334155] dark:text-slate-200">{u.description}</td>
+                    <td className="px-3 py-3 text-[#012970] dark:text-white">{u.type}</td>
+                    <td className="px-3 py-3 text-[#012970] dark:text-white">{u.admin_state}</td>
                     <td className="px-3 py-3">
                       <span
                         className={
                           u.status === 'Down'
-                            ? 'font-semibold text-red-400'
-                            : 'font-semibold text-emerald-400'
+                            ? 'font-semibold text-[#dc3545] dark:text-red-400'
+                            : 'font-semibold text-[#198754] dark:text-emerald-400'
                         }
                       >
                         {u.status}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-white">{u.negotiation}</td>
-                    <td className="px-3 py-3 font-mono text-white">{u.mtu}</td>
-                    <td className="px-3 py-3 font-mono text-white">
+                    <td className="px-3 py-3 text-[#012970] dark:text-white">{u.negotiation}</td>
+                    <td className="px-3 py-3 font-mono text-[#012970] dark:text-white">{u.mtu}</td>
+                    <td className="px-3 py-3 font-mono text-[#012970] dark:text-white">
                       {u.wavelength}
                     </td>
-                    <td className="px-3 py-3 font-mono text-white">
+                    <td className="px-3 py-3 font-mono text-[#012970] dark:text-white">
                       {u.signal_dbm}
                     </td>
-                    <td className="px-3 py-3 font-mono text-white">
+                    <td className="px-3 py-3 font-mono text-[#012970] dark:text-white">
                       {u.temp_c}
                     </td>
-                    <td className="px-3 py-3 font-mono text-white">
+                    <td className="px-3 py-3 font-mono text-[#012970] dark:text-white">
                       {u.pvid_untag}
                     </td>
                     <td className="px-3 py-3">
@@ -1847,18 +1847,18 @@ ${oltVlans
                         <button
                           type="button"
                           onClick={() => handleOpenConfigureUplink(u)}
-                          className="rounded border border-sky-500/40 bg-sky-950/50 px-2 py-1 font-mono text-xs font-semibold text-sky-300 hover:bg-sky-900/60"
+                          className="rounded border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-950/50 px-2 py-1 font-mono text-xs font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#e8f1ff] dark:bg-sky-900/60"
                           title="Click to Tag / Untag VLANs on this Uplink port"
                         >
                           {u.tagged_vlans}
                         </button>
                       ) : (
-                        <span className="rounded border border-sky-500/30 bg-sky-950/40 px-2 py-1 font-mono text-xs font-semibold text-sky-300">
+                        <span className="rounded border border-sky-500/30 bg-sky-50 dark:bg-sky-950/40 px-2 py-1 font-mono text-xs font-semibold text-sky-700 dark:text-sky-300">
                           {u.tagged_vlans}
                         </span>
                       )}
                     </td>
-                    <td className="space-y-1 px-3 py-3 text-sky-400">
+                    <td className="space-y-1 px-3 py-3 text-[#0d6efd] dark:text-sky-400">
                       {!isReadOnly && (
                         <button
                           type="button"
@@ -1947,14 +1947,14 @@ ${oltVlans
             </div>
           )}
 
-          <p className="text-xs text-sky-300">
+          <p className="text-xs text-sky-700 dark:text-sky-300">
             VLANs added here will not be applied to the Uplink ports automatically unless selected.{' '}
-            <span className="text-white">
+            <span className="text-[#012970] dark:text-white">
               Go to{' '}
               <button
                 type="button"
                 onClick={() => handleSelectTab('UPLINK')}
-                className="font-semibold text-sky-400 underline"
+                className="font-semibold text-[#0d6efd] dark:text-sky-400 underline"
               >
                 Uplink
               </button>{' '}
@@ -1962,9 +1962,9 @@ ${oltVlans
             </span>
           </p>
 
-          <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+          <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                 <tr>
                   <th className="px-4 py-3">VLAN-ID</th>
                   <th className="px-4 py-3">Default for</th>
@@ -1979,7 +1979,7 @@ ${oltVlans
                   <th className="px-4 py-3">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e3a5f]/70">
+              <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                 {oltVlans.map((v) => {
                   const taggedUplinkNames = uplinkPorts
                     .filter((u) =>
@@ -1994,12 +1994,12 @@ ${oltVlans
                         !isNatExcludedVlanName(v.name || v.description);
 
                   return (
-                    <tr key={v.id} className="hover:bg-[#132842]/50">
-                      <td className="px-4 py-3 font-mono font-bold text-sky-400">
+                    <tr key={v.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/50">
+                      <td className="px-4 py-3 font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                         {v.vlan_id}
                       </td>
-                      <td className="px-4 py-3 text-white">{v.default_for}</td>
-                      <td className="px-4 py-3 font-semibold text-white">
+                      <td className="px-4 py-3 text-[#012970] dark:text-white">{v.default_for}</td>
+                      <td className="px-4 py-3 font-semibold text-[#012970] dark:text-white">
                         {v.description}
                       </td>
                       <td className="px-4 py-3">
@@ -2016,7 +2016,7 @@ ${oltVlans
                           />
                           {(v.used_for_mgmt_tr069_voip ||
                             v.service_type === 'TR069_MGMT') && (
-                            <span className="rounded bg-amber-950/90 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-500/40">
+                            <span className="rounded bg-[#fff4e5] dark:bg-amber-950/90 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 border border-amber-500/40">
                               TR069 + VoIP Only (No Internet)
                             </span>
                           )}
@@ -2072,7 +2072,7 @@ ${oltVlans
                             className="h-4 w-4 rounded accent-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
                           />
                           {!isVlanNatEnabled && (
-                            <span className="rounded border border-slate-600 bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                            <span className="rounded border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-[#475569] dark:text-slate-300">
                               No NAT
                             </span>
                           )}
@@ -2080,14 +2080,14 @@ ${oltVlans
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px]">
                         {taggedUplinkNames.length > 0 ? (
-                          <span className="rounded bg-emerald-950/90 px-2 py-0.5 text-emerald-300 border border-emerald-600/40">
+                          <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 px-2 py-0.5 text-emerald-700 dark:text-emerald-300 border border-emerald-600/40">
                             {taggedUplinkNames.join(', ')}
                           </span>
                         ) : (
-                          <span className="text-amber-400">Untagged</span>
+                          <span className="text-[#c2410c] dark:text-amber-400">Untagged</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-mono text-sky-400 underline">
+                      <td className="px-4 py-3 font-mono text-[#0d6efd] dark:text-sky-400 underline">
                         {v.onus_count}
                       </td>
                       <td className="flex items-center gap-2 px-4 py-3">
@@ -2141,15 +2141,15 @@ ${oltVlans
         activeTab === 'PROFILES' ||
         activeTab === 'VOIP_PROFILES' ||
         activeTab === 'ADVANCED') && (
-        <div className="rounded border border-[#1e3a5f] bg-[#0c1c30]/90 p-5">
+        <div className="rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90 p-5">
           {activeTab === 'ONU_IP_POOLS' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                     ONU Management & TR-069 IP Pools — {olt.name}
                   </h3>
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-[#475569] dark:text-slate-300">
                     Digunakan untuk menginjeksi IP Management (`pon-onu-mng` `mgmt-ip`) pada VLAN {activeMgmtVlanId} TR069 &amp; VoIP (tanpa push internet).
                   </p>
                 </div>
@@ -2169,7 +2169,7 @@ ${oltVlans
                 )}
               </div>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                   <tr>
                     <th className="px-3 py-2">VLAN</th>
                     <th className="px-3 py-2">Subnet / Mask</th>
@@ -2180,7 +2180,7 @@ ${oltVlans
                 </thead>
                 <tbody>
                   <tr className="border-b border-[#1e3a5f]/50">
-                    <td className="px-3 py-2 font-mono text-sky-400">
+                    <td className="px-3 py-2 font-mono text-[#0d6efd] dark:text-sky-400">
                       {activeMgmtVlanId} (TR069 + VoIP Only)
                     </td>
                     <td className="px-3 py-2 font-mono">
@@ -2190,7 +2190,7 @@ ${oltVlans
                     <td className="px-3 py-2 font-mono">
                       10.100.0.2 - 10.100.255.254
                     </td>
-                    <td className="px-3 py-2 font-mono text-emerald-400">
+                    <td className="px-3 py-2 font-mono text-[#198754] dark:text-emerald-400">
                       {db.onus.filter((u) => u.olt_id === olt.id && u.config_method === 'TR069').length} allocated
                     </td>
                   </tr>
@@ -2201,14 +2201,14 @@ ${oltVlans
 
           {activeTab === 'REMOTE_ACLS' && (
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                 WAN Remote Access ACLs (`security-mgmt`) — {olt.name}
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-[#475569] dark:text-slate-300">
                 Daftar aturan ACL yang diinjeksikan secara otomatis ke ONU melalui OMCI (`security-mgmt 1 state enable mode forward ingress-type wan protocol web https telnet ssh snmp`).
               </p>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                   <tr>
                     <th className="px-3 py-2">Policy Name</th>
                     <th className="px-3 py-2">Source Subnet</th>
@@ -2216,24 +2216,24 @@ ${oltVlans
                     <th className="px-3 py-2">ZTE OMCI Command</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e3a5f]/60">
+                <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/60">
                   <tr>
-                    <td className="px-3 py-2 font-bold text-emerald-400">
+                    <td className="px-3 py-2 font-bold text-[#198754] dark:text-emerald-400">
                       Enabled from everywhere in the internet
                     </td>
                     <td className="px-3 py-2 font-mono">0.0.0.0 - 255.255.255.255</td>
                     <td className="px-3 py-2">HTTP, HTTPS, Telnet, SSH, SNMP, Ping</td>
-                    <td className="px-3 py-2 font-mono text-sky-300">
+                    <td className="px-3 py-2 font-mono text-sky-700 dark:text-sky-300">
                       security-mgmt 1 start-src-ip 0.0.0.0 end-src-ip 255.255.255.255
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-3 py-2 font-bold text-amber-400">
+                    <td className="px-3 py-2 font-bold text-[#c2410c] dark:text-amber-400">
                       Enabled only from NOC subnet
                     </td>
                     <td className="px-3 py-2 font-mono">103.144.22.1 - 103.144.22.254</td>
                     <td className="px-3 py-2">HTTP, HTTPS, Telnet, SSH</td>
-                    <td className="px-3 py-2 font-mono text-sky-300">
+                    <td className="px-3 py-2 font-mono text-sky-700 dark:text-sky-300">
                       security-mgmt 1 start-src-ip 103.144.22.1 end-src-ip 103.144.22.254
                     </td>
                   </tr>
@@ -2245,7 +2245,7 @@ ${oltVlans
           {activeTab === 'PROFILES' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                   TR-069 CWMP ACS Profiles & GPON TCONT / Traffic Profiles
                 </h3>
                 {!isReadOnly && onOpenTr069Config && (
@@ -2259,7 +2259,7 @@ ${oltVlans
                 )}
               </div>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                   <tr>
                     <th className="px-3 py-2">Profile Name</th>
                     <th className="px-3 py-2">ACS CWMP URL</th>
@@ -2270,10 +2270,10 @@ ${oltVlans
                     <th className="px-3 py-2">TCONT / Traffic</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e3a5f]/60">
+                <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/60">
                   {db.tr069_profiles.map((prof) => (
                     <tr key={prof.id}>
-                      <td className="px-3 py-2 font-bold text-emerald-400">
+                      <td className="px-3 py-2 font-bold text-[#198754] dark:text-emerald-400">
                         <div className="flex items-center gap-2">
                           <span>{prof.profile_name}</span>
                           {prof.is_default && (
@@ -2283,7 +2283,7 @@ ${oltVlans
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2 font-mono text-sky-300">
+                      <td className="px-3 py-2 font-mono text-sky-700 dark:text-sky-300">
                         {prof.acs_url}
                       </td>
                       <td className="px-3 py-2 font-mono">{prof.acs_username}</td>
@@ -2295,14 +2295,14 @@ ${oltVlans
                       </td>
                       <td className="px-3 py-2">
                         {prof.voip_enabled !== false ? (
-                          <span className="rounded bg-sky-900/70 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                          <span className="rounded bg-[#e8f1ff] dark:bg-sky-900/70 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
                             SIP Enabled
                           </span>
                         ) : (
-                          <span className="text-slate-400">Off</span>
+                          <span className="text-[#6c7f99] dark:text-slate-400">Off</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-slate-300">
+                      <td className="px-3 py-2 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                         {prof.tcont_profile || 'SMARTOLT-VOIPMNG-10M'}
                       </td>
                     </tr>
@@ -2314,10 +2314,10 @@ ${oltVlans
 
           {(activeTab === 'VOIP_PROFILES' || activeTab === 'ADVANCED') && (
             <div className="space-y-2">
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                 {activeTab.replace('_', ' ')} — {olt.name}
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-[#475569] dark:text-slate-300">
                 Konfigurasi SIP VoIP (`sip-service`) dan GPON DBA / OMCI encryption diaktifkan secara otomatis sesuai profil OLT.
               </p>
             </div>
@@ -2330,23 +2330,23 @@ ${oltVlans
          =================================================================== */}
       {configuringUplink && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-700 bg-[#151c28] text-slate-100 shadow-2xl">
-            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-700 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#d4dfee] dark:border-slate-700 px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-white sm:text-base">
+                <h3 className="text-sm font-bold text-[#012970] dark:text-white sm:text-base">
                   Configure Uplink Port &amp; Tag VLANs —{' '}
-                  <span className="font-mono text-sky-400">
+                  <span className="font-mono text-[#0d6efd] dark:text-sky-400">
                     {configuringUplink.name}
                   </span>
                 </h3>
-                <p className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
+                <p className="mt-0.5 text-[11px] text-[#6c7f99] dark:text-slate-400 sm:text-xs">
                   Pilih VLAN yang akan di-tag (trunk/hybrid) melewati port uplink `{configuringUplink.name}` menuju Router Core.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setConfiguringUplink(null)}
-                className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="shrink-0 rounded p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2359,7 +2359,7 @@ ${oltVlans
               <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       Admin State
                     </label>
                     <select
@@ -2369,14 +2369,14 @@ ${oltVlans
                           e.target.value as 'Enabled' | 'Disabled'
                         )
                       }
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                     >
                       <option value="Enabled">Enabled (no shutdown)</option>
                       <option value="Disabled">Disabled (shutdown)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       Link Speed / Status
                     </label>
                     <select
@@ -2386,7 +2386,7 @@ ${oltVlans
                           e.target.value as '1G-FullD' | '10G-FullD' | 'Down'
                         )
                       }
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                     >
                       <option value="1G-FullD">1G-FullD (Up)</option>
                       <option value="10G-FullD">10G-FullD (Up)</option>
@@ -2394,7 +2394,7 @@ ${oltVlans
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       Description
                     </label>
                     <input
@@ -2402,11 +2402,11 @@ ${oltVlans
                       value={uplinkEditDesc}
                       onChange={(e) => setUplinkEditDesc(e.target.value)}
                       placeholder="e.g. Uplink Core Router MikroTik CCR"
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       Switchport Mode
                     </label>
                     <select
@@ -2416,7 +2416,7 @@ ${oltVlans
                           e.target.value as 'Hybrid' | 'Trunk' | 'Access'
                         )
                       }
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                     >
                       <option value="Hybrid">Hybrid (Tagged + PVID Untag)</option>
                       <option value="Trunk">Trunk (802.1Q Tagged Only)</option>
@@ -2424,32 +2424,32 @@ ${oltVlans
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       PVID Untagged VLAN
                     </label>
                     <input
                       type="number"
                       value={uplinkEditPvid}
                       onChange={(e) => setUplinkEditPvid(Number(e.target.value))}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-200">MTU</label>
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">MTU</label>
                     <input
                       type="number"
                       value={uplinkEditMtu}
                       onChange={(e) => setUplinkEditMtu(Number(e.target.value))}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 </div>
 
                 {/* Interactive VLAN Tagging Checkboxes */}
                 {uplinkEditMode !== 'Access' && (
-                  <div className="space-y-2.5 rounded-lg border border-sky-500/40 bg-[#102036] p-3 sm:p-4">
+                  <div className="space-y-2.5 rounded-lg border border-sky-500/40 bg-[#f4f7fc] dark:bg-[#102036] p-3 sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-sky-300">
+                      <span className="font-bold text-sky-700 dark:text-sky-300">
                         Select OLT VLANs to Tag on `{configuringUplink.name}`:
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
@@ -2470,7 +2470,7 @@ ${oltVlans
                             setUplinkSelectedVlans([]);
                             setUplinkCustomVlanStr('');
                           }}
-                          className="rounded bg-slate-700 px-2.5 py-1 text-[11px] text-slate-200 hover:bg-slate-600"
+                          className="rounded bg-slate-700 px-2.5 py-1 text-[11px] text-[#334155] dark:text-slate-200 hover:bg-slate-600"
                         >
                           Clear
                         </button>
@@ -2485,8 +2485,8 @@ ${oltVlans
                             key={v.id}
                             className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 transition ${
                               checked
-                                ? 'border-emerald-500 bg-emerald-950/50 text-white'
-                                : 'border-slate-700 bg-slate-900/60 text-slate-300'
+                                ? 'border-emerald-500 bg-[#e6f7ee] dark:bg-emerald-950/50 text-[#012970] dark:text-white'
+                                : 'border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900/60 text-[#475569] dark:text-slate-300'
                             }`}
                           >
                             <input
@@ -2495,7 +2495,7 @@ ${oltVlans
                               onChange={() => toggleUplinkVlanSelection(v.vlan_id)}
                               className="h-3.5 w-3.5 shrink-0 rounded accent-emerald-500"
                             />
-                            <span className="font-mono font-bold text-sky-400">
+                            <span className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                               {v.vlan_id}
                             </span>
                             <span className="truncate text-[11px]">
@@ -2507,7 +2507,7 @@ ${oltVlans
                     </div>
 
                     <div>
-                      <label className="block text-[11px] text-slate-300">
+                      <label className="block text-[11px] text-[#475569] dark:text-slate-300">
                         Tagged VLANs List / Range (contoh: `100,101,102,120` atau `100-102`):
                       </label>
                       <input
@@ -2515,15 +2515,15 @@ ${oltVlans
                         value={uplinkCustomVlanStr}
                         onChange={(e) => setUplinkCustomVlanStr(e.target.value)}
                         placeholder="100,101,102,120"
-                        className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-xs text-emerald-300"
+                        className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-xs text-[#146c43] dark:text-emerald-300"
                       />
                     </div>
                   </div>
                 )}
 
                 {/* Live ZTE CLI Preview */}
-                <div className="rounded border border-slate-800 bg-slate-950 p-3">
-                  <div className="mb-1 font-mono text-[11px] font-bold text-emerald-400">
+                <div className="rounded border border-[#e5edf8] dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-3">
+                  <div className="mb-1 font-mono text-[11px] font-bold text-[#198754] dark:text-emerald-400">
                     ZTE OLT Uplink CLI Script Preview:
                   </div>
                   <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] text-emerald-300 sm:whitespace-pre">
@@ -2541,17 +2541,17 @@ ${oltVlans
                 </div>
               </div>
 
-              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-700 bg-[#151c28] px-4 py-3 sm:gap-3 sm:px-6">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] px-4 py-3 sm:gap-3 sm:px-6">
                 <button
                   type="button"
                   onClick={() => setConfiguringUplink(null)}
-                  className="rounded px-4 py-2 text-xs font-semibold text-sky-400 hover:bg-slate-800"
+                  className="rounded px-4 py-2 text-xs font-semibold text-[#0d6efd] dark:text-sky-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-[#4caf50] px-4 py-2 text-xs font-bold text-white hover:bg-[#43a047] sm:px-5"
+                  className="rounded bg-[#4caf50] px-4 py-2 text-xs font-bold text-[#012970] dark:text-white hover:bg-[#43a047] sm:px-5"
                 >
                   Save &amp; Tag VLANs on Uplink
                 </button>
@@ -2566,9 +2566,9 @@ ${oltVlans
          =================================================================== */}
       {(vlanModalMode === 'SINGLE' || vlanModalMode === 'MULTIPLE') && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-700 bg-[#151c28] text-slate-100 shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-700 px-4 py-3 sm:px-6 sm:py-4">
-              <h3 className="text-sm font-bold text-white sm:text-base">
+          <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 px-4 py-3 sm:px-6 sm:py-4">
+              <h3 className="text-sm font-bold text-[#012970] dark:text-white sm:text-base">
                 {vlanModalMode === 'SINGLE'
                   ? 'Add VLAN & Tag to Uplink'
                   : 'Add Multiple VLANs (Range) & Tag to Uplink'}
@@ -2576,7 +2576,7 @@ ${oltVlans
               <button
                 type="button"
                 onClick={() => setVlanModalMode(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2589,7 +2589,7 @@ ${oltVlans
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {vlanModalMode === 'SINGLE' ? (
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       VLAN-ID (1 - 4094)
                     </label>
                     <input
@@ -2599,12 +2599,12 @@ ${oltVlans
                       required
                       value={newVlanId}
                       onChange={(e) => setNewVlanId(Number(e.target.value))}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 ) : (
                   <div>
-                    <label className="block font-bold text-slate-200">
+                    <label className="block font-bold text-[#334155] dark:text-slate-200">
                       VLAN Range / List (e.g. `201-204` or `110,111,112`)
                     </label>
                     <input
@@ -2612,13 +2612,13 @@ ${oltVlans
                       required
                       value={newVlanRange}
                       onChange={(e) => setNewVlanRange(e.target.value)}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     Description / Name
                   </label>
                   <input
@@ -2633,18 +2633,18 @@ ${oltVlans
                       }
                     }}
                     placeholder="e.g. PPOE / HOTSPOT / MJMT"
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     Default for
                   </label>
                   <select
                     value={newVlanDefaultFor}
                     onChange={(e) => setNewVlanDefaultFor(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                   >
                     <option value="None selected">None selected</option>
                     <option value="All PON ports">All PON ports</option>
@@ -2654,8 +2654,8 @@ ${oltVlans
               </div>
 
               {/* SmartOLT VLAN Usage Checkboxes */}
-              <div className="grid grid-cols-2 gap-2.5 rounded border border-slate-700 bg-slate-900/60 p-3">
-                <label className="flex items-center gap-2 text-slate-200">
+              <div className="grid grid-cols-2 gap-2.5 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+                <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                   <input
                     type="checkbox"
                     checked={newVlanTr069}
@@ -2667,7 +2667,7 @@ ${oltVlans
                   />
                   Used for Mgmt/TR069/VoIP
                 </label>
-                <label className="flex items-center gap-2 text-slate-200">
+                <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                   <input
                     type="checkbox"
                     checked={newVlanIptv}
@@ -2675,7 +2675,7 @@ ${oltVlans
                   />
                   Used for IPTV
                 </label>
-                <label className="flex items-center gap-2 text-slate-200">
+                <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                   <input
                     type="checkbox"
                     checked={newVlanDhcpSnooping}
@@ -2683,7 +2683,7 @@ ${oltVlans
                   />
                   DHCP Snooping
                 </label>
-                <label className="flex items-center gap-2 text-slate-200">
+                <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                   <input
                     type="checkbox"
                     checked={newVlanLanToLan}
@@ -2691,7 +2691,7 @@ ${oltVlans
                   />
                   LAN to LAN
                 </label>
-                <label className="col-span-2 flex items-center gap-2 border-t border-slate-800 pt-2 text-emerald-300 font-semibold">
+                <label className="col-span-2 flex items-center gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-2 text-emerald-700 dark:text-emerald-300 font-semibold">
                   <input
                     type="checkbox"
                     checked={newVlanEnableNat}
@@ -2703,7 +2703,7 @@ ${oltVlans
               </div>
 
               {newVlanTr069 && (
-                <div className="rounded border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
+                <div className="rounded border border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-200">
                   <strong>Mode VLAN Management (TR-069 + VoIP Only):</strong> VLAN ini akan otomatis dikonfigurasi hanya untuk layanan{' '}
                   <span className="font-mono font-bold">TR-069 CWMP</span> &amp;{' '}
                   <span className="font-mono font-bold">VoIP SIP</span> pada ONU,{' '}
@@ -2712,8 +2712,8 @@ ${oltVlans
               )}
 
               {/* Auto-Tag to Uplink Ports Checkboxes */}
-              <div className="space-y-2 rounded border border-emerald-500/40 bg-emerald-950/20 p-3.5">
-                <div className="font-bold text-emerald-400">
+              <div className="space-y-2 rounded border border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/20 p-3.5">
+                <div className="font-bold text-[#198754] dark:text-emerald-400">
                   Tag VLAN otomatis ke Uplink Ports (`switchport vlan tag`):
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -2722,7 +2722,7 @@ ${oltVlans
                     return (
                       <label
                         key={u.id}
-                        className="flex cursor-pointer items-center gap-2 rounded border border-slate-700 bg-slate-900/80 px-3 py-2 text-white"
+                        className="flex cursor-pointer items-center gap-2 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900/80 px-3 py-2 text-[#012970] dark:text-white"
                       >
                         <input
                           type="checkbox"
@@ -2736,10 +2736,10 @@ ${oltVlans
                           }
                           className="accent-emerald-500"
                         />
-                        <span className="font-mono font-bold text-sky-400">
+                        <span className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                           {u.name}
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                           ({u.status})
                         </span>
                       </label>
@@ -2748,17 +2748,17 @@ ${oltVlans
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-700 pt-3">
+              <div className="flex items-center justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                 <button
                   type="button"
                   onClick={() => setVlanModalMode(null)}
-                  className="px-4 py-2 text-xs font-semibold text-sky-400"
+                  className="px-4 py-2 text-xs font-semibold text-[#0d6efd] dark:text-sky-400"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-[#4caf50] px-5 py-2 text-xs font-bold text-white hover:bg-[#43a047]"
+                  className="rounded bg-[#4caf50] px-5 py-2 text-xs font-bold text-[#012970] dark:text-white hover:bg-[#43a047]"
                 >
                   Save VLAN & Apply to Uplink
                 </button>
@@ -2771,15 +2771,15 @@ ${oltVlans
       {/* MODAL 2B: DELETE MULTIPLE VLANS */}
       {vlanModalMode === 'DELETE_MULTIPLE' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Delete Multiple VLANs
               </h3>
               <button
                 type="button"
                 onClick={() => setVlanModalMode(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2788,7 +2788,7 @@ ${oltVlans
               {oltVlans.map((v) => (
                 <label
                   key={v.id}
-                  className="flex items-center justify-between rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                  className="flex items-center justify-between rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
                 >
                   <div className="flex items-center gap-2">
                     <input
@@ -2802,20 +2802,20 @@ ${oltVlans
                         )
                       }
                     />
-                    <span className="font-mono font-bold text-sky-400">
+                    <span className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                       VLAN {v.vlan_id}
                     </span>
                     <span>{v.description}</span>
                   </div>
-                  <span className="text-slate-400">{v.onus_count} ONUs</span>
+                  <span className="text-[#6c7f99] dark:text-slate-400">{v.onus_count} ONUs</span>
                 </label>
               ))}
             </div>
-            <div className="mt-4 flex justify-end gap-3 border-t border-slate-700 pt-3">
+            <div className="mt-4 flex justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
               <button
                 type="button"
                 onClick={() => setVlanModalMode(null)}
-                className="px-3 py-1.5 text-sky-400"
+                className="px-3 py-1.5 text-[#0d6efd] dark:text-sky-400"
               >
                 Cancel
               </button>
@@ -2838,29 +2838,29 @@ ${oltVlans
       {/* MODAL 2C: QUICK TAG SINGLE VLAN TO UPLINK PORTS */}
       {quickTaggingVlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Tag VLAN {quickTaggingVlan.vlan_id} ({quickTaggingVlan.description}) to Uplink
               </h3>
               <button
                 type="button"
                 onClick={() => setQuickTaggingVlan(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <form onSubmit={handleQuickTagVlanSubmit} className="space-y-3">
-              <p className="text-slate-300">
+              <p className="text-[#475569] dark:text-slate-300">
                 Pilih interface Uplink untuk meneruskan trafik tagged VLAN{' '}
-                <strong className="text-sky-400">{quickTaggingVlan.vlan_id}</strong>:
+                <strong className="text-[#0d6efd] dark:text-sky-400">{quickTaggingVlan.vlan_id}</strong>:
               </p>
               <div className="space-y-2">
                 {uplinkPorts.map((u) => (
                   <label
                     key={u.id}
-                    className="flex cursor-pointer items-center justify-between rounded border border-slate-700 bg-slate-900 px-3 py-2"
+                    className="flex cursor-pointer items-center justify-between rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -2875,14 +2875,14 @@ ${oltVlans
                         }
                         className="accent-emerald-500"
                       />
-                      <span className="font-mono font-bold text-sky-400">
+                      <span className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                         {u.name}
                       </span>
-                      <span className="text-slate-400">({u.tagged_vlans})</span>
+                      <span className="text-[#6c7f99] dark:text-slate-400">({u.tagged_vlans})</span>
                     </div>
                     <span
                       className={
-                        u.status === 'Down' ? 'text-red-400' : 'text-emerald-400'
+                        u.status === 'Down' ? 'text-[#dc3545] dark:text-red-400' : 'text-[#198754] dark:text-emerald-400'
                       }
                     >
                       {u.status}
@@ -2890,17 +2890,17 @@ ${oltVlans
                   </label>
                 ))}
               </div>
-              <div className="flex justify-end gap-3 border-t border-slate-700 pt-3">
+              <div className="flex justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                 <button
                   type="button"
                   onClick={() => setQuickTaggingVlan(null)}
-                  className="px-3 py-1.5 text-sky-400"
+                  className="px-3 py-1.5 text-[#0d6efd] dark:text-sky-400"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                 >
                   Apply `switchport vlan {quickTaggingVlan.vlan_id} tag`
                 </button>
@@ -2915,15 +2915,15 @@ ${oltVlans
          =================================================================== */}
       {showCreateLagModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Create Link Aggregation Group (LACP Smartgroup)
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCreateLagModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2965,7 +2965,7 @@ ${oltVlans
               className="space-y-3"
             >
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Smartgroup ID (1 - 8)
                 </label>
                 <input
@@ -2974,29 +2974,29 @@ ${oltVlans
                   max={8}
                   value={lagGroupId}
                   onChange={(e) => setLagGroupId(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Description
                 </label>
                 <input
                   type="text"
                   value={lagDescription}
                   onChange={(e) => setLagDescription(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 text-[#012970] dark:text-white"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Member Uplink Interfaces
                 </label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   {uplinkPorts.map((u) => (
                     <label
                       key={u.id}
-                      className="flex items-center gap-2 rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5"
+                      className="flex items-center gap-2 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5"
                     >
                       <input
                         type="checkbox"
@@ -3009,27 +3009,27 @@ ${oltVlans
                           )
                         }
                       />
-                      <span className="font-mono text-sky-400">{u.name}</span>
+                      <span className="font-mono text-[#0d6efd] dark:text-sky-400">{u.name}</span>
                     </label>
                   ))}
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Tagged VLANs on LAG
                 </label>
                 <input
                   type="text"
                   value={lagTaggedVlans}
                   onChange={(e) => setLagTaggedVlans(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-emerald-300"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#146c43] dark:text-emerald-300"
                 />
               </div>
-              <div className="flex justify-end gap-3 border-t border-slate-700 pt-3">
+              <div className="flex justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                 <button
                   type="button"
                   onClick={() => setShowCreateLagModal(false)}
-                  className="px-3 py-1.5 text-sky-400"
+                  className="px-3 py-1.5 text-[#0d6efd] dark:text-sky-400"
                 >
                   Cancel
                 </button>
@@ -3050,18 +3050,18 @@ ${oltVlans
          =================================================================== */}
       {configuringPonPort && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Configure PON Port —{' '}
-                <span className="font-mono text-sky-400">
+                <span className="font-mono text-[#0d6efd] dark:text-sky-400">
                   {configuringPonPort.interface_name}
                 </span>
               </h3>
               <button
                 type="button"
                 onClick={() => setConfiguringPonPort(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -3101,7 +3101,7 @@ ${oltVlans
               className="space-y-3"
             >
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   PON Description
                 </label>
                 <input
@@ -3109,12 +3109,12 @@ ${oltVlans
                   value={ponEditDesc}
                   onChange={(e) => setPonEditDesc(e.target.value)}
                   placeholder="e.g. Jalur Muara Lebak RK O1"
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     Admin State
                   </label>
                   <select
@@ -3122,14 +3122,14 @@ ${oltVlans
                     onChange={(e) =>
                       setPonEditAdmin(e.target.value as 'ENABLED' | 'DISABLED')
                     }
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                   >
                     <option value="ENABLED">Enabled</option>
                     <option value="DISABLED">Disabled</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     Optical Link Status
                   </label>
                   <select
@@ -3137,7 +3137,7 @@ ${oltVlans
                     onChange={(e) =>
                       setPonEditOper(e.target.value as 'Up' | 'Down')
                     }
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                   >
                     <option value="Up">Up</option>
                     <option value="Down">Down</option>
@@ -3145,30 +3145,30 @@ ${oltVlans
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Max ONUs per PON (Split Ratio Capacity)
                 </label>
                 <select
                   value={ponEditMaxOnu}
                   onChange={(e) => setPonEditMaxOnu(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                 >
                   <option value={32}>32 ONUs</option>
                   <option value={64}>64 ONUs</option>
                   <option value={128}>128 ONUs (ITU-T G.984 Max)</option>
                 </select>
               </div>
-              <div className="flex justify-end gap-3 border-t border-slate-700 pt-3">
+              <div className="flex justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                 <button
                   type="button"
                   onClick={() => setConfiguringPonPort(null)}
-                  className="px-3 py-1.5 text-sky-400"
+                  className="px-3 py-1.5 text-[#0d6efd] dark:text-sky-400"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                 >
                   Save PON Settings
                 </button>
@@ -3181,11 +3181,11 @@ ${oltVlans
       {/* MODAL 5: UPLINK OR PON TRAFFIC GRAPH MODAL */}
       {(trafficUplink || trafficPonPort) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Real-Time Interface Traffic —{' '}
-                <span className="font-mono text-sky-400">
+                <span className="font-mono text-[#0d6efd] dark:text-sky-400">
                   {trafficUplink
                     ? `${trafficUplink.name} (${trafficUplink.tagged_vlans})`
                     : trafficPonPort?.interface_name}
@@ -3197,7 +3197,7 @@ ${oltVlans
                   setTrafficUplink(null);
                   setTrafficPonPort(null);
                 }}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -3250,15 +3250,15 @@ ${oltVlans
       {/* MODAL 6: EDIT OLT SETTINGS */}
       {showEditOltModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Edit OLT Settings — {olt.name}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowEditOltModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -3278,69 +3278,69 @@ ${oltVlans
               className="space-y-3"
             >
               <div>
-                <label className="block font-bold text-slate-200">OLT Name</label>
+                <label className="block font-bold text-[#334155] dark:text-slate-200">OLT Name</label>
                 <input
                   type="text"
                   value={editOltName}
                   onChange={(e) => setEditOltName(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 text-[#012970] dark:text-white"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-200">OLT IP</label>
+                <label className="block font-bold text-[#334155] dark:text-slate-200">OLT IP</label>
                 <input
                   type="text"
                   value={editOltIp}
                   onChange={(e) => setEditOltIp(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     Warning RX (dBm)
                   </label>
                   <input
                     type="number"
                     value={editWarnRx}
                     onChange={(e) => setEditWarnRx(Number(e.target.value))}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     Critical RX (dBm)
                   </label>
                   <input
                     type="number"
                     value={editCritRx}
                     onChange={(e) => setEditCritRx(Number(e.target.value))}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   NTP Servers
                 </label>
                 <input
                   type="text"
                   value={editNtp}
                   onChange={(e) => setEditNtp(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                 />
               </div>
-              <div className="flex justify-end gap-3 border-t border-slate-700 pt-3">
+              <div className="flex justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                 <button
                   type="button"
                   onClick={() => setShowEditOltModal(false)}
-                  className="px-3 py-1.5 text-sky-400"
+                  className="px-3 py-1.5 text-[#0d6efd] dark:text-sky-400"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                 >
                   Save OLT Settings
                 </button>
@@ -3353,9 +3353,9 @@ ${oltVlans
       {/* MODAL 7: CONFIG BACKUPS & MAC TABLE */}
       {(showBackupsModal || showMacTableModal) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-2 sm:p-4 backdrop-blur-xs">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-4 text-xs text-slate-100 shadow-2xl sm:p-6">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-4 text-xs text-[#012970] dark:text-slate-100 shadow-2xl sm:p-6">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 {showBackupsModal
                   ? `OLT NVRAM Config Backups (startrun.dat) — ${olt.name}`
                   : `OLT Dynamic MAC Address Table (show mac) — ${olt.name}`}
@@ -3366,19 +3366,19 @@ ${oltVlans
                   setShowBackupsModal(false);
                   setShowMacTableModal(false);
                 }}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             {showBackupsModal ? (
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded border border-emerald-500/40 bg-emerald-950/20 px-3 py-2">
+                <div className="flex items-center justify-between rounded border border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/20 px-3 py-2">
                   <div>
-                    <div className="font-mono font-bold text-emerald-300">
+                    <div className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                       Live Running-Config (#show running-config)
                     </div>
-                    <div className="text-[11px] text-slate-300">
+                    <div className="text-[11px] text-[#475569] dark:text-slate-300">
                       Includes all {db.onus.filter((o) => o.olt_id === olt.id && o.is_authorized).length} Configured ONUs, {oltVlans.length} VLANs, TCONT/Traffic Profiles &amp; Uplink Tags
                     </div>
                   </div>
@@ -3398,13 +3398,13 @@ ${oltVlans
                     View &amp; Copy #show running-config
                   </button>
                 </div>
-                <pre className="max-h-40 overflow-auto rounded border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300">
+                <pre className="max-h-40 overflow-auto rounded border border-slate-200 dark:border-slate-800 bg-[#0b1320] dark:bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300">
                   {buildLiveZteRunningConfig(db, olt.id)}
                 </pre>
 
                 {!isReadOnly && onImportRunningConfig && (
-                  <div className="space-y-2 border-t border-slate-700 pt-3">
-                    <div className="font-bold text-sky-400">
+                  <div className="space-y-2 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
+                    <div className="font-bold text-[#0d6efd] dark:text-sky-400">
                       Import / Restore ZTE `#show running-config` to SQL Database:
                     </div>
                     <textarea
@@ -3412,7 +3412,7 @@ ${oltVlans
                       value={importConfigText}
                       onChange={(e) => setImportConfigText(e.target.value)}
                       placeholder="Paste output dari #show running-config ZTE C300/C320 di sini untuk mengimpor seluruh VLAN, Uplink, dan ONU ke SQL Database..."
-                      className="w-full rounded border border-slate-700 bg-slate-950 p-2 font-mono text-[11px] text-slate-200"
+                      className="w-full rounded border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 p-2 font-mono text-[11px] text-[#334155] dark:text-slate-200"
                     />
                     <button
                       type="button"
@@ -3430,7 +3430,7 @@ ${oltVlans
                 )}
               </div>
             ) : (
-              <pre className="max-h-60 overflow-auto rounded bg-slate-950 p-3 font-mono text-[11px] text-emerald-300">
+              <pre className="max-h-60 overflow-auto rounded bg-[#0b1320] dark:bg-slate-950 p-3 font-mono text-[11px] text-emerald-300">
 {`${olt.name}# show mac
 Total MAC address : 4
 MAC Address     VLAN  Type     Port                   Vc

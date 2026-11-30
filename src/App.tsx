@@ -90,6 +90,8 @@ import {
   ShieldAlert,
   ArrowLeft,
   Zap,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { TenantManagerView } from './components/TenantManagerView';
 import { GlobalCommandPalette } from './components/GlobalCommandPalette';
@@ -223,6 +225,30 @@ export default function App() {
   const nextSyncIsUserMutationRef = useRef<boolean>(false);
   const lastUserMutationAtRef = useRef<number>(0);
   const [isSyncingAllOnus, setIsSyncingAllOnus] = useState<boolean>(false);
+
+  // Dual-Theme (Dark / Light Mode) state synced with <html class="dark"> & localStorage
+  const [themeMode, setThemeMode] = useState<'dark' | 'light'>(() => {
+    try {
+      return window.localStorage.getItem('smartolt_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    const isDark = themeMode === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    try {
+      window.localStorage.setItem('smartolt_theme', themeMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [themeMode]);
+
+  const toggleThemeMode = useCallback(() => {
+    setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   // Non-destructive state merge helper so background OLT Telnet polls never wipe out
   // newly added Zones, Sectors, ODPs (Splitters), or user-edited ONU Zone/ODP/Customer fields.
@@ -4961,7 +4987,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
     const isCritical = rx <= -30.0;
     const isWarning = rx <= -27.0 && rx > -30.0;
     return (
-      <div className="flex items-center gap-1.5 font-mono text-xs text-slate-200">
+      <div className="flex items-center gap-1.5 font-mono text-xs text-[#334155] dark:text-slate-200">
         <span>{rx.toFixed(2)} dBm</span>
         <span className="inline-flex items-end gap-0.5">
           <span
@@ -4999,19 +5025,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
   // ==========================================================================
   if (authChecking) {
     return (
-      <div
-        className="flex min-h-screen flex-col items-center justify-center bg-[#060d18] px-4 py-8 text-slate-100"
-        style={{
-          backgroundImage: `radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.14) 0%, transparent 55%), radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 50%), linear-gradient(180deg, #060d18 0%, #0a1424 100%)`,
-        }}
-      >
-        <div className="flex items-center gap-3.5 rounded-2xl border border-slate-800/90 bg-[#0b1526]/95 px-6 py-4 text-xs font-semibold text-sky-300 shadow-2xl backdrop-blur-md">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 ring-1 ring-sky-500/30">
-            <RefreshCw className="h-4 w-4 animate-spin text-sky-400" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 dark:bg-[#060d18] px-4 py-8 text-[#012970] dark:text-slate-100">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-[#e5edf8] dark:border-slate-800/90 bg-white/95 dark:bg-[#0b1526]/95 px-6 py-4 text-xs font-semibold text-sky-700 dark:text-sky-300 shadow-xl backdrop-blur-md">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#eef5ff] dark:bg-sky-500/10 ring-1 ring-sky-500/30">
+            <RefreshCw className="h-4 w-4 animate-spin text-sky-500 dark:text-sky-400" />
           </div>
           <div>
-            <div className="text-sm font-bold text-white">Memverifikasi Sesi Keamanan</div>
-            <div className="text-[11px] font-normal text-slate-400">Menghubungkan ke server autentikasi...</div>
+            <div className="text-sm font-bold text-[#012970] dark:text-white">Memverifikasi Sesi Keamanan</div>
+            <div className="text-[11px] font-normal text-[#6c7f99] dark:text-slate-400">Menghubungkan ke server autentikasi...</div>
           </div>
         </div>
       </div>
@@ -5020,12 +5041,30 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
   if (!currentUser) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#090d16] px-4 py-10 text-slate-100">
+      <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#f6f9ff] dark:bg-[#090d16] px-4 py-10 text-[#012970] dark:text-slate-100">
+        <button
+          type="button"
+          onClick={toggleThemeMode}
+          title={themeMode === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+          className="fixed top-4 right-4 inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 shadow-xs transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
+        >
+          {themeMode === 'dark' ? (
+            <>
+              <Sun className="h-3.5 w-3.5 text-amber-500" />
+              <span>Mode Terang</span>
+            </>
+          ) : (
+            <>
+              <Moon className="h-3.5 w-3.5 text-sky-600" />
+              <span>Mode Gelap</span>
+            </>
+          )}
+        </button>
         <div className="w-full max-w-[400px]">
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 shadow-2xl">
+          <div className="overflow-hidden rounded-2xl border border-[#e5edf8] dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 shadow-2xl">
             {/* Clean Brand Header */}
-            <div className="border-b border-slate-800/80 px-6 pt-7 pb-5 text-center sm:px-8">
-              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+            <div className="border-b border-[#e5edf8] dark:border-slate-800/80 px-6 pt-7 pb-5 text-center sm:px-8">
+              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400 ring-1 ring-sky-500/30">
                 {appBrandLogo ? (
                   <img
                     src={appBrandLogo}
@@ -5036,10 +5075,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   <Wifi className="h-5 w-5" />
                 )}
               </div>
-              <h1 className="text-xl font-bold tracking-tight text-white">
+              <h1 className="text-xl font-bold tracking-tight text-[#012970] dark:text-white">
                 {appBrandName}
               </h1>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#6c7f99] dark:text-slate-400">
                 GPON / XGPON OLT &amp; ONU Management Console
               </p>
             </div>
@@ -5051,19 +5090,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               autoComplete="off"
             >
               {isolationNotice && (
-                <div className="rounded-xl border border-rose-500/60 bg-rose-950/60 p-4 text-xs text-rose-100 shadow-lg">
+                <div className="rounded-xl border border-rose-500/60 bg-rose-50 dark:bg-rose-950/60 p-4 text-xs text-rose-800 dark:text-rose-100 shadow-lg">
                   <div className="flex items-start gap-2.5">
-                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#dc3545] dark:text-rose-400" />
                     <div className="space-y-1">
-                      <div className="font-bold tracking-wide text-rose-200 uppercase">
+                      <div className="font-bold tracking-wide text-rose-700 dark:text-rose-200 uppercase">
                         Layanan Diisolir / Suspended
                       </div>
                       {isolationNotice.tenantName && (
-                        <div className="font-mono text-[11px] font-semibold text-white">
+                        <div className="font-mono text-[11px] font-semibold text-[#012970] dark:text-white">
                           Akun: {isolationNotice.tenantName}
                         </div>
                       )}
-                      <p className="leading-relaxed text-rose-200/90">
+                      <p className="leading-relaxed text-[#842029] dark:text-rose-200/90">
                         {isolationNotice.isolationReason ||
                           isolationNotice.message ||
                           'Akun Anda sedang diisolir sementara oleh Superadmin. Silakan hubungi pengelola layanan.'}
@@ -5074,14 +5113,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               )}
 
               {loginError && !isolationNotice && (
-                <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-200">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <div className="flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-200">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#dc3545] dark:text-rose-400" />
                   <span>{loginError}</span>
                 </div>
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[#475569] dark:text-slate-300">
                   Username atau Email
                 </label>
                 <div className="relative">
@@ -5094,13 +5133,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     value={loginUsername}
                     onChange={(e) => setLoginUsername(e.target.value)}
                     placeholder="Masukkan username atau email"
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950/80 py-2.5 pr-3.5 pl-10 text-xs text-white placeholder-slate-500 transition focus:border-sky-400 focus:outline-none"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-950/80 py-2.5 pr-3.5 pl-10 text-xs text-[#012970] dark:text-white placeholder-slate-500 transition focus:border-sky-400 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label className="mb-1.5 block text-xs font-medium text-[#475569] dark:text-slate-300">
                   Password
                 </label>
                 <div className="relative">
@@ -5112,14 +5151,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Masukkan password"
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950/80 py-2.5 pr-10 pl-10 text-xs text-white placeholder-slate-500 transition focus:border-sky-400 focus:outline-none"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-slate-100/90 dark:bg-slate-950/80 py-2.5 pr-10 pl-10 text-xs text-[#012970] dark:text-white placeholder-slate-500 transition focus:border-sky-400 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowLoginPassword((v) => !v)}
                     title={showLoginPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                     aria-label={showLoginPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-slate-400 transition hover:text-white"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 rounded p-1 text-[#6c7f99] dark:text-slate-400 transition hover:text-slate-900 dark:hover:text-white"
                   >
                     {showLoginPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -5147,7 +5186,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             </form>
 
             {/* Clean Footer */}
-            <div className="flex items-center justify-between border-t border-slate-800/80 bg-slate-950/60 px-6 py-3 text-[11px] text-slate-400 sm:px-8">
+            <div className="flex items-center justify-between border-t border-[#e5edf8] dark:border-slate-800/80 bg-slate-100/80 dark:bg-slate-950/60 px-6 py-3 text-[11px] text-[#6c7f99] dark:text-slate-400 sm:px-8">
               <span>Auto-Logout Idle 30m</span>
               <span className="font-mono text-[10px] text-slate-500">Asia/Jakarta (WIB)</span>
             </div>
@@ -5176,7 +5215,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           icon: BarChart3,
           active: activeView === 'GRAPHS',
           badge: '5m',
-          badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+          badgeColor: 'bg-[#e8f1ff] dark:bg-sky-500/20 text-[#0a58ca] dark:text-sky-300 border-sky-500/30',
           onClick: () => setActiveView('GRAPHS'),
         },
       ],
@@ -5190,7 +5229,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           icon: Radio,
           active: activeView === 'UNCONFIGURED' || activeView === 'AUTHORIZE_FORM',
           badge: unconfiguredOnus.length > 0 ? unconfiguredOnus.length : null,
-          badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+          badgeColor: 'bg-amber-500/20 text-[#b45309] dark:text-amber-300 border-amber-500/30',
           onClick: () => setActiveView('UNCONFIGURED'),
         },
         {
@@ -5199,7 +5238,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           icon: Wifi,
           active: activeView === 'CONFIGURED' || activeView === 'ONU_DETAIL',
           badge: configuredOnus.length,
-          badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+          badgeColor: 'bg-[#e6f7ee] dark:bg-emerald-500/20 text-[#146c43] dark:text-emerald-300 border-emerald-500/30',
           onClick: () => setActiveView('CONFIGURED'),
         },
       ],
@@ -5273,7 +5312,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 icon: Users,
                 active: activeView === 'USERS',
                 badge: db.users?.length || null,
-                badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+                badgeColor: 'bg-[#e8f1ff] dark:bg-sky-500/20 text-[#0a58ca] dark:text-sky-300 border-sky-500/30',
                 onClick: () => setActiveView('USERS'),
               },
             ]
@@ -5425,20 +5464,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
   return (
     <div
-      className="min-h-screen bg-[#090d16] text-slate-100"
+      className="min-h-screen bg-[#f6f9ff] dark:bg-[#090d16] text-[#012970] dark:text-slate-100"
       onClick={() => {
         if (openDropdown) setOpenDropdown(null);
       }}
     >
       {/* SUPERADMIN IMPERSONATION BANNER */}
       {impersonatorInfo && activeTenantInfo && (
-        <div className="sticky top-0 z-50 border-b border-amber-500/40 bg-amber-950/95 px-4 py-2 text-xs text-amber-100 backdrop-blur-md">
+        <div className="sticky top-0 z-50 border-b border-amber-500/40 bg-[#fff4e5] dark:bg-amber-950/95 px-4 py-2 text-xs text-amber-900 dark:text-amber-100 backdrop-blur-md">
           <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 shrink-0 text-amber-400" />
+              <Building2 className="h-4 w-4 shrink-0 text-[#c2410c] dark:text-amber-400" />
               <span>
                 Mode Inspeksi Superadmin ({impersonatorInfo.username}) — Sedang melihat workspace terisolasi:{' '}
-                <b className="text-white">{activeTenantInfo.company_name}</b>
+                <b className="text-[#012970] dark:text-white">{activeTenantInfo.company_name}</b>
                 {activeTenantInfo.status === 'ISOLATED' && (
                   <span className="ml-1.5 rounded bg-rose-600 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
                     STATUS: DIISOLIR
@@ -5459,14 +5498,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
       )}
 
       {/* CLEAN 3-ZONE TOP NAVIGATION BAR */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#e5edf8] dark:border-slate-800/80 bg-white/95 dark:bg-[#090d16]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6">
           {/* Zone 1 (Left): Mobile Drawer Trigger + Brand Wordmark */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:text-white lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 transition hover:border-[#bdd0ec] dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white lg:hidden"
               title="Buka Menu Navigasi"
             >
               <Menu className="h-4 w-4" />
@@ -5477,7 +5516,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               onClick={() => setActiveView('DASHBOARD')}
               className="flex items-center gap-2.5 text-left"
             >
-              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+              <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400 ring-1 ring-sky-500/30">
                 {appBrandLogo ? (
                   <img
                     src={appBrandLogo}
@@ -5488,7 +5527,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   <Wifi className="h-4 w-4" />
                 )}
               </div>
-              <span className="text-sm font-bold tracking-tight text-white whitespace-nowrap">
+              <span className="text-sm font-bold tracking-tight text-[#012970] dark:text-white whitespace-nowrap">
                 {appBrandName}
               </span>
             </button>
@@ -5499,10 +5538,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <button
               type="button"
               onClick={() => setActiveView('DASHBOARD')}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 activeView === 'DASHBOARD'
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  ? 'bg-[#eef4ff] text-[#0d6efd] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#526580] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900 hover:text-[#012970] dark:hover:text-slate-200'
               }`}
             >
               Dashboard
@@ -5511,15 +5550,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <button
               type="button"
               onClick={() => setActiveView('UNCONFIGURED')}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 activeView === 'UNCONFIGURED' || activeView === 'AUTHORIZE_FORM'
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  ? 'bg-[#eef4ff] text-[#0d6efd] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#526580] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900 hover:text-[#012970] dark:hover:text-slate-200'
               }`}
             >
               <span>Unconfigured</span>
               {unconfiguredOnus.length > 0 && (
-                <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+                <span className="rounded bg-[#fff4e5] dark:bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#c2410c] dark:text-amber-300">
                   {unconfiguredOnus.length}
                 </span>
               )}
@@ -5528,10 +5567,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <button
               type="button"
               onClick={() => setActiveView('CONFIGURED')}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 activeView === 'CONFIGURED' || activeView === 'ONU_DETAIL'
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  ? 'bg-[#eef4ff] text-[#0d6efd] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#526580] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900 hover:text-[#012970] dark:hover:text-slate-200'
               }`}
             >
               Configured
@@ -5540,12 +5579,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <button
               type="button"
               onClick={() => setActiveView('OLTS_LIST')}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 activeView === 'OLTS_LIST' ||
                 activeView === 'OLT_DETAIL' ||
                 activeView === 'ADD_OLT'
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  ? 'bg-[#eef4ff] text-[#0d6efd] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#526580] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900 hover:text-[#012970] dark:hover:text-slate-200'
               }`}
             >
               OLTs
@@ -5554,10 +5593,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <button
               type="button"
               onClick={() => setActiveView('GRAPHS')}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 activeView === 'GRAPHS'
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                  ? 'bg-[#eef4ff] text-[#0d6efd] dark:bg-slate-800 dark:text-white'
+                  : 'text-[#526580] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900 hover:text-[#012970] dark:hover:text-slate-200'
               }`}
             >
               Graphs
@@ -5570,7 +5609,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 onClick={() =>
                   setOpenDropdown(openDropdown === 'SETTINGS' ? null : 'SETTINGS')
                 }
-                className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   openDropdown === 'SETTINGS' ||
                   activeView === 'ZONES' ||
                   activeView === 'SECTORS' ||
@@ -5582,15 +5621,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   activeView === 'TASKS' ||
                   activeView === 'DIAG_PARSER' ||
                   activeView === 'SOURCE_CODE'
-                    ? 'bg-slate-800 text-white'
-                    : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
+                    ? 'bg-[#eef4ff] text-[#0d6efd] dark:bg-slate-800 dark:text-white'
+                    : 'text-[#526580] dark:text-slate-400 hover:bg-[#f0f5ff] dark:hover:bg-slate-900 hover:text-[#012970] dark:hover:text-slate-200'
                 }`}
               >
                 <span>Lainnya</span>
                 <ChevronDown className="h-3.5 w-3.5 opacity-70" />
               </button>
               {openDropdown === 'SETTINGS' && (
-                <div className="animate-modal-in absolute left-0 mt-1.5 w-56 rounded-xl border border-slate-800 bg-slate-900 p-1.5 text-xs shadow-2xl">
+                <div className="animate-modal-in absolute left-0 mt-1.5 w-56 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 p-1.5 text-xs shadow-2xl">
                   {[
                     ...(isSuperadminUser
                       ? [
@@ -5631,10 +5670,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         setActiveView(item.view);
                         setOpenDropdown(null);
                       }}
-                      className={`block w-full rounded-lg px-3 py-1.5 text-left transition hover:bg-slate-800 hover:text-white ${
+                      className={`block w-full rounded-lg px-3 py-1.5 text-left transition hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white ${
                         activeView === item.view
-                          ? 'bg-sky-500/15 font-semibold text-sky-400'
-                          : 'text-slate-300'
+                          ? 'bg-[#e8f1ff] dark:bg-sky-500/15 font-semibold text-[#0d6efd] dark:text-sky-400'
+                          : 'text-[#475569] dark:text-slate-300'
                       }`}
                     >
                       {item.label}
@@ -5642,14 +5681,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   ))}
                   {!isViewerUser && (
                     <>
-                      <div className="my-1 border-t border-slate-800" />
+                      <div className="my-1 border-t border-[#e5edf8] dark:border-slate-800" />
                       <button
                         type="button"
                         onClick={() => {
                           setOpenDropdown(null);
                           openEditBrandModal();
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-semibold text-sky-400 transition hover:bg-slate-800"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-semibold text-[#0d6efd] dark:text-sky-400 transition hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                       >
                         <Wifi className="h-3.5 w-3.5" />
                         Branding, Logo &amp; Judul Tab
@@ -5660,7 +5699,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           setOpenDropdown(null);
                           openBackupRestoreModal();
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-semibold text-emerald-400 transition hover:bg-slate-800"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-semibold text-[#198754] dark:text-emerald-400 transition hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Backup &amp; Restore
@@ -5672,17 +5711,37 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             </div>
           </nav>
 
-          {/* Zone 3 (Right): Idle Countdown + User Session + Logout */}
-          <div className="flex items-center gap-2 text-slate-200">
+          {/* Zone 3 (Right): Theme Switch + Idle Countdown + User Session + Logout */}
+          <div className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
+            <button
+              type="button"
+              onClick={toggleThemeMode}
+              title={themeMode === 'dark' ? 'Beralih ke Mode Terang (Light)' : 'Beralih ke Mode Gelap (Dark)'}
+              aria-label={themeMode === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
+            >
+              {themeMode === 'dark' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-[#c2410c] dark:text-amber-400" />
+                  <span className="hidden lg:inline">Terang</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-sky-600" />
+                  <span className="hidden lg:inline">Gelap</span>
+                </>
+              )}
+            </button>
+
             <div
               title="Auto-logout otomatis jika tidak ada aktivitas selama 30 menit"
               className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] sm:flex ${
                 idleRemainingMs <= IDLE_WARNING_THRESHOLD_MS
-                  ? 'border-amber-500/50 bg-amber-950/50 text-amber-300'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400'
+                  ? 'border-amber-500/50 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'
+                  : 'border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 text-[#6c7f99] dark:text-slate-400'
               }`}
             >
-              <Clock className="h-3 w-3 text-slate-400" />
+              <Clock className="h-3 w-3 text-[#6c7f99] dark:text-slate-400" />
               <span>{formatRemainingIdleTime(idleRemainingMs)}</span>
             </div>
 
@@ -5694,7 +5753,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 className={`hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition md:inline-flex ${
                   activeView === 'TENANTS'
                     ? 'border-purple-400/60 bg-purple-600 text-white'
-                    : 'border-purple-500/40 bg-purple-950/50 text-purple-200 hover:bg-purple-900/60'
+                    : 'border-purple-500/40 bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/60'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -5709,9 +5768,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     ? ` · Masa aktif s/d ${activeTenantInfo.expires_at}`
                     : ''
                 }`}
-                className="hidden items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/40 px-2.5 py-1 text-[11px] font-medium text-emerald-200 xl:flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-200 xl:flex"
               >
-                <Building2 className="h-3.5 w-3.5 text-emerald-400" />
+                <Building2 className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
                 <span className="max-w-[130px] truncate">
                   {activeTenantInfo.company_name}
                 </span>
@@ -5732,17 +5791,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   ? 'Kelola User & Hak Akses'
                   : 'Klik untuk melihat profil & mengubah password akun Anda'
               }
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-white transition hover:border-slate-700 hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-[#012970] dark:text-white transition hover:border-[#bdd0ec] dark:hover:border-slate-700 hover:bg-[#eef4ff] dark:hover:bg-slate-800"
             >
-              <User className="h-3.5 w-3.5 text-sky-400" />
+              <User className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
               <span className="max-w-[90px] truncate">{currentUser.username}</span>
               <span
                 className={`hidden rounded px-1.5 py-0.5 font-mono text-[10px] sm:inline-block ${
                   isSuperadminUser
-                    ? 'bg-purple-500/20 text-purple-300'
+                    ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300'
                     : isViewerUser
-                    ? 'bg-amber-500/15 text-amber-300'
-                    : 'bg-sky-500/15 text-sky-300'
+                    ? 'bg-[#fff4e5] dark:bg-amber-500/15 text-[#b45309] dark:text-amber-300'
+                    : 'bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0a58ca] dark:text-sky-300'
                 }`}
               >
                 {currentUser.role}
@@ -5753,9 +5812,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               href="/Panduan_Pengguna_OLT_ZTE_MJMT.pdf"
               download="Panduan_Pengguna_OLT_ZTE_MJMT.pdf"
               title="Unduh Panduan Pengguna (PDF)"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-emerald-500/40 hover:bg-slate-800 hover:text-emerald-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-emerald-500/40 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#146c43] dark:hover:text-emerald-300"
             >
-              <Download className="h-3.5 w-3.5 text-emerald-400" />
+              <Download className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
               <span className="hidden xl:inline">Panduan PDF</span>
             </a>
 
@@ -5763,9 +5822,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               type="button"
               onClick={() => openChangePasswordModal(currentUser)}
               title="Ubah Password Akun Saya"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-sky-500/40 hover:bg-slate-800 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-sky-500/40 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
             >
-              <Lock className="h-3.5 w-3.5 text-sky-400" />
+              <Lock className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
               <span className="hidden xl:inline">Ubah Password</span>
             </button>
 
@@ -5773,7 +5832,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               type="button"
               onClick={handleLogout}
               title="Keluar (Logout)"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-950/40 hover:text-rose-300"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-rose-500/40 hover:bg-[#fdecec] dark:bg-rose-950/40 hover:text-[#b02a37] dark:hover:text-[#b02a37] dark:text-rose-300"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>
@@ -5784,13 +5843,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
       {/* Idle Session Warning Banner (<= 2 minutes before auto-logout) */}
       {idleRemainingMs <= IDLE_WARNING_THRESHOLD_MS && (
-        <div className="animate-modal-in fixed right-5 bottom-16 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-amber-500/50 bg-[#1c1607]/95 px-4 py-3 text-xs text-amber-100 shadow-2xl backdrop-blur-md">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+        <div className="animate-modal-in fixed right-5 bottom-16 z-50 flex max-w-sm items-center gap-3 rounded-xl border border-amber-500/50 bg-amber-50/95 dark:bg-[#1c1607]/95 px-4 py-3 text-xs text-amber-900 dark:text-amber-100 shadow-2xl backdrop-blur-md">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#c2410c] dark:text-amber-400" />
           <div className="flex-1">
-            <div className="font-bold text-amber-300">
+            <div className="font-bold text-amber-700 dark:text-amber-300">
               Sesi akan logout otomatis dalam {formatRemainingIdleTime(idleRemainingMs)}
             </div>
-            <div className="text-[11px] text-amber-200/80">
+            <div className="text-[11px] text-[#92400e] dark:text-amber-200/80">
               Tidak ada aktivitas terdeteksi (batas idle 30 menit).
             </div>
           </div>
@@ -5806,8 +5865,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="animate-modal-in fixed right-5 bottom-5 z-50 flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-[#0b1b30]/95 px-4 py-3 text-xs font-semibold text-emerald-200 shadow-2xl backdrop-blur-md">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+        <div className="animate-modal-in fixed right-5 bottom-5 z-50 flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-white/95 dark:bg-[#0b1b30]/95 px-4 py-3 text-xs font-semibold text-emerald-700 dark:text-emerald-200 shadow-2xl backdrop-blur-md">
+          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#daf3e5] dark:bg-emerald-500/20 text-[#198754] dark:text-emerald-400">
             <Check className="h-3.5 w-3.5" />
           </div>
           <span>{toastMsg}</span>
@@ -5822,12 +5881,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
         >
           <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" />
           <aside
-            className="relative z-10 flex w-64 flex-col border-r border-slate-800 bg-[#091322] text-xs"
+            className="relative z-10 flex w-64 flex-col border-r border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#091322] text-xs"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex h-14 items-center justify-between border-b border-slate-800 px-4">
+            <div className="flex h-14 items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 px-4">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400 ring-1 ring-sky-500/30">
                   {appBrandLogo ? (
                     <img
                       src={appBrandLogo}
@@ -5838,12 +5897,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <Wifi className="h-4 w-4" />
                   )}
                 </div>
-                <span className="font-bold tracking-tight text-white">{appBrandName}</span>
+                <span className="font-bold tracking-tight text-[#012970] dark:text-white">{appBrandName}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg p-1.5 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -5867,14 +5926,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           }}
                           className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${
                             item.active
-                              ? 'bg-sky-500/15 font-semibold text-sky-300 ring-1 ring-sky-500/30'
-                              : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                              ? 'bg-[#e8f1ff] dark:bg-sky-500/15 font-semibold text-[#0a58ca] dark:text-sky-300 ring-1 ring-sky-500/30'
+                              : 'text-[#475569] dark:text-slate-300 hover:bg-[#f0f5ff] dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
                           }`}
                         >
                           <span className="flex items-center gap-2.5">
                             <IconComponent
                               className={`h-4 w-4 ${
-                                item.active ? 'text-sky-400' : 'text-slate-400'
+                                item.active ? 'text-[#0d6efd] dark:text-sky-400' : 'text-[#6c7f99] dark:text-slate-400'
                               }`}
                             />
                             <span>{item.label}</span>
@@ -5893,14 +5952,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
               ))}
             </div>
-            <div className="border-t border-slate-800 p-3">
+            <div className="border-t border-[#e5edf8] dark:border-slate-800 p-3">
               <button
                 type="button"
                 onClick={() => {
                   setMobileSidebarOpen(false);
                   openChangePasswordModal(currentUser);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900 py-2 text-xs font-semibold text-sky-300 transition hover:bg-slate-800 hover:text-white"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 py-2 text-xs font-semibold text-[#0a58ca] dark:text-sky-300 transition hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <Lock className="h-3.5 w-3.5" />
                 <span>Ubah Password Saya</span>
@@ -5914,7 +5973,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
       <div className="mx-auto flex max-w-[1600px]">
         {/* DESKTOP COLLAPSIBLE SIDEBAR */}
         <aside
-          className={`sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 flex-col border-r border-slate-800/80 bg-[#08111f]/75 backdrop-blur-xs transition-all duration-200 lg:flex ${
+          className={`sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 flex-col border-r border-[#e5edf8] dark:border-slate-800/80 bg-white/90 dark:bg-[#08111f]/75 backdrop-blur-xs transition-all duration-200 lg:flex ${
             sidebarCollapsed ? 'w-16' : 'w-60'
           }`}
         >
@@ -5939,16 +5998,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-2.5 py-2'
                         } rounded-xl text-left text-xs font-medium transition ${
                           item.active
-                            ? 'bg-sky-500/15 font-semibold text-sky-300 ring-1 ring-sky-500/30 shadow-xs'
-                            : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                            ? 'bg-[#e8f1ff] dark:bg-sky-500/15 font-semibold text-[#0a58ca] dark:text-sky-300 ring-1 ring-sky-500/30 shadow-xs'
+                            : 'text-[#475569] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         <span className="flex items-center gap-2.5 truncate">
                           <IconComponent
                             className={`h-4 w-4 shrink-0 transition ${
                               item.active
-                                ? 'text-sky-400'
-                                : 'text-slate-400 group-hover:text-slate-200'
+                                ? 'text-[#0d6efd] dark:text-sky-400'
+                                : 'text-[#6c7f99] dark:text-slate-400 group-hover:text-slate-200'
                             }`}
                           />
                           {!sidebarCollapsed && (
@@ -5971,16 +6030,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           </div>
 
           {/* Sidebar Footer: Access Scope Summary & Collapse Button */}
-          <div className="border-t border-slate-800/80 p-2.5">
+          <div className="border-t border-[#e5edf8] dark:border-slate-800/80 p-2.5">
             {!sidebarCollapsed && (
-              <div className="mb-2 rounded-xl border border-slate-800/90 bg-[#0b1628] p-2.5 text-[11px]">
-                <div className="flex items-center justify-between font-semibold text-slate-200">
+              <div className="mb-2 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-slate-50 dark:bg-[#0b1628] p-2.5 text-[11px]">
+                <div className="flex items-center justify-between font-semibold text-[#334155] dark:text-slate-200">
                   <span className="truncate">{currentUser.full_name}</span>
-                  <span className="rounded bg-emerald-500/15 px-1.5 py-0.2 font-mono text-[9px] text-emerald-300">
+                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-500/15 px-1.5 py-0.2 font-mono text-[9px] text-[#146c43] dark:text-emerald-300">
                     ONLINE
                   </span>
                 </div>
-                <div className="mt-1 text-[10px] text-slate-400">
+                <div className="mt-1 text-[10px] text-[#6c7f99] dark:text-slate-400">
                   Scope: {currentUser.access_all_olts ? 'All OLT' : `${visibleOlts.length} OLT`} ·{' '}
                   {currentUser.access_all_zones ? 'All Zone' : `${visibleZones.length} Zone`} ·{' '}
                   {currentUser.access_all_rks ? 'All RK' : `${visibleSectors.length} RK`}
@@ -5990,7 +6049,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <button
               type="button"
               onClick={toggleSidebarCollapse}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 bg-slate-900/50 py-1.5 text-xs font-medium text-slate-400 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 py-1.5 text-xs font-medium text-[#6c7f99] dark:text-slate-400 transition hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               title={sidebarCollapsed ? 'Perluas Sidebar' : 'Kecilkan Sidebar'}
             >
               {sidebarCollapsed ? (
@@ -6008,17 +6067,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
         {/* MAIN PAGE CONTAINER */}
         <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:pb-8">
           {/* Contextual Page Header Bar */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5edf8] dark:border-slate-800/80 pb-4">
             <div>
-              <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400">
-                <span className="text-sky-400">{appBrandName}</span>
+              <div className="flex items-center gap-2 text-[11px] font-medium text-[#6c7f99] dark:text-slate-400">
+                <span className="text-[#0d6efd] dark:text-sky-400">{appBrandName}</span>
                 <span>·</span>
                 <span className="font-mono uppercase">{activeView.replace('_', ' ')}</span>
               </div>
-              <h1 className="mt-0.5 text-lg font-bold tracking-tight text-white sm:text-xl">
+              <h1 className="mt-0.5 text-lg font-bold tracking-tight text-[#012970] dark:text-white sm:text-xl">
                 {currentViewMeta[activeView]?.title || 'SmartOLT Management'}
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                 {currentViewMeta[activeView]?.subtitle}
               </p>
             </div>
@@ -6027,11 +6086,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 type="button"
                 onClick={() => setCommandPaletteOpen(true)}
                 title="Pencarian Cepat ONU, SN, PPPoE, IP, atau OLT (Ctrl+K)"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/90 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-sky-500/50 hover:bg-slate-800 hover:text-white whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/90 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-sky-500/50 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0"
               >
-                <Search className="h-3.5 w-3.5 text-sky-400" />
+                <Search className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
                 <span className="hidden sm:inline">Quick Search</span>
-                <kbd className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+                <kbd className="rounded border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                   Ctrl+K
                 </kbd>
               </button>
@@ -6042,14 +6101,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   title="Monitor Background OLT Scheduler, VTY Session Pool & Optical/LOS Alerts"
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition whitespace-nowrap shrink-0 ${
                     liveOpticalAlerts.some((a) => a.kind === 'LOS' || a.kind === 'LOW_SIGNAL')
-                      ? 'border-amber-500/45 bg-amber-950/40 text-amber-300 hover:bg-amber-900/50'
-                      : 'border-slate-700/90 bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800 hover:text-white'
+                      ? 'border-amber-500/45 bg-[#fff4e5] dark:bg-amber-950/40 text-[#b45309] dark:text-amber-300 hover:bg-[#fff4e5] dark:bg-amber-900/50'
+                      : 'border-slate-700/90 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 hover:border-[#aac3e8] dark:hover:border-slate-600 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  <Activity className="h-3.5 w-3.5 text-sky-400" />
+                  <Activity className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
                   <span className="hidden md:inline">Engine</span>
                   {liveOpticalAlerts.length > 0 && (
-                    <span className="font-mono text-[11px] font-semibold tabular-nums text-amber-300">
+                    <span className="font-mono text-[11px] font-semibold tabular-nums text-amber-700 dark:text-amber-300">
                       ({liveOpticalAlerts.length})
                     </span>
                   )}
@@ -6058,14 +6117,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               {sseConnected && (
                 <span
                   title="Real-time SSE telemetry aktif"
-                  className="hidden items-center gap-1.5 text-[11px] font-medium text-emerald-400 xl:inline-flex whitespace-nowrap shrink-0"
+                  className="hidden items-center gap-1.5 text-[11px] font-medium text-[#198754] dark:text-emerald-400 xl:inline-flex whitespace-nowrap shrink-0"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   <span>Live</span>
                 </span>
               )}
               {isViewerUser && (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-950/40 px-3 py-1.5 text-xs font-semibold text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-50 dark:bg-amber-950/40 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
                   Mode Viewer (Hanya Lihat)
                 </span>
               )}
@@ -6114,17 +6173,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         `State synced to ${dbMeta.dbEngine} Database (${db.olts.length} OLTs, ${configuredOnus.length} ONUs).`
                       );
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-[#bdd0ec] dark:hover:border-slate-700 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                   >
-                    <Save className="h-3.5 w-3.5 text-sky-400" />
+                    <Save className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
                     <span className="hidden sm:inline">Save DB</span>
                   </button>
                   <button
                     type="button"
                     onClick={openBackupRestoreModal}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-[#475569] dark:text-slate-300 transition hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                   >
-                    <Database className="h-3.5 w-3.5 text-emerald-400" />
+                    <Database className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
                     <span className="hidden sm:inline">Backup</span>
                   </button>
                 </>
@@ -6133,9 +6192,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 <button
                   type="button"
                   onClick={() => setActiveView('UNCONFIGURED')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-900/50 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-[#fff4e5] dark:bg-amber-950/40 px-3 py-1.5 text-xs font-semibold text-[#b45309] dark:text-amber-300 transition hover:bg-[#fff4e5] dark:bg-amber-900/50 hover:text-slate-900 dark:hover:text-white"
                 >
-                  <Radio className="h-3.5 w-3.5 text-amber-400" />
+                  <Radio className="h-3.5 w-3.5 text-[#c2410c] dark:text-amber-400" />
                   <span>{unconfiguredOnus.length} Waiting Auth</span>
                 </button>
               )}
@@ -6152,19 +6211,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* Card 1: Waiting authorization */}
                 <div
                   onClick={() => setActiveView('UNCONFIGURED')}
-                  className="group min-w-0 cursor-pointer rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-sky-500/40 hover:bg-slate-900 sm:p-4"
+                  className="group min-w-0 cursor-pointer rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 transition hover:border-sky-500/40 hover:bg-[#eef4ff] dark:hover:bg-slate-900 sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-slate-400 sm:text-xs">
+                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-[#6c7f99] dark:text-slate-400 sm:text-xs">
                     <span className="truncate">Waiting Auth</span>
-                    <Radio className="h-3.5 w-3.5 shrink-0 text-sky-400 sm:h-4 sm:w-4" />
+                    <Radio className="h-3.5 w-3.5 shrink-0 text-[#0d6efd] dark:text-sky-400 sm:h-4 sm:w-4" />
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-white sm:mt-2 sm:text-3xl">
+                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-[#012970] dark:text-white sm:mt-2 sm:text-3xl">
                     {unconfiguredOnus.length}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 border-t border-[#e5edf8] dark:border-slate-800/80 pt-1.5 font-mono text-[10px] text-[#6c7f99] dark:text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
                     <span>Discovered</span>
                     <span>·</span>
-                    <span className="text-sky-400">New {unconfiguredOnus.length}</span>
+                    <span className="text-[#0d6efd] dark:text-sky-400">New {unconfiguredOnus.length}</span>
                   </div>
                 </div>
 
@@ -6176,16 +6235,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     setConfiguredOnusPage(1);
                     setActiveView('CONFIGURED');
                   }}
-                  className="group min-w-0 cursor-pointer rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-emerald-500/40 hover:bg-slate-900 sm:p-4"
+                  className="group min-w-0 cursor-pointer rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 transition hover:border-emerald-500/40 hover:bg-[#eef4ff] dark:hover:bg-slate-900 sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-slate-400 sm:text-xs">
+                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-[#6c7f99] dark:text-slate-400 sm:text-xs">
                     <span className="truncate">Online ONUs</span>
-                    <Wifi className="h-3.5 w-3.5 shrink-0 text-emerald-400 sm:h-4 sm:w-4" />
+                    <Wifi className="h-3.5 w-3.5 shrink-0 text-[#198754] dark:text-emerald-400 sm:h-4 sm:w-4" />
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-white sm:mt-2 sm:text-3xl">
+                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-[#012970] dark:text-white sm:mt-2 sm:text-3xl">
                     {onlineOnus.length}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 border-t border-[#e5edf8] dark:border-slate-800/80 pt-1.5 font-mono text-[10px] text-[#6c7f99] dark:text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
                     <span>Active</span>
                     <span>·</span>
                     <span
@@ -6196,7 +6255,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         setConfiguredOnusPage(1);
                         setActiveView('CONFIGURED');
                       }}
-                      className="text-emerald-400 hover:underline"
+                      className="text-[#198754] dark:text-emerald-400 hover:underline"
                       title="Lihat semua Authorized ONU"
                     >
                       Auth {configuredOnus.length}
@@ -6212,16 +6271,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     setConfiguredOnusPage(1);
                     setActiveView('CONFIGURED');
                   }}
-                  className="group min-w-0 cursor-pointer rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-slate-600 hover:bg-slate-900 sm:p-4"
+                  className="group min-w-0 cursor-pointer rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 transition hover:border-[#aac3e8] dark:hover:border-slate-600 hover:bg-[#eef4ff] dark:hover:bg-slate-900 sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-slate-400 sm:text-xs">
+                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-[#6c7f99] dark:text-slate-400 sm:text-xs">
                     <span className="truncate">Total Offline</span>
-                    <Power className="h-3.5 w-3.5 shrink-0 text-slate-400 sm:h-4 sm:w-4" />
+                    <Power className="h-3.5 w-3.5 shrink-0 text-[#6c7f99] dark:text-slate-400 sm:h-4 sm:w-4" />
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-white sm:mt-2 sm:text-3xl">
+                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-[#012970] dark:text-white sm:mt-2 sm:text-3xl">
                     {totalOfflineCount}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-[#e5edf8] dark:border-slate-800/80 pt-1.5 font-mono text-[10px] text-[#6c7f99] dark:text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
                     <span
                       onClick={(e) => {
                         e.stopPropagation();
@@ -6230,7 +6289,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         setConfiguredOnusPage(1);
                         setActiveView('CONFIGURED');
                       }}
-                      className="text-amber-400 hover:underline"
+                      className="text-[#c2410c] dark:text-amber-400 hover:underline"
                       title="Filter ONU Power Fail (DyingGasp)"
                     >
                       PwrFail {pwrFailOnus.length}
@@ -6244,7 +6303,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         setConfiguredOnusPage(1);
                         setActiveView('CONFIGURED');
                       }}
-                      className="text-slate-300 hover:underline"
+                      className="text-[#475569] dark:text-slate-300 hover:underline"
                       title="Filter ONU Offline / N/A"
                     >
                       N/A {otherOfflineOnus.length}
@@ -6260,19 +6319,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     setConfiguredOnusPage(1);
                     setActiveView('CONFIGURED');
                   }}
-                  className="group min-w-0 cursor-pointer rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-rose-500/40 hover:bg-slate-900 sm:p-4"
+                  className="group min-w-0 cursor-pointer rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 transition hover:border-rose-500/40 hover:bg-[#eef4ff] dark:hover:bg-slate-900 sm:p-4"
                 >
-                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-slate-400 sm:text-xs">
+                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium text-[#6c7f99] dark:text-slate-400 sm:text-xs">
                     <span className="truncate">ONU Loss</span>
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400 sm:h-4 sm:w-4" />
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#dc3545] dark:text-rose-400 sm:h-4 sm:w-4" />
                   </div>
-                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-white sm:mt-2 sm:text-3xl">
+                  <div className="mt-1 font-mono text-2xl font-bold tracking-tight text-[#012970] dark:text-white sm:mt-2 sm:text-3xl">
                     {losOnus.length}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 border-t border-slate-800/80 pt-1.5 font-mono text-[10px] text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-1.5 border-t border-[#e5edf8] dark:border-slate-800/80 pt-1.5 font-mono text-[10px] text-[#6c7f99] dark:text-slate-400 sm:mt-3 sm:pt-2.5 sm:text-[11px]">
                     <span>Optical LoS</span>
                     <span>·</span>
-                    <span className="text-rose-400">Loss {losOnus.length}</span>
+                    <span className="text-[#dc3545] dark:text-rose-400">Loss {losOnus.length}</span>
                   </div>
                 </div>
 
@@ -6284,20 +6343,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     setConfiguredOnusPage(1);
                     setActiveView('CONFIGURED');
                   }}
-                  className="group col-span-2 min-w-0 cursor-pointer rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-amber-500/40 hover:bg-slate-900 sm:col-span-2 sm:p-4 lg:col-span-1"
+                  className="group col-span-2 min-w-0 cursor-pointer rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 transition hover:border-amber-500/40 hover:bg-[#eef4ff] dark:hover:bg-slate-900 sm:col-span-2 sm:p-4 lg:col-span-1"
                 >
                   <div className="flex items-center justify-between gap-2 sm:block">
                     <div className="flex items-center gap-2 sm:flex sm:items-center sm:justify-between">
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400 sm:order-2 sm:h-4 sm:w-4" />
-                      <span className="text-[11px] font-medium text-slate-400 sm:order-1 sm:text-xs">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#c2410c] dark:text-amber-400 sm:order-2 sm:h-4 sm:w-4" />
+                      <span className="text-[11px] font-medium text-[#6c7f99] dark:text-slate-400 sm:order-1 sm:text-xs">
                         Low Signals <span className="text-[10px] text-slate-500 sm:hidden">(&gt;27dB)</span>
                       </span>
                     </div>
                     <div className="flex items-center gap-3 sm:mt-2 sm:block">
-                      <div className="font-mono text-xl font-bold tracking-tight text-white sm:text-3xl">
+                      <div className="font-mono text-xl font-bold tracking-tight text-[#012970] dark:text-white sm:text-3xl">
                         {totalLowSignalCount}
                       </div>
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] text-slate-400 sm:mt-3 sm:border-t sm:border-slate-800/80 sm:pt-2.5 sm:text-[11px]">
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#6c7f99] dark:text-slate-400 sm:mt-3 sm:border-t sm:border-slate-800/80 sm:pt-2.5 sm:text-[11px]">
                         <span
                           onClick={(e) => {
                             e.stopPropagation();
@@ -6306,7 +6365,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             setConfiguredOnusPage(1);
                             setActiveView('CONFIGURED');
                           }}
-                          className="text-amber-400 hover:underline"
+                          className="text-[#c2410c] dark:text-amber-400 hover:underline"
                           title="Filter Warning (-27 s/d -30 dBm)"
                         >
                           Warn {warningSignalOnus.length}
@@ -6320,7 +6379,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             setConfiguredOnusPage(1);
                             setActiveView('CONFIGURED');
                           }}
-                          className="text-rose-400 hover:underline"
+                          className="text-[#dc3545] dark:text-rose-400 hover:underline"
                           title="Filter Critical (<= -30 dBm)"
                         >
                           Crit {criticalSignalOnus.length}
@@ -6334,31 +6393,31 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               {/* Middle Row: Network status chart + OLTs online */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 {/* Network status area graph */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5 lg:col-span-6">
+                <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 sm:p-5 lg:col-span-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <Activity className="h-4 w-4 text-sky-400" />
-                      <span className="text-sm font-semibold text-white">
+                      <Activity className="h-4 w-4 text-[#0d6efd] dark:text-sky-400" />
+                      <span className="text-sm font-semibold text-[#012970] dark:text-white">
                         Network Status Telemetry
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setActiveView('GRAPHS')}
-                      className="text-xs font-medium text-sky-400 transition hover:text-sky-300"
+                      className="text-xs font-medium text-[#0d6efd] dark:text-sky-400 transition hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       Buka Graphs 24h →
                     </button>
                   </div>
 
-                  <div className="rounded-lg border border-slate-800/80 bg-slate-950/70 p-3.5">
-                    <div className="flex items-center justify-between font-mono text-[11px] text-slate-400">
+                  <div className="rounded-lg border border-[#e5edf8] dark:border-slate-800/80 bg-slate-100/80 dark:bg-slate-950/70 p-3.5">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                       <span>Hourly Optical Health</span>
-                      <span className="font-semibold text-slate-200">
+                      <span className="font-semibold text-[#334155] dark:text-slate-200">
                         Total: {configuredOnus.length} ONUs
                       </span>
                     </div>
-                    <div className="mt-3 flex h-32 items-end gap-1 border-b border-l border-slate-800 pt-4 pl-1">
+                    <div className="mt-3 flex h-32 items-end gap-1 border-b border-l border-[#e5edf8] dark:border-slate-800 pt-4 pl-1">
                       {Array.from({ length: 36 }, (_, i) => (
                         <div
                           key={i}
@@ -6379,22 +6438,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
                       ))}
                     </div>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-400">
-                      <span className="text-emerald-400">Online: {onlineOnus.length}</span>
-                      <span className="text-amber-400">Low signal: {totalLowSignalCount}</span>
-                      <span className="text-rose-400">LOS: {losOnus.length}</span>
-                      <span className="text-sky-400">Power fail: {pwrFailOnus.length}</span>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
+                      <span className="text-[#198754] dark:text-emerald-400">Online: {onlineOnus.length}</span>
+                      <span className="text-[#c2410c] dark:text-amber-400">Low signal: {totalLowSignalCount}</span>
+                      <span className="text-[#dc3545] dark:text-rose-400">LOS: {losOnus.length}</span>
+                      <span className="text-[#0d6efd] dark:text-sky-400">Power fail: {pwrFailOnus.length}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* OLTs online list */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5 lg:col-span-6">
+                <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 sm:p-5 lg:col-span-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Server className="h-4 w-4 text-emerald-400" />
-                      <span className="text-sm font-semibold text-white">OLT Chassis</span>
-                      <span className="font-mono text-xs text-emerald-400">
+                      <Server className="h-4 w-4 text-[#198754] dark:text-emerald-400" />
+                      <span className="text-sm font-semibold text-[#012970] dark:text-white">OLT Chassis</span>
+                      <span className="font-mono text-xs text-[#198754] dark:text-emerald-400">
                         · {visibleOlts.filter((o) => o.status === 'ONLINE').length}/{visibleOlts.length} online
                       </span>
                     </div>
@@ -6411,8 +6470,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
 
                   {visibleOlts.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-slate-800 bg-slate-950/50 p-6 text-center text-xs text-slate-400">
-                      <p className="font-semibold text-white">
+                    <div className="rounded-lg border border-dashed border-[#e5edf8] dark:border-slate-800 bg-slate-100/70 dark:bg-slate-950/50 p-6 text-center text-xs text-[#6c7f99] dark:text-slate-400">
+                      <p className="font-semibold text-[#012970] dark:text-white">
                         {db.olts.length === 0
                           ? `Belum ada OLT terdaftar di Database (${dbMeta.dbEngine}).`
                           : 'Tidak ada OLT yang di-assign ke akun Anda.'}
@@ -6424,7 +6483,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       </p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-800/80 text-xs">
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800/80 text-xs">
                       {visibleOlts.map((o) => {
                         const isOnline = o.status === 'ONLINE';
                         return (
@@ -6447,16 +6506,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   setInitialOltTab('OLT_DETAILS');
                                   setActiveView('OLT_DETAIL');
                                 }}
-                                className="font-semibold text-sky-400 transition hover:text-sky-300 hover:underline"
+                                className="font-semibold text-[#0d6efd] dark:text-sky-400 transition hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300 hover:underline"
                               >
                                 {o.id} - {o.name}{' '}
-                                <span className="font-mono text-slate-400">({o.ip_address})</span>
+                                <span className="font-mono text-[#6c7f99] dark:text-slate-400">({o.ip_address})</span>
                               </button>
                               <span
                                 className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                   isOnline
-                                    ? 'bg-emerald-500/15 text-emerald-400'
-                                    : 'bg-rose-500/15 text-rose-400'
+                                    ? 'bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#198754] dark:text-emerald-400'
+                                    : 'bg-[#fdecec] dark:bg-rose-500/15 text-[#dc3545] dark:text-rose-400'
                                 }`}
                               >
                                 {isOnline ? 'Online' : 'Offline'}
@@ -6467,7 +6526,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 <button
                                   type="button"
                                   onClick={() => void syncOltFromTelnetLive(o.id, o)}
-                                  className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 font-sans text-[11px] font-medium text-slate-200 transition hover:border-emerald-500/40 hover:text-emerald-300"
+                                  className="flex items-center gap-1 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 font-sans text-[11px] font-medium text-[#334155] dark:text-slate-200 transition hover:border-emerald-500/40 hover:text-[#146c43] dark:hover:text-emerald-300"
                                 >
                                   <RefreshCw className="h-3 w-3" />
                                   Sync OLT
@@ -6475,22 +6534,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               )}
                               {isOnline ? (
                                 <>
-                                  <span className="text-slate-400">{o.uptime_str}</span>
+                                  <span className="text-[#6c7f99] dark:text-slate-400">{o.uptime_str}</span>
                                   <span className="text-slate-600">·</span>
                                   <span
                                     className={
                                       o.temperature_c >= 50
-                                        ? 'text-rose-400'
+                                        ? 'text-[#dc3545] dark:text-rose-400'
                                         : o.temperature_c >= 42
-                                          ? 'text-amber-400'
-                                          : 'text-emerald-400'
+                                          ? 'text-[#c2410c] dark:text-amber-400'
+                                          : 'text-[#198754] dark:text-emerald-400'
                                     }
                                   >
                                     {o.temperature_c}°C
                                   </span>
                                 </>
                               ) : (
-                                <span className="text-rose-400">Unreachable (TCP {o.telnet_port})</span>
+                                <span className="text-[#dc3545] dark:text-rose-400">Unreachable (TCP {o.telnet_port})</span>
                               )}
                             </div>
                           </div>
@@ -6506,21 +6565,21 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* PON outage */}
                 <div className="space-y-2.5 lg:col-span-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white">PON Outage &amp; Alarms</span>
-                    <span className="font-mono text-xs text-rose-400">
+                    <span className="text-sm font-semibold text-[#012970] dark:text-white">PON Outage &amp; Alarms</span>
+                    <span className="font-mono text-xs text-[#dc3545] dark:text-rose-400">
                       {criticalSignalOnus.length + losOnus.length} critical
                     </span>
                   </div>
 
-                  <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70">
+                  <div className="overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70">
                     {criticalSignalOnus.length === 0 && losOnus.length === 0 ? (
-                      <div className="px-4 py-6 text-center text-xs text-slate-400">
+                      <div className="px-4 py-6 text-center text-xs text-[#6c7f99] dark:text-slate-400">
                         Tidak ada PON outage atau sinyal kritis pada database saat ini.
                       </div>
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
-                          <thead className="border-b border-slate-800 bg-slate-900/90 text-[11px] text-slate-400">
+                          <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 text-[11px] text-[#6c7f99] dark:text-slate-400">
                             <tr>
                               <th className="px-3.5 py-2.5">OLT</th>
                               <th className="px-3.5 py-2.5">ONU / PON</th>
@@ -6528,30 +6587,30 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               <th className="px-3.5 py-2.5">State</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-800/70">
+                          <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                             {[...losOnus, ...pwrFailOnus, ...otherOfflineOnus, ...criticalSignalOnus]
                               .slice(0, 6)
                               .map((item) => {
                                 const o = db.olts.find((x) => x.id === item.olt_id);
                                 return (
-                                  <tr key={item.id} className="hover:bg-slate-800/40">
-                                    <td className="px-3.5 py-2 font-medium text-slate-200">
+                                  <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                    <td className="px-3.5 py-2 font-medium text-[#334155] dark:text-slate-200">
                                       {o ? `${o.id} - ${o.name}` : `OLT ${item.olt_id}`}
                                     </td>
-                                    <td className="px-3.5 py-2 font-medium text-sky-400">
+                                    <td className="px-3.5 py-2 font-medium text-[#0d6efd] dark:text-sky-400">
                                       1/{item.board}/{item.port}:{item.onu_index} ({item.customer_name})
                                     </td>
-                                    <td className="px-3.5 py-2 font-mono text-slate-300">
+                                    <td className="px-3.5 py-2 font-mono text-[#475569] dark:text-slate-300">
                                       {item.serial_number}
                                     </td>
                                     <td className="px-3.5 py-2 font-mono text-[11px]">
                                       <span
                                         className={
                                           item.phase_state === 'LOS'
-                                            ? 'font-semibold text-rose-400'
+                                            ? 'font-semibold text-[#dc3545] dark:text-rose-400'
                                             : item.phase_state === 'DyingGasp'
-                                              ? 'font-semibold text-amber-400'
-                                              : 'text-orange-400'
+                                              ? 'font-semibold text-[#c2410c] dark:text-amber-400'
+                                              : 'text-[#c2410c] dark:text-orange-400'
                                         }
                                       >
                                         {item.phase_state === 'LOS'
@@ -6576,18 +6635,18 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* Provisioning & System Activity */}
                 <div className="space-y-2.5 lg:col-span-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white">Provisioning Activity</span>
+                    <span className="text-sm font-semibold text-[#012970] dark:text-white">Provisioning Activity</span>
                     <button
                       type="button"
                       onClick={() => setActiveView('TASKS')}
-                      className="text-xs font-medium text-sky-400 hover:text-sky-300"
+                      className="text-xs font-medium text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       Lihat Semua →
                     </button>
                   </div>
-                  <div className="divide-y divide-slate-800/70 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70 text-xs">
+                  <div className="divide-y divide-slate-200 dark:divide-slate-800/70 overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 text-xs">
                     {db.provisioning_logs.length === 0 ? (
-                      <div className="px-4 py-6 text-center text-slate-400">
+                      <div className="px-4 py-6 text-center text-[#6c7f99] dark:text-slate-400">
                         Belum ada riwayat aktivitas provisioning di database.
                       </div>
                     ) : (
@@ -6596,14 +6655,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         return (
                           <div
                             key={log.id}
-                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 hover:bg-slate-800/40"
+                            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/40"
                           >
                             <div>
-                              <span className="font-mono font-medium text-sky-400">
+                              <span className="font-mono font-medium text-[#0d6efd] dark:text-sky-400">
                                 {log.summary_text ||
                                   `${log.interface_target} ${log.action_type}`}
                               </span>{' '}
-                              <span className="text-slate-400">
+                              <span className="text-[#6c7f99] dark:text-slate-400">
                                 · {log.olt_id} - {logOlt?.name || 'OLT'}
                               </span>
                             </div>
@@ -6626,16 +6685,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
         {activeView === 'UNCONFIGURED' && (
           <div className="space-y-5 text-xs">
             {/* Responsive Filter & Action Bar */}
-            <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 sm:flex-row sm:items-center">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-semibold text-slate-300">OLT</span>
+                <span className="font-semibold text-[#475569] dark:text-slate-300">OLT</span>
                 <select
                   value={uncfgOltFilter}
                   onChange={(e) => {
                     const val = e.target.value;
                     setUncfgOltFilter(val === 'ALL' ? 'ALL' : Number(val));
                   }}
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs text-[#012970] dark:text-white"
                 >
                   <option value="ALL">All selected ({visibleOlts.length})</option>
                   {visibleOlts.map((o) => (
@@ -6676,9 +6735,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         );
                         setShowAddUncfgModal(true);
                       }}
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 hover:text-white"
+                      className="flex items-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-[#334155] dark:text-slate-200 transition hover:bg-[#e2ecfc] dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                     >
-                      <Plus className="h-3.5 w-3.5 text-emerald-400" />
+                      <Plus className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
                       <span>Register SN</span>
                     </button>
                   </>
@@ -6702,9 +6761,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <button
                       type="button"
                       onClick={() => setShowAutoActionsModal(true)}
-                      className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                      className="flex items-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                     >
-                      <Play className="h-3 w-3 text-emerald-400" />
+                      <Play className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
                       <span>Auto Auth ({autoAuthEnabled ? 'ON' : 'OFF'})</span>
                     </button>
                   </>
@@ -6712,23 +6771,23 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 <button
                   type="button"
                   onClick={() => setActiveView('TASKS')}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
-                  <History className="h-3 w-3 text-sky-400" />
+                  <History className="h-3 w-3 text-[#0d6efd] dark:text-sky-400" />
                   <span>Task History</span>
                 </button>
               </div>
             </div>
 
             {/* Sub-Menu Navigation inside Unconfigured ONU */}
-            <div className="flex items-center gap-2 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/80 p-2 shadow-sm">
+            <div className="flex items-center gap-2 overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80 p-2 shadow-sm">
               <button
                 type="button"
                 onClick={() => setUncfgSubView('UNCONFIGURED_LIST')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                   uncfgSubView === 'UNCONFIGURED_LIST'
                     ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                    : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Radio className="h-3.5 w-3.5" />
@@ -6740,7 +6799,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                   uncfgSubView === 'TASKS'
                     ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                    : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" />
@@ -6755,7 +6814,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                   uncfgSubView === 'HISTORY'
                     ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                    : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <History className="h-3.5 w-3.5" />
@@ -6770,7 +6829,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                   uncfgSubView === 'FAILED'
                     ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                    : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <AlertTriangle className="h-3.5 w-3.5" />
@@ -6807,15 +6866,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             ) : (
               <>
                 {lastUncfgCliOutput && (
-                  <div className="rounded-xl border border-sky-500/30 bg-slate-950 p-3.5">
+                  <div className="rounded-xl border border-sky-500/30 bg-slate-100 dark:bg-slate-950 p-3.5">
                     <div className="mb-1.5 flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-semibold text-sky-300">
+                      <span className="font-mono text-[11px] font-semibold text-sky-700 dark:text-sky-300">
                         Output Perintah OLT (`show gpon onu uncfg`)
                       </span>
                       <button
                         type="button"
                         onClick={() => setLastUncfgCliOutput(null)}
-                        className="text-[11px] text-slate-400 hover:text-white"
+                        className="text-[11px] text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       >
                         Tutup
                       </button>
@@ -6838,7 +6897,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       : [];
                     return (
                       <div key={oltItem.id} className="space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs font-semibold text-[#012970] dark:text-white">
                           <div className="flex items-center gap-2">
                             <span
                               className={`h-2 w-2 rounded-full ${
@@ -6853,25 +6912,25 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             <span
                               className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                                 isOltOnline
-                                  ? 'bg-emerald-500/15 text-emerald-400'
-                                  : 'bg-rose-500/15 text-rose-400'
+                                  ? 'bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#198754] dark:text-emerald-400'
+                                  : 'bg-[#fdecec] dark:bg-rose-500/15 text-[#dc3545] dark:text-rose-400'
                               }`}
                             >
                               {isOltOnline ? 'Online' : 'Offline'}
                             </span>
                           </div>
-                          <span className="font-mono text-[11px] text-slate-400">
+                          <span className="font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                             {isOltOnline
                               ? `${oltUncfg.length} discovered`
                               : '0 discovered (OLT Offline)'}
                           </span>
                         </div>
                         {!isOltOnline ? (
-                          <div className="rounded-lg border border-rose-500/20 bg-rose-950/20 px-3.5 py-2.5 text-xs text-rose-300">
-                            OLT <span className="font-semibold">{oltItem.name}</span> ({oltItem.ip_address}:{oltItem.telnet_port}) sedang dalam keadaan <span className="font-semibold text-rose-400">Offline / Mati</span>. Tidak ada ONU unconfigured yang aktif.
+                          <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300">
+                            OLT <span className="font-semibold">{oltItem.name}</span> ({oltItem.ip_address}:{oltItem.telnet_port}) sedang dalam keadaan <span className="font-semibold text-[#dc3545] dark:text-rose-400">Offline / Mati</span>. Tidak ada ONU unconfigured yang aktif.
                           </div>
                         ) : oltUncfg.length === 0 ? (
-                          <div className="px-2 py-2 text-xs text-slate-400">
+                          <div className="px-2 py-2 text-xs text-[#6c7f99] dark:text-slate-400">
                             No unconfigured ONUs found on this OLT.
                           </div>
                         ) : (
@@ -6890,24 +6949,24 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 return (
                                   <div
                                     key={u.id}
-                                    className="flex flex-col gap-2 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5"
+                                    className="flex flex-col gap-2 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5"
                                   >
                                     <div className="flex items-center justify-between">
                                       <div className="space-y-1">
-                                        <div className="font-mono text-sm font-bold text-white">
+                                        <div className="font-mono text-sm font-bold text-[#012970] dark:text-white">
                                           {u.serial_number}
                                         </div>
-                                        <div className="font-mono text-[11px] text-slate-400">
+                                        <div className="font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                                           GPON · Board {u.board} · Port {u.port} ·{' '}
                                           {u.onu_type}
                                         </div>
-                                        <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-300">
-                                          <Clock className="h-3 w-3 text-amber-400" />
+                                        <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-[#fff8ee] dark:bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-[#b45309] dark:text-amber-300">
+                                          <Clock className="h-3 w-3 text-[#c2410c] dark:text-amber-400" />
                                           <span className="font-semibold">
                                             {waitInfo.durationText}
                                           </span>
-                                          <span className="text-slate-400">·</span>
-                                          <span className="text-[10px] text-slate-300">
+                                          <span className="text-[#6c7f99] dark:text-slate-400">·</span>
+                                          <span className="text-[10px] text-[#475569] dark:text-slate-300">
                                             {waitInfo.sinceText}
                                           </span>
                                         </div>
@@ -6943,7 +7002,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                               setAuthorizingOnu(u);
                                               setActiveView('AUTHORIZE_FORM');
                                             }}
-                                            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white"
+                                            className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                                           >
                                             Full Form
                                           </button>
@@ -6966,9 +7025,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </div>
 
                             {/* Desktop Table (hidden md:block) */}
-                            <div className="hidden overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70 md:block">
+                            <div className="hidden overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 md:block">
                               <table className="w-full text-left text-xs">
-                                <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
+                                <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#6c7f99] dark:text-slate-400">
                                   <tr>
                                     <th className="px-4 py-2.5">PON type</th>
                                     <th className="px-4 py-2.5">Board</th>
@@ -6980,7 +7039,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     <th className="px-4 py-2.5 text-right">Action</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-800/70">
+                                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                                   {oltUncfg.map((u) => {
                                     const taskMatch =
                                       matchAutoProvisioningTaskForOnu(
@@ -6994,31 +7053,31 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     return (
                                       <tr
                                         key={u.id}
-                                        className="hover:bg-slate-800/40"
+                                        className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
                                       >
-                                        <td className="px-4 py-2.5 text-slate-300">
+                                        <td className="px-4 py-2.5 text-[#475569] dark:text-slate-300">
                                           GPON
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono text-white">
+                                        <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                                           {u.board}
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono text-white">
+                                        <td className="px-4 py-2.5 font-mono text-[#012970] dark:text-white">
                                           {u.port}
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono text-slate-300">
+                                        <td className="px-4 py-2.5 font-mono text-[#475569] dark:text-slate-300">
                                           {u.onu_type}
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono font-semibold text-white">
+                                        <td className="px-4 py-2.5 font-mono font-semibold text-[#012970] dark:text-white">
                                           {u.serial_number}
                                         </td>
                                         <td className="px-4 py-2.5">
-                                          <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-300">
-                                            <Clock className="h-3 w-3 text-amber-400" />
-                                            <span className="font-semibold text-amber-200">
+                                          <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-[#fff8ee] dark:bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-[#b45309] dark:text-amber-300">
+                                            <Clock className="h-3 w-3 text-[#c2410c] dark:text-amber-400" />
+                                            <span className="font-semibold text-amber-700 dark:text-amber-200">
                                               {waitInfo.durationText}
                                             </span>
                                             <span className="text-slate-500">·</span>
-                                            <span className="text-[10px] text-slate-400">
+                                            <span className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                                               {waitInfo.sinceText}
                                             </span>
                                           </div>
@@ -7036,7 +7095,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                               {taskMatch.matchedTask.priority})
                                             </span>
                                           ) : (
-                                            <span className="text-[11px] text-slate-400">
+                                            <span className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                                               No matching active task
                                             </span>
                                           )}
@@ -7075,7 +7134,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                                   setActiveView('AUTHORIZE_FORM');
                                                 }}
                                                 title="Buka form otorisasi lengkap (TR-069, WiFi, Hotspot, Static IP)"
-                                                className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white cursor-pointer whitespace-nowrap"
+                                                className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white cursor-pointer whitespace-nowrap"
                                               >
                                                 Full Form
                                               </button>
@@ -7134,20 +7193,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               );
               if (disconnectedOlts.length === 0) return null;
               return (
-                <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-rose-500/40 bg-rose-950/35 px-3 py-2.5 text-rose-200 sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3">
+                <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-rose-500/40 bg-[#fdecec] dark:bg-rose-950/35 px-3 py-2.5 text-rose-700 dark:text-rose-200 sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3">
                   <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-rose-500/40 bg-rose-500/15 sm:h-8 sm:w-8">
-                      <AlertTriangle className="h-3.5 w-3.5 text-rose-400 sm:h-4 sm:w-4" />
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-rose-500/40 bg-[#fdecec] dark:bg-rose-500/15 sm:h-8 sm:w-8">
+                      <AlertTriangle className="h-3.5 w-3.5 text-[#dc3545] dark:text-rose-400 sm:h-4 sm:w-4" />
                     </div>
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <span className="h-2 w-2 shrink-0 rounded-full bg-rose-500 animate-pulse" />
-                        <span className="text-[11px] font-bold tracking-wide text-rose-300 sm:text-xs">
+                        <span className="text-[11px] font-bold tracking-wide text-rose-700 dark:text-rose-300 sm:text-xs">
                           OLT Disconnect ({disconnectedOlts.length} perangkat tidak terhubung)
                         </span>
                       </div>
-                      <p className="text-[10px] leading-relaxed text-rose-200/85 sm:text-[11px]">
-                        Koneksi OLT terputus. Seluruh ONU pada OLT ini otomatis berstatus <span className="font-semibold text-white">Offline</span> sampai koneksi pulih.
+                      <p className="text-[10px] leading-relaxed text-[#842029] dark:text-rose-200/85 sm:text-[11px]">
+                        Koneksi OLT terputus. Seluruh ONU pada OLT ini otomatis berstatus <span className="font-semibold text-[#012970] dark:text-white">Offline</span> sampai koneksi pulih.
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                         {disconnectedOlts.map((offOlt) => {
@@ -7157,17 +7216,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           return (
                             <span
                               key={offOlt.id}
-                              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border border-rose-500/35 bg-slate-950/70 px-2 py-0.5 font-mono text-[10px] text-rose-200 sm:text-[11px]"
+                              className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border border-rose-500/35 bg-slate-100/80 dark:bg-slate-950/70 px-2 py-0.5 font-mono text-[10px] text-rose-700 dark:text-rose-200 sm:text-[11px]"
                             >
                               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
-                              <span className="font-semibold text-white">
+                              <span className="font-semibold text-[#012970] dark:text-white">
                                 {offOlt.id} - {offOlt.name}
                               </span>
-                              <span className="hidden text-rose-300/80 sm:inline">
+                              <span className="hidden text-[#b02a37] dark:text-rose-300/80 sm:inline">
                                 ({offOlt.ip_address}:{offOlt.telnet_port})
                               </span>
                               <span className="text-slate-500">·</span>
-                              <span className="text-rose-300">{affectedCount} ONU</span>
+                              <span className="text-rose-700 dark:text-rose-300">{affectedCount} ONU</span>
                             </span>
                           );
                         })}
@@ -7181,7 +7240,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         void pollOltRealtimeStatus();
                         showToast('Memeriksa ulang status koneksi OLT secara real-time...');
                       }}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-600/20 px-2.5 py-1.5 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-600/35 hover:text-white cursor-pointer sm:px-3"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-600/20 px-2.5 py-1.5 text-[11px] font-semibold text-[#842029] dark:text-rose-200 transition hover:bg-rose-600/35 hover:text-white cursor-pointer sm:px-3"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       Cek Ulang
@@ -7189,9 +7248,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <button
                       type="button"
                       onClick={() => setActiveView('OLTS_LIST')}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800 hover:text-white cursor-pointer sm:px-3"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-[#334155] dark:text-slate-200 transition hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer sm:px-3"
                     >
-                      <Server className="h-3.5 w-3.5 text-rose-400" />
+                      <Server className="h-3.5 w-3.5 text-[#dc3545] dark:text-rose-400" />
                       Lihat OLT
                     </button>
                   </div>
@@ -7199,11 +7258,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               );
             })()}
 
-            {/* Clean Responsive Filter Panel */}
-            <div className="space-y-3.5 rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+            {/* Clean Responsive Filter Panel (Reference Left-Blue Accent Strip) */}
+            <div className="space-y-3.5 rounded-xl border border-[#e5edf8] border-l-[3px] border-l-[#0d6efd] dark:border-slate-800 dark:border-l-sky-500 bg-white dark:bg-slate-900/70 p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-8">
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     Search ONU
                   </label>
                   <input
@@ -7211,17 +7270,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Nama, SN, PPPoE, IP..."
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder-slate-500"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-[#334155] dark:text-white placeholder-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     OLT
                   </label>
                   <select
                     value={filterOlt}
                     onChange={(e) => setFilterOlt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-[#334155] dark:text-white"
                   >
                     <option value="ANY">Semua OLT</option>
                     {visibleOlts.map((o) => (
@@ -7232,13 +7291,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     Board
                   </label>
                   <select
                     value={filterBoard}
                     onChange={(e) => setFilterBoard(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-[#334155] dark:text-white"
                   >
                     <option value="ANY">Semua</option>
                     <option value="2">Board 2</option>
@@ -7247,13 +7306,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     Port PON
                   </label>
                   <select
                     value={filterPort}
                     onChange={(e) => setFilterPort(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-[#334155] dark:text-white"
                   >
                     <option value="ANY">Semua</option>
                     {Array.from({ length: 16 }, (_, i) => i + 1).map((p) => (
@@ -7264,13 +7323,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     Zone
                   </label>
                   <select
                     value={filterZone}
                     onChange={(e) => setFilterZone(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-[#334155] dark:text-white"
                   >
                     <option value="ANY">Semua Zone</option>
                     {visibleZones.map((z) => (
@@ -7281,13 +7340,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     Splitter / ODP
                   </label>
                   <select
                     value={filterSplitter}
                     onChange={(e) => setFilterSplitter(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-[#334155] dark:text-white"
                   >
                     <option value="ANY">Semua ODP</option>
                     {visibleOdbs.map((o) => (
@@ -7298,13 +7357,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-slate-400">
+                  <label className="mb-1 block text-[11px] font-semibold text-[#012970] dark:text-slate-400">
                     VLAN
                   </label>
                   <select
                     value={filterVlan}
                     onChange={(e) => setFilterVlan(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-[#334155] dark:text-white"
                   >
                     <option value="ANY">Semua VLAN</option>
                     {db.vlans.map((v) => (
@@ -7317,11 +7376,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </div>
 
               {/* Row 2: Segmented Status Filter + Signal Filter + Reset */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5edf8] dark:border-slate-800/80 pt-3">
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-medium text-slate-400">Status:</span>
-                    <div className="inline-flex flex-wrap rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+                    <span className="text-[11px] font-semibold text-[#012970] dark:text-slate-400">Status:</span>
+                    <div className="inline-flex flex-wrap rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-[#f4f7fc] dark:bg-slate-950 p-0.5">
                       {(
                         [
                           { id: 'ALL', label: 'ALL' },
@@ -7342,11 +7401,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                             filterPhaseStatus === st.id
                               ? st.id === 'LOS'
-                                ? 'bg-rose-600 text-white'
+                                ? 'bg-[#dc3545] dark:bg-rose-600 text-white'
                                 : st.id === 'ONLINE'
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-sky-600 text-white'
-                              : 'text-slate-400 hover:text-white'
+                                  ? 'bg-[#28a745] dark:bg-emerald-600 text-white'
+                                  : 'bg-[#0d6efd] dark:bg-sky-600 text-white'
+                              : 'text-[#526580] dark:text-slate-400 hover:text-[#012970] dark:hover:text-white'
                           }`}
                         >
                           {st.label}
@@ -7356,8 +7415,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-medium text-slate-400">Signal:</span>
-                    <div className="inline-flex flex-wrap rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+                    <span className="text-[11px] font-semibold text-[#012970] dark:text-slate-400">Signal:</span>
+                    <div className="inline-flex flex-wrap rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-[#f4f7fc] dark:bg-slate-950 p-0.5">
                       {(
                         [
                           { id: 'ALL', label: 'ALL' },
@@ -7377,11 +7436,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition ${
                             filterSignalLevel === lvl.id
                               ? lvl.id === 'LOW' || lvl.id === 'WARNING'
-                                ? 'bg-amber-600 text-white'
+                                ? 'bg-[#f97316] dark:bg-amber-600 text-white'
                                 : lvl.id === 'CRITICAL'
-                                  ? 'bg-rose-600 text-white'
-                                  : 'bg-sky-600 text-white'
-                              : 'text-slate-400 hover:text-white'
+                                  ? 'bg-[#dc3545] dark:bg-rose-600 text-white'
+                                  : lvl.id === 'GOOD'
+                                    ? 'bg-[#28a745] dark:bg-emerald-600 text-white'
+                                    : 'bg-[#0d6efd] dark:bg-sky-600 text-white'
+                              : 'text-[#526580] dark:text-slate-400 hover:text-[#012970] dark:hover:text-white'
                           }`}
                         >
                           {lvl.label}
@@ -7405,7 +7466,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     setFilterSignalLevel('ALL');
                     setConfiguredOnusPage(1);
                   }}
-                  className="text-xs font-medium text-slate-400 transition hover:text-white"
+                  className="text-xs font-medium text-[#6c7f99] dark:text-slate-400 transition hover:text-slate-900 dark:hover:text-white"
                 >
                   Reset Filters
                 </button>
@@ -7413,7 +7474,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             </div>
 
             {/* Pagination Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#6c7f99] dark:text-slate-400">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1">
                   {activeConfiguredPage > 1 && (
@@ -7422,7 +7483,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       onClick={() =>
                         setConfiguredOnusPage((p) => Math.max(1, p - 1))
                       }
-                      className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+                      className="rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                     >
                       ‹
                     </button>
@@ -7443,7 +7504,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         className={`rounded-lg px-2.5 py-1 font-mono transition ${
                           activeConfiguredPage === item
                             ? 'bg-sky-600 font-semibold text-white'
-                            : 'border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
+                            : 'border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {item}
@@ -7458,14 +7519,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           Math.min(totalConfiguredPages, p + 1)
                         )
                       }
-                      className="rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+                      className="rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                     >
                       ›
                     </button>
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5 border-l border-slate-800 pl-3">
+                <div className="flex items-center gap-1.5 border-l border-[#e5edf8] dark:border-slate-800 pl-3">
                   <span>Show:</span>
                   {([50, 100, 1000] as const).map((size) => (
                     <button
@@ -7475,7 +7536,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       className={`rounded-lg px-2 py-1 font-mono transition ${
                         configuredOnusPerPage === size
                           ? 'bg-sky-600 font-semibold text-white'
-                          : 'border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
+                          : 'border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       {size}
@@ -7484,7 +7545,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
 
                 {/* Quick Sort Selector (Mobile & Desktop) */}
-                <div className="flex items-center gap-1.5 border-l border-slate-800 pl-3">
+                <div className="flex items-center gap-1.5 border-l border-[#e5edf8] dark:border-slate-800 pl-3">
                   <span>Sort:</span>
                   <select
                     value={configuredSortField}
@@ -7493,7 +7554,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       setConfiguredSortField(val);
                       setConfiguredOnusPage(1);
                     }}
-                    className="rounded-lg border border-slate-800 bg-slate-900 px-2 py-1 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+                    className="rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-1 text-xs text-[#334155] dark:text-slate-200 focus:border-sky-500 focus:outline-none"
                   >
                     <option value="NONE">Default</option>
                     <option value="OLT">OLT</option>
@@ -7515,7 +7576,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           d === 'asc' ? 'desc' : 'asc'
                         )
                       }
-                      className="rounded-lg border border-sky-500/40 bg-sky-500/15 px-2 py-1 font-mono text-[11px] font-semibold text-sky-300 hover:bg-sky-500/25"
+                      className="rounded-lg border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-500/15 px-2 py-1 font-mono text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-sky-500/25"
                       title="Ubah arah urutan (Asc/Desc)"
                     >
                       {configuredSortDir === 'asc' ? '▲ ASC' : '▼ DESC'}
@@ -7530,7 +7591,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     disabled={isBatchCheckingSignals}
                     onClick={() => void handleBatchCheckPageSignals(paginatedConfiguredOnus)}
                     title="Cek redaman optik real-time hingga 15 ONU pada halaman ini via Fast Signal Pool"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-300 transition hover:bg-sky-600 hover:text-white disabled:opacity-50 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-[#eef5ff] dark:bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 transition hover:bg-sky-600 hover:text-white disabled:opacity-50 whitespace-nowrap"
                   >
                     {isBatchCheckingSignals ? (
                       <RefreshCw className="h-3 w-3 animate-spin" />
@@ -7567,22 +7628,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       setSelectedOnuId(o.id);
                       setActiveView('ONU_DETAIL');
                     }}
-                    className={`cursor-pointer space-y-2 rounded-xl border bg-slate-900/70 p-3 transition hover:border-slate-700 ${
+                    className={`cursor-pointer space-y-2 rounded-xl border bg-white dark:bg-slate-900/70 p-3 transition hover:border-slate-700 ${
                       isLos
                         ? 'border-rose-500/35'
                         : isPwrFail
                           ? 'border-amber-500/35'
                           : !isOnline
-                            ? 'border-slate-800'
-                            : 'border-slate-800'
+                            ? 'border-[#e5edf8] dark:border-slate-800'
+                            : 'border-[#e5edf8] dark:border-slate-800'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-semibold text-white">
+                        <div className="truncate font-semibold text-[#012970] dark:text-white">
                           {o.customer_name || o.serial_number}
                         </div>
-                        <div className="truncate font-mono text-[11px] text-slate-400">
+                        <div className="truncate font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                           {o.serial_number} · OLT {o.olt_id} (1/{o.board}/{o.port})
                         </div>
                       </div>
@@ -7590,23 +7651,23 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       {/* Status ONU & Optical Signal (selalu tampil jelas di mobile) */}
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         {isOnline ? (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-[#e6f7ee] dark:bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-[#146c43] dark:text-emerald-300">
                             <Wifi className="h-3 w-3" />
                             Online
                           </span>
                         ) : isPwrFail ? (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-amber-300">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-[#fff4e5] dark:bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-[#b45309] dark:text-amber-300">
                             <Power className="h-3 w-3" />
                             PwrFail
                           </span>
                         ) : isLos ? (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-rose-300">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 bg-[#fdecec] dark:bg-rose-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-[#b02a37] dark:text-rose-300">
                             <AlertTriangle className="h-3 w-3" />
                             LOS
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-slate-600/60 bg-slate-800/90 px-2 py-0.5 text-[10.5px] font-semibold text-slate-300">
-                            <Power className="h-3 w-3 text-rose-400" />
+                          <span className="inline-flex items-center gap-1 rounded-md border border-slate-300 dark:border-slate-600/60 bg-slate-100 dark:bg-slate-800/90 px-2 py-0.5 text-[10.5px] font-semibold text-[#475569] dark:text-slate-300">
+                            <Power className="h-3 w-3 text-[#dc3545] dark:text-rose-400" />
                             {isOltOffline ? 'OLT Offline' : 'Offline'}
                           </span>
                         )}
@@ -7616,7 +7677,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5edf8] dark:border-slate-800/80 pt-2 text-[11px] text-[#6c7f99] dark:text-slate-400">
                       <span className="truncate">
                         {z ? z.name : 'No Zone'}
                         {sp ? ` · ${sp.name}` : ''}
@@ -7630,7 +7691,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             e.stopPropagation();
                             void handleQuickSignalCheck(o);
                           }}
-                          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-medium text-sky-300 hover:bg-sky-600 hover:text-white disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-medium text-[#0a58ca] dark:text-sky-300 hover:bg-sky-600 hover:text-white disabled:opacity-50"
                         >
                           {checkingSignalOnuId === o.id ? (
                             <RefreshCw className="h-3 w-3 animate-spin" />
@@ -7639,7 +7700,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           )}
                           <span>Signal</span>
                         </button>
-                        <span className="font-medium text-sky-400">Detail →</span>
+                        <span className="font-medium text-[#0d6efd] dark:text-sky-400">Detail →</span>
                       </div>
                     </div>
                   </div>
@@ -7648,9 +7709,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             </div>
 
             {/* Desktop Table for Configured ONUs (hidden md:block) */}
-            <div className="hidden overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70 md:block">
+            <div className="hidden overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 md:block">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
+                <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#6c7f99] dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2.5">View</th>
                     {(
@@ -7681,8 +7742,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           key={col.field}
                           onClick={() => handleToggleConfiguredSort(col.field)}
                           title={`Urutkan berdasarkan ${col.label}`}
-                          className={`${col.px} py-2.5 cursor-pointer select-none transition hover:bg-slate-800/80 hover:text-white ${
-                            isActive ? 'text-sky-400 font-bold' : ''
+                          className={`${col.px} py-2.5 cursor-pointer select-none transition hover:bg-[#eef4ff] dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white ${
+                            isActive ? 'text-[#0d6efd] dark:text-sky-400 font-bold' : ''
                           }`}
                         >
                           <span className="inline-flex items-center gap-1">
@@ -7690,7 +7751,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             <span
                               className={`text-[10px] leading-none ${
                                 isActive
-                                  ? 'text-sky-400 opacity-100'
+                                  ? 'text-[#0d6efd] dark:text-sky-400 opacity-100'
                                   : 'text-slate-600 opacity-70'
                               }`}
                             >
@@ -7706,14 +7767,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     })}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                   {paginatedConfiguredOnus.map((o) => {
                     const z = o.zone_id ? zonesById.get(o.zone_id) : undefined;
                     const sec = o.sector_id ? sectorsById.get(o.sector_id) : undefined;
                     const sp = o.odb_id ? odbsById.get(o.odb_id) : undefined;
                     const vl = o.vlan_id ? vlansById.get(o.vlan_id) : undefined;
                     return (
-                      <tr key={o.id} className="hover:bg-slate-800/40">
+                      <tr key={o.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-1.5">
                             <button
@@ -7732,7 +7793,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               onClick={() => void handleQuickSignalCheck(o)}
                               title="Cek sinyal optik & WAN IP instan (~200-400ms)"
                               aria-label={`Cek sinyal ${o.serial_number}`}
-                              className="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/90 p-1.5 text-sky-300 transition hover:border-sky-500/60 hover:bg-sky-600 hover:text-white disabled:opacity-50"
+                              className="inline-flex items-center justify-center rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90 p-1.5 text-[#0a58ca] dark:text-sky-300 transition hover:border-sky-500/60 hover:bg-sky-600 hover:text-white disabled:opacity-50"
                             >
                               {checkingSignalOnuId === o.id ? (
                                 <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -7744,28 +7805,28 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </td>
                         <td className="px-2 py-2.5">
                           {o.phase_state === 'working' ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-emerald-400">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#198754] dark:text-emerald-400">
                               <Wifi className="h-3.5 w-3.5" />
                               <span className="text-[11px]">Online</span>
                             </span>
                           ) : o.phase_state === 'DyingGasp' ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-amber-400">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#c2410c] dark:text-amber-400">
                               <Power className="h-3.5 w-3.5" />
                               <span className="text-[11px]">PwrFail</span>
                             </span>
                           ) : o.phase_state === 'LOS' ? (
-                            <span className="inline-flex items-center gap-1 font-medium text-rose-400">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#dc3545] dark:text-rose-400">
                               <AlertTriangle className="h-3.5 w-3.5" />
                               <span className="text-[11px]">LOS</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 font-medium text-slate-400">
+                            <span className="inline-flex items-center gap-1 font-medium text-[#6c7f99] dark:text-slate-400">
                               <AlertTriangle className="h-3.5 w-3.5" />
                               <span className="text-[11px]">Offline</span>
                             </span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 font-semibold text-white">
+                        <td className="px-3 py-2.5 font-semibold text-[#012970] dark:text-white">
                           <button
                             type="button"
                             onClick={() => {
@@ -7777,39 +7838,39 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             {o.customer_name}
                           </button>
                         </td>
-                        <td className="px-3 py-2.5 font-mono tabular-nums text-slate-300">
+                        <td className="px-3 py-2.5 font-mono tabular-nums text-[#475569] dark:text-slate-300">
                           <button
                             type="button"
                             onClick={() => handleCopyOnuSn(o)}
                             title="Klik untuk salin Serial Number"
-                            className="group/sn inline-flex items-center gap-1.5 hover:text-white"
+                            className="group/sn inline-flex items-center gap-1.5 hover:text-slate-900 dark:hover:text-white"
                           >
                             <span>{o.serial_number}</span>
                             {copiedSnOnuId === o.id ? (
-                              <Check className="h-3 w-3 text-emerald-400" />
+                              <Check className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
                             ) : (
                               <Copy className="h-3 w-3 text-slate-600 opacity-0 transition group-hover/sn:opacity-100" />
                             )}
                           </button>
                         </td>
-                        <td className="px-2 py-2.5 font-mono text-white">
+                        <td className="px-2 py-2.5 font-mono text-[#012970] dark:text-white">
                           {o.olt_id}
                         </td>
-                        <td className="px-2 py-2.5 font-mono text-white">
+                        <td className="px-2 py-2.5 font-mono text-[#012970] dark:text-white">
                           {o.board}
                         </td>
-                        <td className="px-2 py-2.5 font-mono text-white">
+                        <td className="px-2 py-2.5 font-mono text-[#012970] dark:text-white">
                           {o.port}
                         </td>
-                        <td className="px-3 py-2.5 text-slate-200">
+                        <td className="px-3 py-2.5 text-[#334155] dark:text-slate-200">
                           <div>{z ? z.name : '-'}</div>
                           {sec && (
-                            <div className="font-mono text-[10px] text-sky-400">
+                            <div className="font-mono text-[10px] text-[#0d6efd] dark:text-sky-400">
                               {sec.name}
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] text-slate-300">
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                           {sp ? `${sp.name}${o.odb_port ? ` (${o.odb_port})` : ''}` : '-'}
                         </td>
                         <td className="px-3 py-2.5">{renderSignalCell(o)}</td>
@@ -7829,14 +7890,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               : `R: ${o.wan_mode === 'PPPOE' ? 'PPPoE' : o.wan_mode}`}
                           </button>
                         </td>
-                        <td className="px-2 py-2.5 font-mono text-white">
+                        <td className="px-2 py-2.5 font-mono text-[#012970] dark:text-white">
                           {vl?.vlan_id || o.vlan_id || 101}
                         </td>
-                        <td className="px-2 py-2.5 font-mono text-[11px] text-slate-300">
+                        <td className="px-2 py-2.5 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                           {o.config_method}
                         </td>
-                        <td className="px-2 py-2.5 text-slate-300">{o.onu_type}</td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] text-slate-400">
+                        <td className="px-2 py-2.5 text-[#475569] dark:text-slate-300">{o.onu_type}</td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                           {o.auth_date_label || 'Today 15:05:57'}
                         </td>
                       </tr>
@@ -7890,9 +7951,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 <button
                   type="button"
                   onClick={() => setShowMismatchModal(true)}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
-                  <Search className="h-3.5 w-3.5 text-sky-400" />
+                  <Search className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
                   Find Config Mismatches
                 </button>
                 <button
@@ -7908,9 +7969,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     navigator.clipboard.writeText(csv);
                     showToast('Daftar OLT berhasil disalin dalam format CSV.');
                   }}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="flex items-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
-                  <Download className="h-3.5 w-3.5 text-emerald-400" />
+                  <Download className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
                   Export CSV
                 </button>
               </div>
@@ -7921,11 +7982,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               {visibleOlts.map((o) => (
                 <div
                   key={o.id}
-                  className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+                  className="space-y-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex items-center gap-2 font-semibold text-white">
+                      <div className="flex items-center gap-2 font-semibold text-[#012970] dark:text-white">
                         <span
                           className={`h-2 w-2 rounded-full ${
                             o.status === 'ONLINE'
@@ -7937,14 +7998,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <span
                           className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                             o.status === 'ONLINE'
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : 'bg-rose-500/15 text-rose-400'
+                              ? 'bg-[#e6f7ee] dark:bg-emerald-500/15 text-[#198754] dark:text-emerald-400'
+                              : 'bg-[#fdecec] dark:bg-rose-500/15 text-[#dc3545] dark:text-rose-400'
                           }`}
                         >
                           {o.status === 'ONLINE' ? 'Online' : 'Offline'}
                         </span>
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                      <div className="mt-0.5 font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                         {o.ip_address} · TCP {o.telnet_port} · {o.hardware_model}
                       </div>
                     </div>
@@ -7960,8 +8021,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       Manage
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
-                    <span className="font-mono text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-2.5">
+                    <span className="font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                       VPN: {o.vpn_name} · SW {o.firmware_version || '2.1.0'}
                     </span>
                     {!isViewerUser && (
@@ -7980,9 +8041,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             </div>
 
             {/* Desktop OLTs Table (hidden md:block) */}
-            <div className="hidden overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70 md:block">
+            <div className="hidden overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 md:block">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-900 text-slate-400">
+                <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#6c7f99] dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-3">View</th>
                     <th className="px-3 py-3">ID</th>
@@ -7996,9 +8057,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <th className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                   {visibleOlts.map((o) => (
-                    <tr key={o.id} className="hover:bg-slate-800/40">
+                    <tr key={o.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
                       <td className="px-4 py-3">
                         <button
                           type="button"
@@ -8012,36 +8073,36 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           View
                         </button>
                       </td>
-                      <td className="px-3 py-3 font-mono text-white">{o.id}</td>
+                      <td className="px-3 py-3 font-mono text-[#012970] dark:text-white">{o.id}</td>
                       <td className="px-3 py-3">
                         {o.status === 'ONLINE' ? (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[#198754] dark:text-emerald-400">
                             <span className="h-2 w-2 rounded-full bg-emerald-400" />
                             Online
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-rose-400">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[#dc3545] dark:text-rose-400">
                             <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
                             Offline
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-3 font-mono text-[11px] text-sky-400">
+                      <td className="px-3 py-3 font-mono text-[11px] text-[#0d6efd] dark:text-sky-400">
                         {o.vpn_name}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-white">
+                      <td className="px-4 py-3 font-semibold text-[#012970] dark:text-white">
                         {o.name}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-200">
+                      <td className="px-4 py-3 font-mono text-[#334155] dark:text-slate-200">
                         {o.ip_address}
                       </td>
-                      <td className="px-3 py-3 font-mono text-slate-300">
+                      <td className="px-3 py-3 font-mono text-[#475569] dark:text-slate-300">
                         {o.telnet_port} / {o.snmp_port}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-200">
+                      <td className="px-4 py-3 font-mono text-[#334155] dark:text-slate-200">
                         {o.hardware_model}
                       </td>
-                      <td className="px-3 py-3 font-mono text-slate-300">
+                      <td className="px-3 py-3 font-mono text-[#475569] dark:text-slate-300">
                         {o.firmware_version || '2.1.0'}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -8064,7 +8125,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               setActiveView('OLT_DETAIL');
                             }}
                             title="Open VLANs & Uplink Tagging"
-                            className="rounded-lg border border-slate-700 bg-slate-800 p-1.5 text-slate-200 hover:bg-slate-700"
+                            className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-1.5 text-[#334155] dark:text-slate-200 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                           >
                             <Eye className="h-3.5 w-3.5" />
                           </button>
@@ -8981,10 +9042,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               onRetryFailedRecord={handleRetryFailedProvisioning}
               initialSubTab="TASKS"
             />
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 rounded-xl border border-slate-800/90 bg-slate-900/70 p-3.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/70 p-3.5">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-300 text-xs">OLT</span>
-                <select className="w-full sm:w-auto rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white">
+                <span className="font-semibold text-[#475569] dark:text-slate-300 text-xs">OLT</span>
+                <select className="w-full sm:w-auto rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 text-xs text-[#012970] dark:text-white">
                   <option>Any</option>
                   {db.olts.map((o) => (
                     <option key={o.id}>
@@ -8994,16 +9055,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </select>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-300 text-xs">User</span>
-                <select className="w-full sm:w-auto rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white">
+                <span className="font-semibold text-[#475569] dark:text-slate-300 text-xs">User</span>
+                <select className="w-full sm:w-auto rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 text-xs text-[#012970] dark:text-white">
                   <option>Any</option>
                   <option>muslikhin997@gmail.com</option>
                   <option>fathanwushu@gmail.com</option>
                 </select>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-300 text-xs">Action</span>
-                <select className="w-full sm:w-auto rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white">
+                <span className="font-semibold text-[#475569] dark:text-slate-300 text-xs">Action</span>
+                <select className="w-full sm:w-auto rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 text-xs text-[#012970] dark:text-white">
                   <option>Any</option>
                   <option>Auto-Authorize</option>
                   <option>Auto-Move</option>
@@ -9011,26 +9072,26 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </select>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-300 text-xs">From</span>
+                <span className="font-semibold text-[#475569] dark:text-slate-300 text-xs">From</span>
                 <input
                   type="text"
                   placeholder="YYYY-MM-DD"
-                  className="w-full sm:w-32 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  className="w-full sm:w-32 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 text-xs text-[#012970] dark:text-white"
                 />
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-300 text-xs">To</span>
+                <span className="font-semibold text-[#475569] dark:text-slate-300 text-xs">To</span>
                 <input
                   type="text"
                   placeholder="YYYY-MM-DD"
-                  className="w-full sm:w-32 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  className="w-full sm:w-32 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 text-xs text-[#012970] dark:text-white"
                 />
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/80">
+            <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                   <tr>
                     <th className="px-4 py-3"></th>
                     <th className="px-4 py-3">Action</th>
@@ -9042,9 +9103,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <th className="px-4 py-3">Stopped by</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1e3a5f]/70">
+                <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                   {db.tasks.map((t, index) => (
-                    <tr key={t.id} className="hover:bg-[#132842]/50">
+                    <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/50">
                       <td className="space-y-1.5 px-4 py-3">
                         <div>
                           <button
@@ -9071,11 +9132,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-bold text-white">
+                      <td className="px-4 py-3 font-bold text-[#012970] dark:text-white">
                         {t.action}
                       </td>
-                      <td className="px-4 py-3 text-white">{t.olt_label}</td>
-                      <td className="px-4 py-3 text-slate-200">
+                      <td className="px-4 py-3 text-[#012970] dark:text-white">{t.olt_label}</td>
+                      <td className="px-4 py-3 text-[#334155] dark:text-slate-200">
                         <div>
                           <strong>Processed:</strong> {t.processed} of {t.total}
                         </div>
@@ -9086,13 +9147,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           <strong>Failed:</strong> {t.failed}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-white">{t.user_email}</td>
+                      <td className="px-4 py-3 text-[#012970] dark:text-white">{t.user_email}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded bg-slate-500 px-2.5 py-1 text-[11px] font-bold text-white">
+                        <span className="rounded bg-slate-500 px-2.5 py-1 text-[11px] font-bold text-[#012970] dark:text-white">
                           ✓ {t.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-200">
+                      <td className="px-4 py-3 text-[#334155] dark:text-slate-200">
                         <div>
                           <strong>From:</strong> {t.from_time}
                         </div>
@@ -9100,7 +9161,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           <strong>To:</strong> {t.to_time}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-slate-400">-</td>
+                      <td className="px-4 py-3 text-[#6c7f99] dark:text-slate-400">-</td>
                     </tr>
                   ))}
                 </tbody>
@@ -9350,10 +9411,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
             <div className="space-y-5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-lg font-bold text-white">
+                  <h1 className="text-lg font-bold text-[#012970] dark:text-white">
                     Konfigurasi TR-069 CWMP ISP &amp; VLAN Management (TR-069 + VoIP)
                   </h1>
-                  <p className="text-slate-300">
+                  <p className="text-[#475569] dark:text-slate-300">
                     Atur ACS Server URL, Username/Password, Periodic Inform, CoS Priority, TCONT/Traffic Profile, serta VLAN Mgmt sesuai parameter ISP Anda.
                   </p>
                 </div>
@@ -9361,7 +9422,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   <select
                     value={targetOlt?.id || 1}
                     onChange={(e) => setTr069TargetOltId(Number(e.target.value))}
-                    className="rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs font-semibold text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs font-semibold text-[#012970] dark:text-white"
                   >
                     {db.olts.map((o) => (
                       <option key={o.id} value={o.id}>
@@ -9394,9 +9455,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
               </div>
 
-              <div className="rounded border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-amber-200">
+              <div className="rounded border border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-amber-700 dark:text-amber-200">
                 <strong>Aturan VLAN Management (MJMT / TR-069):</strong> Setiap VLAN yang ditandai{' '}
-                <span className="font-mono font-bold text-amber-300">
+                <span className="font-mono font-bold text-amber-700 dark:text-amber-300">
                   Used for Mgmt/TR069/VoIP
                 </span>{' '}
                 hanya akan mem-push service <span className="font-mono font-bold">TR-069 CWMP</span> +{' '}
@@ -9404,9 +9465,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 <strong>tanpa push service Internet (PPPoE / DHCP / LAN Internet)</strong>.
               </div>
 
-              <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+              <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                  <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                     <tr>
                       <th className="px-4 py-3">Profil ISP</th>
                       <th className="px-4 py-3">ACS CWMP URL</th>
@@ -9418,16 +9479,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       <th className="px-4 py-3">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1e3a5f]/70">
+                  <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                     {db.tr069_profiles.map((p) => {
                       const matchedVlan = targetOltVlans.find(
                         (v) => v.vlan_id === p.mgmt_vlan_id
                       );
                       return (
-                        <tr key={p.id} className="hover:bg-[#132842]/50">
+                        <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/50">
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-emerald-400">
+                              <span className="font-bold text-[#198754] dark:text-emerald-400">
                                 {p.profile_name}
                               </span>
                               {p.is_default && (
@@ -9437,47 +9498,47 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               )}
                             </div>
                             {p.description && (
-                              <div className="mt-0.5 text-[11px] text-slate-400">
+                              <div className="mt-0.5 text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 {p.description}
                               </div>
                             )}
                           </td>
-                          <td className="px-4 py-3 font-mono text-sky-300">
+                          <td className="px-4 py-3 font-mono text-sky-700 dark:text-sky-300">
                             {p.acs_url}
                           </td>
-                          <td className="px-4 py-3 font-mono text-white">
+                          <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                             <div>{p.acs_username}</div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                               ••••••
                             </div>
                           </td>
-                          <td className="px-4 py-3 font-mono text-white">
+                          <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                             {p.connection_request_username}
                           </td>
-                          <td className="px-4 py-3 font-mono text-white">
+                          <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                             {p.periodic_inform_interval}s
                           </td>
-                          <td className="px-4 py-3 font-mono text-white">
-                            <div className="font-bold text-sky-300">
+                          <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
+                            <div className="font-bold text-sky-700 dark:text-sky-300">
                               VLAN {p.mgmt_vlan_id} (Pri {p.vlan_priority ?? 2})
                             </div>
                             {matchedVlan &&
                             (matchedVlan.used_for_mgmt_tr069_voip ||
                               matchedVlan.service_type === 'TR069_MGMT') ? (
-                              <span className="mt-1 inline-block rounded bg-amber-950/90 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-500/40">
+                              <span className="mt-1 inline-block rounded bg-[#fff4e5] dark:bg-amber-950/90 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 border border-amber-500/40">
                                 TR069 + VoIP Only
                               </span>
                             ) : (
-                              <span className="mt-1 inline-block text-[10px] text-slate-400">
+                              <span className="mt-1 inline-block text-[10px] text-[#6c7f99] dark:text-slate-400">
                                 VLAN belum ditandai Mgmt
                               </span>
                             )}
                           </td>
                           <td className="px-4 py-3 text-[11px]">
-                            <div className="text-sky-300 font-semibold">
+                            <div className="text-sky-700 dark:text-sky-300 font-semibold">
                               VoIP SIP: {p.voip_enabled !== false ? 'Aktif' : 'Nonaktif'}
                             </div>
-                            <div className="font-mono text-slate-400">
+                            <div className="font-mono text-[#6c7f99] dark:text-slate-400">
                               {p.tcont_profile || 'SMARTOLT-VOIPMNG-10M'}
                             </div>
                           </td>
@@ -9515,7 +9576,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         `Profil "${p.profile_name}" dijadikan Default TR-069 ISP.`
                                       );
                                     }}
-                                    className="rounded border border-emerald-500/50 bg-emerald-950/60 px-2 py-1 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-900/70"
+                                    className="rounded border border-emerald-500/50 bg-[#e6f7ee] dark:bg-emerald-950/60 px-2 py-1 text-[11px] font-semibold text-[#146c43] dark:text-emerald-300 hover:bg-[#e6f7ee] dark:bg-emerald-900/70"
                                   >
                                     Set Default
                                   </button>
@@ -9523,7 +9584,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 <button
                                   type="button"
                                   onClick={() => openEditTr069Modal(p)}
-                                  className="rounded bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-slate-600"
+                                  className="rounded bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-[#012970] dark:text-white hover:bg-slate-600"
                                 >
                                   Edit
                                 </button>
@@ -9569,9 +9630,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
               {showTr069Modal && !isViewerUser && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-                  <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#1e3a5f] bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl">
-                    <div className="mb-4 flex items-center justify-between border-b border-slate-700 pb-3">
-                      <h3 className="text-base font-bold text-white">
+                  <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 dark:border-[#1e3a5f] bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+                    <div className="mb-4 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+                      <h3 className="text-base font-bold text-[#012970] dark:text-white">
                         {editingTr069Profile
                           ? `Edit Profil TR-069 ISP (${editingTr069Profile.profile_name})`
                           : 'Tambah Profil TR-069 CWMP ISP'}
@@ -9579,7 +9640,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       <button
                         type="button"
                         onClick={() => setShowTr069Modal(false)}
-                        className="text-slate-400 hover:text-white"
+                        className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                       >
                         <X className="h-5 w-5" />
                       </button>
@@ -9587,7 +9648,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           Nama Profil ISP
                         </label>
                         <input
@@ -9595,11 +9656,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           value={tr069FormName}
                           onChange={(e) => setTr069FormName(e.target.value)}
                           placeholder="misal: ISP-ACS-UTAMA"
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           ACS CWMP Server URL
                         </label>
                         <input
@@ -9607,55 +9668,55 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           value={tr069FormAcsUrl}
                           onChange={(e) => setTr069FormAcsUrl(e.target.value)}
                           placeholder="http://acs.isp.co.id:7547"
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           ACS Username
                         </label>
                         <input
                           type="text"
                           value={tr069FormAcsUser}
                           onChange={(e) => setTr069FormAcsUser(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           ACS Password
                         </label>
                         <input
                           type="text"
                           value={tr069FormAcsPass}
                           onChange={(e) => setTr069FormAcsPass(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           Connection Request Username
                         </label>
                         <input
                           type="text"
                           value={tr069FormConnReqUser}
                           onChange={(e) => setTr069FormConnReqUser(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           Connection Request Password
                         </label>
                         <input
                           type="text"
                           value={tr069FormConnReqPass}
                           onChange={(e) => setTr069FormConnReqPass(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           Mgmt VLAN ID (TR-069 &amp; VoIP)
                         </label>
                         <div className="mt-1 flex gap-2">
@@ -9667,7 +9728,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             onChange={(e) =>
                               setTr069FormMgmtVlanId(Number(e.target.value))
                             }
-                            className="w-28 rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                            className="w-28 rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                           />
                           <select
                             value=""
@@ -9676,7 +9737,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 setTr069FormMgmtVlanId(Number(e.target.value));
                               }
                             }}
-                            className="flex-1 rounded border border-slate-600 bg-[#1c2536] px-2 py-2 text-white"
+                            className="flex-1 rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2 py-2 text-[#012970] dark:text-white"
                           >
                             <option value="">Pilih dari VLAN OLT...</option>
                             {targetOltVlans.map((v) => (
@@ -9689,7 +9750,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             802.1p Priority (0-7)
                           </label>
                           <input
@@ -9700,11 +9761,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             onChange={(e) =>
                               setTr069FormPriority(Number(e.target.value))
                             }
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                           />
                         </div>
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             Periodic Inform (detik)
                           </label>
                           <input
@@ -9714,23 +9775,23 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             onChange={(e) =>
                               setTr069FormPeriodicInterval(Number(e.target.value))
                             }
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                           />
                         </div>
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           GPON TCONT Profile
                         </label>
                         <input
                           type="text"
                           value={tr069FormTcontProfile}
                           onChange={(e) => setTr069FormTcontProfile(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           GPON Traffic Profile (Downstream)
                         </label>
                         <input
@@ -9739,11 +9800,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           onChange={(e) =>
                             setTr069FormTrafficProfile(e.target.value)
                           }
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           VoIP SIP Server (Opsional)
                         </label>
                         <input
@@ -9751,24 +9812,24 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           value={tr069FormSipServer}
                           onChange={(e) => setTr069FormSipServer(e.target.value)}
                           placeholder="misal: 10.69.69.10:5060"
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                         />
                       </div>
                       <div>
-                        <label className="block font-bold text-slate-200">
+                        <label className="block font-bold text-[#334155] dark:text-slate-200">
                           Keterangan / Catatan ISP
                         </label>
                         <input
                           type="text"
                           value={tr069FormDescription}
                           onChange={(e) => setTr069FormDescription(e.target.value)}
-                          className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                          className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                         />
                       </div>
                     </div>
 
-                    <div className="mt-4 space-y-2 rounded border border-slate-700 bg-slate-900/60 p-3">
-                      <label className="flex items-center gap-2 text-slate-200">
+                    <div className="mt-4 space-y-2 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3">
+                      <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                         <input
                           type="checkbox"
                           checked={tr069FormVoipEnabled}
@@ -9778,18 +9839,18 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         />
                         Aktifkan layanan VoIP SIP (`voip protocol sip`) pada VLAN Management
                       </label>
-                      <label className="flex items-center gap-2 text-slate-200">
+                      <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                         <input
                           type="checkbox"
                           checked={tr069AutoMarkVlan}
                           onChange={(e) => setTr069AutoMarkVlan(e.target.checked)}
                         />
                         Otomatis tandai VLAN {tr069FormMgmtVlanId} sebagai{' '}
-                        <span className="font-bold text-amber-300">
+                        <span className="font-bold text-amber-700 dark:text-amber-300">
                           Mgmt/TR069/VoIP Only (Tanpa Push Internet)
                         </span>
                       </label>
-                      <label className="flex items-center gap-2 text-slate-200">
+                      <label className="flex items-center gap-2 text-[#334155] dark:text-slate-200">
                         <input
                           type="checkbox"
                           checked={tr069FormIsDefault}
@@ -9801,11 +9862,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       </label>
                     </div>
 
-                    <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-700 pt-3">
+                    <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                       <button
                         type="button"
                         onClick={() => setShowTr069Modal(false)}
-                        className="px-4 py-2 text-slate-300 hover:text-white"
+                        className="px-4 py-2 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                       >
                         Batal
                       </button>
@@ -9847,7 +9908,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               activeView === 'SECTORS' ||
               activeView === 'SPLITTERS' ||
               activeView === 'USERS') && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-slate-900/80 p-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80 p-3">
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
                   <button
                     type="button"
@@ -9855,7 +9916,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
                       activeView === 'ZONES'
                         ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                        : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Zones ({visibleZones.length})
@@ -9866,7 +9927,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
                       activeView === 'SECTORS'
                         ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                        : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Sectors / RK ({visibleSectors.length})
@@ -9877,7 +9938,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
                       activeView === 'SPLITTERS'
                         ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                        : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Splitters / ODP ({visibleOdbs.length})
@@ -9889,7 +9950,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition whitespace-nowrap ${
                         activeView === 'USERS'
                           ? 'bg-blue-600 text-white shadow-xs'
-                          : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                          : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       Users &amp; Hak Akses ({appUsers.length})
@@ -9897,7 +9958,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   )}
                 </div>
 
-                <div className="text-[11px] text-emerald-400 font-medium">
+                <div className="text-[11px] text-[#198754] dark:text-emerald-400 font-medium">
                   ✓ Otomatis tersinkronisasi ke Database SQL &amp; Hak Akses User
                 </div>
               </div>
@@ -9910,8 +9971,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-bold text-white">Zones</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-lg font-bold text-[#012970] dark:text-white">Zones</h2>
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Kelola area/wilayah jaringan (Zone). Setiap Zone otomatis tampil dan dapat dipilih saat Add/Authorize ONU.
                     </p>
                   </div>
@@ -9921,7 +9982,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       value={zoneSearch}
                       onChange={(e) => setZoneSearch(e.target.value)}
                       placeholder="Cari Zone, Code, Kota..."
-                      className="flex-1 sm:w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                      className="flex-1 sm:w-56 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs text-[#012970] dark:text-white"
                     />
                     {!isViewerUser && (
                       <button
@@ -9943,9 +10004,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/80">
+                <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                    <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                       <tr>
                         <th className="px-4 py-3">ID</th>
                         <th className="px-4 py-3">Zone Name</th>
@@ -9958,7 +10019,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1e3a5f]/70">
+                    <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                       {visibleZones.filter((z) => {
                         if (!zoneSearch.trim()) return true;
                         const q = zoneSearch.toLowerCase();
@@ -9971,10 +10032,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <tr>
                           <td
                             colSpan={9}
-                            className="px-4 py-8 text-center text-slate-400"
+                            className="px-4 py-8 text-center text-[#6c7f99] dark:text-slate-400"
                           >
                             Belum ada Zone terdaftar atau di-assign. Klik tombol{' '}
-                            <strong className="text-emerald-400">+ Add Zone</strong>{' '}
+                            <strong className="text-[#198754] dark:text-emerald-400">+ Add Zone</strong>{' '}
                             untuk membuat Zone baru.
                           </td>
                         </tr>
@@ -9995,35 +10056,35 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             const onuCount = onuCountByZoneId.get(z.id) || 0;
                             const isZoneDeleteLocked = onuCount > 0;
                             return (
-                              <tr key={z.id} className="hover:bg-[#132842]/60">
-                                <td className="px-4 py-3 font-mono text-white">
+                              <tr key={z.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/60">
+                                <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                                   {z.id}
                                 </td>
-                                <td className="px-4 py-3 font-bold text-white">
+                                <td className="px-4 py-3 font-bold text-[#012970] dark:text-white">
                                   {z.name}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-sky-400">
+                                <td className="px-4 py-3 font-mono text-[#0d6efd] dark:text-sky-400">
                                   {z.code}
                                 </td>
-                                <td className="px-4 py-3 text-slate-200">
+                                <td className="px-4 py-3 text-[#334155] dark:text-slate-200">
                                   {z.city_district}
                                 </td>
                                 <td className="px-4 py-3 font-mono">
-                                  <span className="rounded bg-sky-950/90 border border-sky-600/40 px-2 py-0.5 text-sky-300">
+                                  <span className="rounded bg-[#e8f1ff] dark:bg-sky-950/90 border border-sky-600/40 px-2 py-0.5 text-sky-700 dark:text-sky-300">
                                     {secCount} Sectors
                                   </span>
                                 </td>
                                 <td className="px-4 py-3 font-mono">
-                                  <span className="rounded bg-amber-950/90 border border-amber-600/40 px-2 py-0.5 text-amber-300">
+                                  <span className="rounded bg-[#fff4e5] dark:bg-amber-950/90 border border-amber-600/40 px-2 py-0.5 text-amber-700 dark:text-amber-300">
                                     {spCount} ODP
                                   </span>
                                 </td>
                                 <td className="px-4 py-3 font-mono">
-                                  <span className="rounded bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 text-emerald-300">
+                                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
                                     {onuCount} ONUs
                                   </span>
                                 </td>
-                                <td className="px-4 py-3 text-slate-300">
+                                <td className="px-4 py-3 text-[#475569] dark:text-slate-300">
                                   {z.description || '-'}
                                 </td>
                                 <td className="px-4 py-3 text-right">
@@ -10112,7 +10173,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         }}
                                         className={`rounded p-1 transition ${
                                           isZoneDeleteLocked
-                                            ? 'cursor-not-allowed bg-slate-700/70 text-slate-400 hover:bg-slate-700'
+                                            ? 'cursor-not-allowed bg-slate-700/70 text-[#6c7f99] dark:text-slate-400 hover:bg-[#e2ecfc] dark:hover:bg-slate-700'
                                             : 'bg-[#d9534f] text-white hover:bg-[#c9302c]'
                                         }`}
                                       >
@@ -10134,15 +10195,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* Add / Edit Zone Modal */}
                 {showZoneModal && !isViewerUser && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-md rounded-xl border border-slate-700 bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl">
-                      <div className="mb-4 flex items-center justify-between border-b border-slate-700 pb-3">
-                        <h3 className="text-base font-bold text-white">
+                    <div className="w-full max-w-md rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+                      <div className="mb-4 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+                        <h3 className="text-base font-bold text-[#012970] dark:text-white">
                           {editingZone ? `Edit Zone — ${editingZone.name}` : 'Add New Zone'}
                         </h3>
                         <button
                           type="button"
                           onClick={() => setShowZoneModal(false)}
-                          className="text-slate-400 hover:text-white"
+                          className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                         >
                           <X className="h-5 w-5" />
                         </button>
@@ -10184,7 +10245,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         className="space-y-3"
                       >
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             Zone Name *
                           </label>
                           <input
@@ -10193,12 +10254,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             value={zoneFormName}
                             onChange={(e) => setZoneFormName(e.target.value)}
                             placeholder="Contoh: MUARA LEBAK - RK 01"
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Zone Code
                             </label>
                             <input
@@ -10206,11 +10267,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               value={zoneFormCode}
                               onChange={(e) => setZoneFormCode(e.target.value)}
                               placeholder="Contoh: ZN-ML01"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               City / District
                             </label>
                             <input
@@ -10218,12 +10279,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               value={zoneFormCity}
                               onChange={(e) => setZoneFormCity(e.target.value)}
                               placeholder="Contoh: Rangkasbitung / Lebak"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             />
                           </div>
                         </div>
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             Description
                           </label>
                           <input
@@ -10231,14 +10292,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             value={zoneFormDesc}
                             onChange={(e) => setZoneFormDesc(e.target.value)}
                             placeholder="Keterangan area distribusi fiber"
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                           />
                         </div>
-                        <div className="flex justify-end gap-2 border-t border-slate-700 pt-3">
+                        <div className="flex justify-end gap-2 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                           <button
                             type="button"
                             onClick={() => setShowZoneModal(false)}
-                            className="px-3 py-1.5 text-slate-300 hover:text-white"
+                            className="px-3 py-1.5 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                           >
                             Cancel
                           </button>
@@ -10263,8 +10324,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-bold text-white">Sectors</h2>
-                    <p className="text-xs text-slate-400">
+                    <h2 className="text-lg font-bold text-[#012970] dark:text-white">Sectors</h2>
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Kelola Sector distribusi ODC/PON yang terhubung dengan Zone, OLT, dan Splitter (ODP).
                     </p>
                   </div>
@@ -10274,7 +10335,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       value={sectorSearch}
                       onChange={(e) => setSectorSearch(e.target.value)}
                       placeholder="Cari Sector, Code, Zone..."
-                      className="flex-1 sm:w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                      className="flex-1 sm:w-56 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs text-[#012970] dark:text-white"
                     />
                     {!isViewerUser && (
                       <button
@@ -10300,9 +10361,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/80">
+                <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                    <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                       <tr>
                         <th className="px-4 py-3">ID</th>
                         <th className="px-4 py-3">Sector Name</th>
@@ -10315,7 +10376,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1e3a5f]/70">
+                    <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                       {visibleSectors.filter((s) => {
                         if (!sectorSearch.trim()) return true;
                         const q = sectorSearch.toLowerCase();
@@ -10327,10 +10388,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <tr>
                           <td
                             colSpan={9}
-                            className="px-4 py-8 text-center text-slate-400"
+                            className="px-4 py-8 text-center text-[#6c7f99] dark:text-slate-400"
                           >
                             Belum ada Sector / RK terdaftar atau di-assign. Klik tombol{' '}
-                            <strong className="text-emerald-400">+ Add Sector</strong>{' '}
+                            <strong className="text-[#198754] dark:text-emerald-400">+ Add Sector</strong>{' '}
                             untuk membuat Sector baru.
                           </td>
                         </tr>
@@ -10351,34 +10412,34 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             const spCount = odbCountBySectorId.get(s.id) || 0;
                             const onuCount = onuCountBySectorId.get(s.id) || 0;
                             return (
-                              <tr key={s.id} className="hover:bg-[#132842]/60">
-                                <td className="px-4 py-3 font-mono text-white">
+                              <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/60">
+                                <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                                   {s.id}
                                 </td>
-                                <td className="px-4 py-3 font-bold text-white">
+                                <td className="px-4 py-3 font-bold text-[#012970] dark:text-white">
                                   {s.name}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-sky-400">
+                                <td className="px-4 py-3 font-mono text-[#0d6efd] dark:text-sky-400">
                                   {s.code}
                                 </td>
-                                <td className="px-4 py-3 text-slate-200">
+                                <td className="px-4 py-3 text-[#334155] dark:text-slate-200">
                                   {zObj ? zObj.name : '-'}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-slate-200">
+                                <td className="px-4 py-3 font-mono text-[#334155] dark:text-slate-200">
                                   {oObj ? oObj.name : 'All OLT'}{' '}
                                   {pObj ? `· ${pObj.interface_name}` : ''}
                                 </td>
                                 <td className="px-4 py-3 font-mono">
-                                  <span className="rounded bg-amber-950/90 border border-amber-600/40 px-2 py-0.5 text-amber-300">
+                                  <span className="rounded bg-[#fff4e5] dark:bg-amber-950/90 border border-amber-600/40 px-2 py-0.5 text-amber-700 dark:text-amber-300">
                                     {spCount} ODP
                                   </span>
                                 </td>
                                 <td className="px-4 py-3 font-mono">
-                                  <span className="rounded bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 text-emerald-300">
+                                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
                                     {onuCount} ONUs
                                   </span>
                                 </td>
-                                <td className="px-4 py-3 text-slate-300">
+                                <td className="px-4 py-3 text-[#475569] dark:text-slate-300">
                                   {s.description || '-'}
                                 </td>
                                 <td className="px-4 py-3 text-right">
@@ -10461,9 +10522,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* Add / Edit Sector Modal */}
                 {showSectorModal && !isViewerUser && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-md rounded-xl border border-slate-700 bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl">
-                      <div className="mb-4 flex items-center justify-between border-b border-slate-700 pb-3">
-                        <h3 className="text-base font-bold text-white">
+                    <div className="w-full max-w-md rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+                      <div className="mb-4 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+                        <h3 className="text-base font-bold text-[#012970] dark:text-white">
                           {editingSector
                             ? `Edit Sector — ${editingSector.name}`
                             : 'Add New Sector'}
@@ -10471,7 +10532,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <button
                           type="button"
                           onClick={() => setShowSectorModal(false)}
-                          className="text-slate-400 hover:text-white"
+                          className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                         >
                           <X className="h-5 w-5" />
                         </button>
@@ -10537,7 +10598,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         className="space-y-3"
                       >
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             Sector Name *
                           </label>
                           <input
@@ -10546,12 +10607,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             value={sectorFormName}
                             onChange={(e) => setSectorFormName(e.target.value)}
                             placeholder="Contoh: SECTOR UTARA - ODC 01"
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Sector Code
                             </label>
                             <input
@@ -10559,11 +10620,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               value={sectorFormCode}
                               onChange={(e) => setSectorFormCode(e.target.value)}
                               placeholder="SEC-01"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Linked Zone
                             </label>
                             <select
@@ -10575,7 +10636,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     : Number(e.target.value)
                                 )
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             >
                               <option value="NONE">None / All Zones</option>
                               {db.zones.map((z) => (
@@ -10588,7 +10649,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               OLT
                             </label>
                             <select
@@ -10600,7 +10661,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     : Number(e.target.value)
                                 )
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             >
                               <option value="NONE">Any OLT</option>
                               {db.olts.map((o) => (
@@ -10611,7 +10672,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </select>
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               PON Port
                             </label>
                             <select
@@ -10623,7 +10684,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     : Number(e.target.value)
                                 )
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             >
                               <option value="NONE">Any PON Port</option>
                               {db.pon_ports.map((p) => (
@@ -10635,7 +10696,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           </div>
                         </div>
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             Description
                           </label>
                           <input
@@ -10643,14 +10704,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             value={sectorFormDesc}
                             onChange={(e) => setSectorFormDesc(e.target.value)}
                             placeholder="Keterangan jalur feeder/distribusi sector"
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                           />
                         </div>
-                        <div className="flex justify-end gap-2 border-t border-slate-700 pt-3">
+                        <div className="flex justify-end gap-2 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                           <button
                             type="button"
                             onClick={() => setShowSectorModal(false)}
-                            className="px-3 py-1.5 text-slate-300 hover:text-white"
+                            className="px-3 py-1.5 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                           >
                             Cancel
                           </button>
@@ -10675,10 +10736,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-bold text-white">
+                    <h2 className="text-lg font-bold text-[#012970] dark:text-white">
                       Optical Splitters (ODP / ODB)
                     </h2>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Kelola titik distribusi optik (Splitter / ODP) beserta rasio port (1:2 s/d 1:64), Zone, Sector, dan kapasitas port ONU.
                     </p>
                   </div>
@@ -10688,7 +10749,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       value={splitterSearch}
                       onChange={(e) => setSplitterSearch(e.target.value)}
                       placeholder="Cari Nama ODP/Splitter, Tiang..."
-                      className="flex-1 sm:w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                      className="flex-1 sm:w-56 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs text-[#012970] dark:text-white"
                     />
                     {!isViewerUser && (
                       <button
@@ -10718,9 +10779,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/80">
+                <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                    <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                       <tr>
                         <th className="px-4 py-3">ID</th>
                         <th className="px-4 py-3">Splitter / ODP Name</th>
@@ -10733,7 +10794,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1e3a5f]/70">
+                    <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                       {visibleOdbs.filter((o) => {
                         if (!splitterSearch.trim()) return true;
                         const q = splitterSearch.toLowerCase();
@@ -10745,10 +10806,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <tr>
                           <td
                             colSpan={9}
-                            className="px-4 py-8 text-center text-slate-400"
+                            className="px-4 py-8 text-center text-[#6c7f99] dark:text-slate-400"
                           >
                             Belum ada Splitter (ODP/ODB) terdaftar atau di-assign. Klik tombol{' '}
-                            <strong className="text-emerald-400">
+                            <strong className="text-[#198754] dark:text-emerald-400">
                               + Add Splitter (ODP)
                             </strong>{' '}
                             untuk menambahkan ODP baru.
@@ -10773,19 +10834,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               Math.round((usedPorts / (o.total_ports || 8)) * 100)
                             );
                             return (
-                              <tr key={o.id} className="hover:bg-[#132842]/60">
-                                <td className="px-4 py-3 font-mono text-white">
+                              <tr key={o.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/60">
+                                <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                                   {o.id}
                                 </td>
-                                <td className="px-4 py-3 font-bold text-white">
+                                <td className="px-4 py-3 font-bold text-[#012970] dark:text-white">
                                   {o.name}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-emerald-400">
+                                <td className="px-4 py-3 font-mono text-[#198754] dark:text-emerald-400">
                                   {o.splitter_ratio}
                                 </td>
                                 <td className="px-4 py-3">
                                   <div className="flex items-center gap-2 font-mono">
-                                    <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-700">
+                                    <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                                       <div
                                         className={`h-full ${
                                           pct >= 90
@@ -10797,24 +10858,24 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         style={{ width: `${Math.max(6, pct)}%` }}
                                       />
                                     </div>
-                                    <span className="font-bold text-white">
+                                    <span className="font-bold text-[#012970] dark:text-white">
                                       {usedPorts} / {o.total_ports}
                                     </span>
-                                    <span className="text-[10px] text-slate-400">
+                                    <span className="text-[10px] text-[#6c7f99] dark:text-slate-400">
                                       ({Math.max(0, o.total_ports - usedPorts)} free)
                                     </span>
                                   </div>
                                 </td>
-                                <td className="px-4 py-3 text-slate-200">
+                                <td className="px-4 py-3 text-[#334155] dark:text-slate-200">
                                   {zObj ? zObj.name : '-'}
                                 </td>
-                                <td className="px-4 py-3 text-sky-300">
+                                <td className="px-4 py-3 text-sky-700 dark:text-sky-300">
                                   {secObj ? secObj.name : '-'}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-slate-200">
+                                <td className="px-4 py-3 font-mono text-[#334155] dark:text-slate-200">
                                   {o.pole_number}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-slate-300">
+                                <td className="px-4 py-3 font-mono text-[#475569] dark:text-slate-300">
                                   {o.latitude}, {o.longitude}
                                 </td>
                                 <td className="px-4 py-3 text-right">
@@ -10876,7 +10937,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         }}
                                         className={`rounded p-1 transition ${
                                           usedPorts > 0
-                                            ? 'cursor-not-allowed bg-slate-700/70 text-slate-400 hover:bg-slate-700'
+                                            ? 'cursor-not-allowed bg-slate-700/70 text-[#6c7f99] dark:text-slate-400 hover:bg-[#e2ecfc] dark:hover:bg-slate-700'
                                             : 'bg-[#d9534f] text-white hover:bg-[#c9302c]'
                                         }`}
                                       >
@@ -10898,9 +10959,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* Add / Edit Splitter Modal */}
                 {showSplitterModal && !isViewerUser && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-                    <div className="w-full max-w-md rounded-xl border border-slate-700 bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl">
-                      <div className="mb-4 flex items-center justify-between border-b border-slate-700 pb-3">
-                        <h3 className="text-base font-bold text-white">
+                    <div className="w-full max-w-md rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+                      <div className="mb-4 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+                        <h3 className="text-base font-bold text-[#012970] dark:text-white">
                           {editingSplitter
                             ? `Edit Splitter (ODP) — ${editingSplitter.name}`
                             : 'Add New Optical Splitter (ODP / ODB)'}
@@ -10908,7 +10969,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <button
                           type="button"
                           onClick={() => setShowSplitterModal(false)}
-                          className="text-slate-400 hover:text-white"
+                          className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                         >
                           <X className="h-5 w-5" />
                         </button>
@@ -10977,7 +11038,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         className="space-y-3"
                       >
                         <div>
-                          <label className="block font-bold text-slate-200">
+                          <label className="block font-bold text-[#334155] dark:text-slate-200">
                             Splitter / ODP Name *
                           </label>
                           <input
@@ -10988,12 +11049,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               setSplitterFormName(e.target.value)
                             }
                             placeholder="Contoh: ODP-ML-01 atau 01-010111"
-                            className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                            className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Splitter Ratio
                             </label>
                             <select
@@ -11009,7 +11070,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     | '1:64'
                                 )
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             >
                               <option value="1:2">1:2 (2 Ports)</option>
                               <option value="1:4">1:4 (4 Ports)</option>
@@ -11020,7 +11081,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </select>
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Pole / Tiang Number
                             </label>
                             <input
@@ -11030,13 +11091,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 setSplitterFormPole(e.target.value)
                               }
                               placeholder="TIANG-01"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Zone
                             </label>
                             <select
@@ -11044,7 +11105,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               onChange={(e) =>
                                 setSplitterFormZoneId(Number(e.target.value))
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             >
                               {db.zones.length === 0 ? (
                                 <option value={1}>Default Zone (1)</option>
@@ -11058,7 +11119,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </select>
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Sector
                             </label>
                             <select
@@ -11070,7 +11131,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     : Number(e.target.value)
                                 )
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             >
                               <option value="NONE">None</option>
                               {(db.sectors || []).map((s) => (
@@ -11083,7 +11144,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Latitude
                             </label>
                             <input
@@ -11092,11 +11153,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               onChange={(e) =>
                                 setSplitterFormLat(e.target.value)
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Longitude
                             </label>
                             <input
@@ -11105,15 +11166,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               onChange={(e) =>
                                 setSplitterFormLng(e.target.value)
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
                         </div>
-                        <div className="flex justify-end gap-2 border-t border-slate-700 pt-3">
+                        <div className="flex justify-end gap-2 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                           <button
                             type="button"
                             onClick={() => setShowSplitterModal(false)}
-                            className="px-3 py-1.5 text-slate-300 hover:text-white"
+                            className="px-3 py-1.5 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                           >
                             Cancel
                           </button>
@@ -11148,10 +11209,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-bold text-white">
+                    <h2 className="text-lg font-bold text-[#012970] dark:text-white">
                       User Management &amp; Hak Akses (OLT, Zone &amp; RK / Splitter)
                     </h2>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6c7f99] dark:text-slate-400">
                       Kelola akun pengguna dan tentukan OLT mana saja, Zone mana saja, serta RK (Sector &amp; Splitter/ODP) mana saja yang ditampilkan untuk setiap user.
                     </p>
                   </div>
@@ -11161,7 +11222,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       value={userSearch}
                       onChange={(e) => setUserSearch(e.target.value)}
                       placeholder="Cari Username, Nama, Role..."
-                      className="flex-1 sm:w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                      className="flex-1 sm:w-56 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs text-[#012970] dark:text-white"
                     />
                     {isAdminUser && (
                       <button
@@ -11196,9 +11257,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/80">
+                <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white dark:bg-slate-900/80">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#1e3a5f] bg-[#162942] text-slate-300">
+                    <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-[#162942] text-[#475569] dark:text-slate-300">
                       <tr>
                         <th className="px-4 py-3">ID</th>
                         <th className="px-4 py-3">Username &amp; Nama</th>
@@ -11212,7 +11273,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1e3a5f]/70">
+                    <tbody className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70">
                       {appUsers
                         .filter((u) => {
                           if (!userSearch.trim()) return true;
@@ -11255,20 +11316,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           ];
 
                           return (
-                            <tr key={u.id} className="hover:bg-[#132842]/60">
-                              <td className="px-4 py-3 font-mono text-white">
+                            <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/60">
+                              <td className="px-4 py-3 font-mono text-[#012970] dark:text-white">
                                 {u.id}
                               </td>
                               <td className="px-4 py-3">
-                                <div className="font-bold text-white">
+                                <div className="font-bold text-[#012970] dark:text-white">
                                   {u.username}{' '}
                                   {u.id === currentUser.id && (
-                                    <span className="ml-1 rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
+                                    <span className="ml-1 rounded bg-[#daf3e5] dark:bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] text-[#146c43] dark:text-emerald-300">
                                       Aktif (Anda)
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-slate-300">
+                                <div className="text-[11px] text-[#475569] dark:text-slate-300">
                                   {u.full_name} · {u.email}
                                 </div>
                               </td>
@@ -11279,10 +11340,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                       u.role === 'SUPERADMIN'
                                         ? 'bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/50'
                                         : u.role === 'ADMIN'
-                                        ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                                        ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40'
                                         : u.role === 'OPERATOR'
-                                        ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                        ? 'bg-[#dceaff] dark:bg-sky-500/20 text-[#0a58ca] dark:text-sky-300 border border-sky-500/40'
+                                        : 'bg-[#ffedd5] dark:bg-amber-500/20 text-[#b45309] dark:text-amber-300 border border-amber-500/40'
                                     }`}
                                   >
                                     {u.role}
@@ -11290,8 +11351,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   <span
                                     className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                                       u.is_active
-                                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/40'
-                                        : 'bg-red-950 text-red-300 border border-red-600/40'
+                                        ? 'bg-[#e6f7ee] dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-600/40'
+                                        : 'bg-[#fdecec] dark:bg-red-950 text-[#b02a37] dark:text-red-300 border border-red-600/40'
                                     }`}
                                   >
                                     {u.is_active ? 'Active' : 'Disabled'}
@@ -11300,11 +11361,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               </td>
                               <td className="px-4 py-3">
                                 {u.access_all_olts ? (
-                                  <span className="rounded bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                                     Semua OLT ({db.olts.length})
                                   </span>
                                 ) : assignedOltNames.length === 0 ? (
-                                  <span className="text-red-400">
+                                  <span className="text-[#dc3545] dark:text-red-400">
                                     0 OLT (Belum di-assign)
                                   </span>
                                 ) : (
@@ -11312,7 +11373,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     {assignedOltNames.map((n, idx) => (
                                       <span
                                         key={idx}
-                                        className="rounded bg-sky-950/90 border border-sky-600/40 px-2 py-0.5 font-mono text-[10px] text-sky-300"
+                                        className="rounded bg-[#e8f1ff] dark:bg-sky-950/90 border border-sky-600/40 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-300"
                                       >
                                         {n}
                                       </span>
@@ -11322,11 +11383,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               </td>
                               <td className="px-4 py-3">
                                 {u.access_all_zones ? (
-                                  <span className="rounded bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                                     Semua Zone ({db.zones.length})
                                   </span>
                                 ) : assignedZoneNames.length === 0 ? (
-                                  <span className="text-red-400">
+                                  <span className="text-[#dc3545] dark:text-red-400">
                                     0 Zone (Belum di-assign)
                                   </span>
                                 ) : (
@@ -11334,7 +11395,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     {assignedZoneNames.map((n, idx) => (
                                       <span
                                         key={idx}
-                                        className="rounded bg-amber-950/90 border border-amber-600/40 px-2 py-0.5 font-mono text-[10px] text-amber-300"
+                                        className="rounded bg-[#fff4e5] dark:bg-amber-950/90 border border-amber-600/40 px-2 py-0.5 font-mono text-[10px] text-amber-700 dark:text-amber-300"
                                       >
                                         {n}
                                       </span>
@@ -11344,11 +11405,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               </td>
                               <td className="px-4 py-3">
                                 {u.access_all_rks ? (
-                                  <span className="rounded bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 border border-emerald-600/40 px-2 py-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                                     Semua RK / Sector &amp; ODP
                                   </span>
                                 ) : combinedRkNames.length === 0 ? (
-                                  <span className="text-red-400">
+                                  <span className="text-[#dc3545] dark:text-red-400">
                                     0 RK / ODP (Belum di-assign)
                                   </span>
                                 ) : (
@@ -11356,20 +11417,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     {combinedRkNames.slice(0, 4).map((n, idx) => (
                                       <span
                                         key={idx}
-                                        className="rounded bg-indigo-950/90 border border-indigo-500/40 px-2 py-0.5 font-mono text-[10px] text-indigo-300"
+                                        className="rounded bg-[#eef0ff] dark:bg-indigo-950/90 border border-indigo-500/40 px-2 py-0.5 font-mono text-[10px] text-indigo-700 dark:text-indigo-300"
                                       >
                                         {n}
                                       </span>
                                     ))}
                                     {combinedRkNames.length > 4 && (
-                                      <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                                      <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-[#475569] dark:text-slate-300">
                                         +{combinedRkNames.length - 4} lainnya
                                       </span>
                                     )}
                                   </div>
                                 )}
                               </td>
-                              <td className="px-4 py-3 font-mono text-[11px] text-slate-300">
+                              <td className="px-4 py-3 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                                 {u.last_login_at || '-'}
                               </td>
                               <td className="px-4 py-3 text-right">
@@ -11389,7 +11450,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   <button
                                     type="button"
                                     onClick={() => openChangePasswordModal(u)}
-                                    className="inline-flex items-center gap-1 rounded bg-slate-700 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-slate-600 hover:text-white"
+                                    className="inline-flex items-center gap-1 rounded bg-slate-700 px-2.5 py-1 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-slate-600 hover:text-slate-900 dark:hover:text-white"
                                     title={`Ubah password untuk ${u.username}`}
                                   >
                                     <Lock className="h-3 w-3" />
@@ -11442,7 +11503,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     }}
                                     className={`rounded p-1 transition ${
                                       u.id === currentUser.id
-                                        ? 'cursor-not-allowed bg-slate-700/70 text-slate-400'
+                                        ? 'cursor-not-allowed bg-slate-700/70 text-[#6c7f99] dark:text-slate-400'
                                         : 'bg-[#d9534f] text-white hover:bg-[#c9302c]'
                                     }`}
                                   >
@@ -11460,22 +11521,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 {/* Add / Edit User & Assign OLT / Zone / RK Modal */}
                 {showUserModal && (
                   <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-                    <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-slate-700 bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl">
-                      <div className="mb-4 flex items-center justify-between border-b border-slate-700 pb-3">
+                    <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+                      <div className="mb-4 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
                         <div>
-                          <h3 className="text-base font-bold text-white">
+                          <h3 className="text-base font-bold text-[#012970] dark:text-white">
                             {editingUser
                               ? `Edit User & Assign Hak Akses — ${editingUser.username}`
                               : 'Tambah User Baru & Assign OLT, Zone, RK'}
                           </h3>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                             Pilih OLT, Zone, dan RK (Sector / Splitter ODP) yang diizinkan tampil untuk user ini.
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowUserModal(false)}
-                          className="text-slate-400 hover:text-white"
+                          className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                         >
                           <X className="h-5 w-5" />
                         </button>
@@ -11579,7 +11640,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         {/* Basic Account Details */}
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Username *
                             </label>
                             <input
@@ -11590,11 +11651,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 setUserFormUsername(e.target.value)
                               }
                               placeholder="contoh: teknisi_lebak"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Nama Lengkap *
                             </label>
                             <input
@@ -11605,11 +11666,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 setUserFormFullName(e.target.value)
                               }
                               placeholder="contoh: Teknisi Area Lebak"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             />
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Email
                             </label>
                             <input
@@ -11617,14 +11678,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               value={userFormEmail}
                               onChange={(e) => setUserFormEmail(e.target.value)}
                               placeholder="teknisi@jetcybernet.id"
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                             />
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               {editingUser
                                 ? 'Password Baru (Opsional)'
                                 : 'Password *'}
@@ -11643,11 +11704,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   ? 'Kosongkan jika tidak ingin ubah password'
                                   : 'Masukkan password user'
                               }
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-emerald-300"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#146c43] dark:text-emerald-300"
                             />
                           </div>
                           <div>
-                            <label className="block font-bold text-slate-200">
+                            <label className="block font-bold text-[#334155] dark:text-slate-200">
                               Role
                             </label>
                             <select
@@ -11661,7 +11722,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   setUserFormAllRks(true);
                                 }
                               }}
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-bold text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-bold text-[#012970] dark:text-white"
                             >
                               {isSuperadminUser && !activeTenantInfo && (
                                 <option value="SUPERADMIN">
@@ -11681,7 +11742,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </select>
                           </div>
                           <div className="flex items-end pb-1.5">
-                            <label className="flex cursor-pointer items-center gap-2 font-bold text-white">
+                            <label className="flex cursor-pointer items-center gap-2 font-bold text-[#012970] dark:text-white">
                               <input
                                 type="checkbox"
                                 checked={
@@ -11693,7 +11754,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setUserFormActive(e.target.checked)
                                 }
-                                className="h-4 w-4 rounded border-slate-600 disabled:opacity-60"
+                                className="h-4 w-4 rounded border-[#c7d6ec] dark:border-slate-600 disabled:opacity-60"
                               />
                               Akun Aktif (Dapat Login)
                             </label>
@@ -11701,17 +11762,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
 
                         {/* 1. ASSIGN OLT */}
-                        <div className="rounded-lg border border-sky-500/40 bg-[#0d192b] p-3.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+                        <div className="rounded-lg border border-sky-500/40 bg-white dark:bg-[#0d192b] p-3.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4dfee] dark:border-slate-700/80 pb-2">
                             <div>
-                              <span className="font-bold text-sky-300">
+                              <span className="font-bold text-sky-700 dark:text-sky-300">
                                 1. Assign OLT yang Ditampilkan
                               </span>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Pilih OLT mana saja yang boleh dilihat dan dikelola oleh user ini.
                               </p>
                             </div>
-                            <label className="flex cursor-pointer items-center gap-2 rounded bg-sky-950/80 border border-sky-500/40 px-2.5 py-1 font-bold text-sky-200">
+                            <label className="flex cursor-pointer items-center gap-2 rounded bg-[#e8f1ff] dark:bg-sky-950/80 border border-sky-500/40 px-2.5 py-1 font-bold text-sky-700 dark:text-sky-200">
                               <input
                                 type="checkbox"
                                 checked={userFormAllOlts}
@@ -11726,7 +11787,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           {!userFormAllOlts && (
                             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                               {db.olts.length === 0 ? (
-                                <div className="text-slate-400">
+                                <div className="text-[#6c7f99] dark:text-slate-400">
                                   Belum ada OLT terdaftar di database.
                                 </div>
                               ) : (
@@ -11737,8 +11798,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                       key={o.id}
                                       className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 transition ${
                                         checked
-                                          ? 'border-sky-500 bg-sky-950/60 text-white'
-                                          : 'border-slate-700 bg-[#132238] text-slate-300'
+                                          ? 'border-sky-500 bg-[#e8f1ff] dark:bg-sky-950/60 text-[#012970] dark:text-white'
+                                          : 'border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#132238] text-[#475569] dark:text-slate-300'
                                       }`}
                                     >
                                       <input
@@ -11761,7 +11822,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         <div className="font-bold">
                                           {o.id} - {o.name}
                                         </div>
-                                        <div className="font-mono text-[10px] text-slate-400">
+                                        <div className="font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                                           {o.ip_address} · {o.hardware_model}
                                         </div>
                                       </div>
@@ -11774,17 +11835,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
 
                         {/* 2. ASSIGN ZONE */}
-                        <div className="rounded-lg border border-amber-500/40 bg-[#0d192b] p-3.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+                        <div className="rounded-lg border border-amber-500/40 bg-white dark:bg-[#0d192b] p-3.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4dfee] dark:border-slate-700/80 pb-2">
                             <div>
-                              <span className="font-bold text-amber-300">
+                              <span className="font-bold text-amber-700 dark:text-amber-300">
                                 2. Assign Zone yang Ditampilkan
                               </span>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Pilih area Zone mana saja yang akan ditampilkan pada akun user ini.
                               </p>
                             </div>
-                            <label className="flex cursor-pointer items-center gap-2 rounded bg-amber-950/80 border border-amber-500/40 px-2.5 py-1 font-bold text-amber-200">
+                            <label className="flex cursor-pointer items-center gap-2 rounded bg-[#fff4e5] dark:bg-amber-950/80 border border-amber-500/40 px-2.5 py-1 font-bold text-amber-700 dark:text-amber-200">
                               <input
                                 type="checkbox"
                                 checked={userFormAllZones}
@@ -11799,7 +11860,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           {!userFormAllZones && (
                             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
                               {db.zones.length === 0 ? (
-                                <div className="text-slate-400">
+                                <div className="text-[#6c7f99] dark:text-slate-400">
                                   Belum ada Zone terdaftar. Tambahkan Zone terlebih dahulu di menu Settings -&gt; Zones.
                                 </div>
                               ) : (
@@ -11812,8 +11873,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                       key={z.id}
                                       className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 transition ${
                                         checked
-                                          ? 'border-amber-500 bg-amber-950/60 text-white'
-                                          : 'border-slate-700 bg-[#132238] text-slate-300'
+                                          ? 'border-amber-500 bg-[#fff4e5] dark:bg-amber-950/60 text-[#012970] dark:text-white'
+                                          : 'border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#132238] text-[#475569] dark:text-slate-300'
                                       }`}
                                     >
                                       <input
@@ -11834,7 +11895,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                       />
                                       <div>
                                         <div className="font-bold">{z.name}</div>
-                                        <div className="font-mono text-[10px] text-slate-400">
+                                        <div className="font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                                           {z.code} · {z.city_district}
                                         </div>
                                       </div>
@@ -11847,17 +11908,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
 
                         {/* 3. ASSIGN RK (SECTOR & SPLITTER / ODP) */}
-                        <div className="rounded-lg border border-emerald-500/40 bg-[#0d192b] p-3.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+                        <div className="rounded-lg border border-emerald-500/40 bg-white dark:bg-[#0d192b] p-3.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4dfee] dark:border-slate-700/80 pb-2">
                             <div>
-                              <span className="font-bold text-emerald-300">
+                              <span className="font-bold text-emerald-700 dark:text-emerald-300">
                                 3. Assign RK (Sector &amp; Splitter / ODP) yang Ditampilkan
                               </span>
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Pilih titik RK / Sector atau Splitter (ODP) spesifik yang akan ditampilkan untuk user ini.
                               </p>
                             </div>
-                            <label className="flex cursor-pointer items-center gap-2 rounded bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 font-bold text-emerald-200">
+                            <label className="flex cursor-pointer items-center gap-2 rounded bg-[#e6f7ee] dark:bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-1 font-bold text-emerald-700 dark:text-emerald-200">
                               <input
                                 type="checkbox"
                                 checked={userFormAllRks}
@@ -11873,11 +11934,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             <div className="mt-2.5 space-y-3">
                               {/* RK / Sectors */}
                               <div>
-                                <div className="mb-1.5 font-bold text-slate-300">
+                                <div className="mb-1.5 font-bold text-[#475569] dark:text-slate-300">
                                   A. Pilih RK / Sector ({(db.sectors || []).length}):
                                 </div>
                                 {(db.sectors || []).length === 0 ? (
-                                  <div className="text-slate-400">
+                                  <div className="text-[#6c7f99] dark:text-slate-400">
                                     Belum ada Sector / RK terdaftar.
                                   </div>
                                 ) : (
@@ -11893,8 +11954,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                           key={s.id}
                                           className={`flex cursor-pointer items-center gap-2 rounded border px-2.5 py-1.5 transition ${
                                             checked
-                                              ? 'border-emerald-500 bg-emerald-950/60 text-white'
-                                              : 'border-slate-700 bg-[#132238] text-slate-300'
+                                              ? 'border-emerald-500 bg-[#e6f7ee] dark:bg-emerald-950/60 text-[#012970] dark:text-white'
+                                              : 'border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#132238] text-[#475569] dark:text-slate-300'
                                           }`}
                                         >
                                           <input
@@ -11919,7 +11980,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                             <div className="font-bold">
                                               {s.name}
                                             </div>
-                                            <div className="font-mono text-[10px] text-slate-400">
+                                            <div className="font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                                               {s.code} · Zone:{' '}
                                               {zObj ? zObj.name : 'All'}
                                             </div>
@@ -11933,11 +11994,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
                               {/* Splitters / ODP */}
                               <div>
-                                <div className="mb-1.5 font-bold text-slate-300">
+                                <div className="mb-1.5 font-bold text-[#475569] dark:text-slate-300">
                                   B. Pilih Splitter / ODP ({db.odbs.length}):
                                 </div>
                                 {db.odbs.length === 0 ? (
-                                  <div className="text-slate-400">
+                                  <div className="text-[#6c7f99] dark:text-slate-400">
                                     Belum ada Splitter / ODP terdaftar.
                                   </div>
                                 ) : (
@@ -11954,8 +12015,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                           key={o.id}
                                           className={`flex cursor-pointer items-center gap-2 rounded border px-2.5 py-1.5 transition ${
                                             checked
-                                              ? 'border-emerald-500 bg-emerald-950/60 text-white'
-                                              : 'border-slate-700 bg-[#132238] text-slate-300'
+                                              ? 'border-emerald-500 bg-[#e6f7ee] dark:bg-emerald-950/60 text-[#012970] dark:text-white'
+                                              : 'border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#132238] text-[#475569] dark:text-slate-300'
                                           }`}
                                         >
                                           <input
@@ -11980,7 +12041,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                             <div className="font-bold">
                                               {o.name} ({o.splitter_ratio})
                                             </div>
-                                            <div className="font-mono text-[10px] text-slate-400">
+                                            <div className="font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                                               {o.pole_number} · Zone:{' '}
                                               {zObj ? zObj.name : '-'}
                                             </div>
@@ -11995,11 +12056,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           )}
                         </div>
 
-                        <div className="flex justify-end gap-2 border-t border-slate-700 pt-3">
+                        <div className="flex justify-end gap-2 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                           <button
                             type="button"
                             onClick={() => setShowUserModal(false)}
-                            className="px-3 py-1.5 text-slate-300 hover:text-white"
+                            className="px-3 py-1.5 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                           >
                             Cancel
                           </button>
@@ -12026,13 +12087,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               return (
                 <div className="space-y-6">
                   {/* SECTION 1: SPEED PROFILES & T-CONT DBA PROFILES */}
-                  <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-3">
+                  <div className="overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
                       <div>
-                        <h3 className="text-sm font-bold text-white">
+                        <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                           1. GPON Speed Profiles (`profile traffic` &amp; `profile tcont`)
                         </h3>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                           Profil limitasi bandwidth downstream/upstream (SIR/PIR) dan T-CONT DBA — otomatis ter-push ke OLT saat ditambahkan.
                         </p>
                       </div>
@@ -12051,7 +12112,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-slate-800 bg-slate-950/60 text-slate-400">
+                        <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 text-[#6c7f99] dark:text-slate-400">
                           <tr>
                             <th className="px-4 py-3">Profile Name</th>
                             <th className="px-4 py-3">Download (PIR)</th>
@@ -12062,29 +12123,29 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             <th className="px-4 py-3 text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/70">
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                           {db.speed_profiles.map((s) => {
                             const linkedTcont = db.tcont_profiles.find(
                               (t) => t.id === s.tcont_profile_id
                             );
                             return (
-                              <tr key={s.id} className="hover:bg-slate-800/40">
-                                <td className="px-4 py-3 font-mono font-bold text-white">
+                              <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td className="px-4 py-3 font-mono font-bold text-[#012970] dark:text-white">
                                   {s.profile_name}
                                 </td>
-                                <td className="px-4 py-3 font-mono text-emerald-400">
+                                <td className="px-4 py-3 font-mono text-[#198754] dark:text-emerald-400">
                                   {s.download_kbps.toLocaleString()} kbps
                                 </td>
-                                <td className="px-4 py-3 font-mono text-sky-400">
+                                <td className="px-4 py-3 font-mono text-[#0d6efd] dark:text-sky-400">
                                   {s.upload_kbps.toLocaleString()} kbps
                                 </td>
-                                <td className="px-4 py-3 font-mono text-slate-300">
+                                <td className="px-4 py-3 font-mono text-[#475569] dark:text-slate-300">
                                   {s.cir_kbps.toLocaleString()} kbps
                                 </td>
-                                <td className="px-4 py-3 font-mono text-slate-400">
+                                <td className="px-4 py-3 font-mono text-[#6c7f99] dark:text-slate-400">
                                   {s.cbs_bytes} / {s.pbs_bytes} B
                                 </td>
-                                <td className="px-4 py-3 font-mono text-amber-300">
+                                <td className="px-4 py-3 font-mono text-amber-700 dark:text-amber-300">
                                   {linkedTcont
                                     ? `${linkedTcont.profile_name} (Type ${linkedTcont.dba_type})`
                                     : '-'}
@@ -12114,7 +12175,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                           `Hapus Speed Profile "${s.profile_name}"`
                                         );
                                       }}
-                                      className="rounded-lg border border-rose-500/40 bg-rose-950/40 p-1.5 text-rose-300 transition hover:bg-rose-900/60 hover:text-white"
+                                      className="rounded-lg border border-rose-500/40 bg-[#fdecec] dark:bg-rose-950/40 p-1.5 text-[#b02a37] dark:text-rose-300 transition hover:bg-[#fdecec] dark:bg-rose-900/60 hover:text-slate-900 dark:hover:text-white"
                                       title="Hapus Speed Profile"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
@@ -12130,13 +12191,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
 
                   {/* SECTION 2: ONU TYPES CATALOG (`onu-type` & `onu-type-if`) */}
-                  <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/70">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-3">
+                  <div className="overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
                       <div>
-                        <h3 className="text-sm font-bold text-white">
+                        <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                           2. ONU Types Template (`pon` → `onu-type` &amp; `onu-type-if`)
                         </h3>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                           Definisi tipe hardware ONU (jumlah port Ethernet, POTS, WiFi, Max T-CONT &amp; GEMPort) — otomatis ter-push ke OLT saat ditambahkan.
                         </p>
                       </div>
@@ -12155,7 +12216,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-slate-800 bg-slate-950/60 text-slate-400">
+                        <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 text-[#6c7f99] dark:text-slate-400">
                           <tr>
                             <th className="px-4 py-3">ONU Type Name</th>
                             <th className="px-4 py-3">PON</th>
@@ -12165,22 +12226,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             <th className="px-4 py-3 text-right">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-800/70">
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70">
                           {catalogOnuTypes.map((t) => (
-                            <tr key={t.id} className="hover:bg-slate-800/40">
-                              <td className="px-4 py-3 font-mono font-bold text-white">
+                            <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                              <td className="px-4 py-3 font-mono font-bold text-[#012970] dark:text-white">
                                 {t.type_name}
                               </td>
-                              <td className="px-4 py-3 font-mono uppercase text-sky-400">
+                              <td className="px-4 py-3 font-mono uppercase text-[#0d6efd] dark:text-sky-400">
                                 {t.pon_type}
                               </td>
-                              <td className="px-4 py-3 text-slate-300">
+                              <td className="px-4 py-3 text-[#475569] dark:text-slate-300">
                                 {t.description}
                               </td>
-                              <td className="px-4 py-3 font-mono text-emerald-400">
+                              <td className="px-4 py-3 font-mono text-[#198754] dark:text-emerald-400">
                                 {t.eth_ports} ETH · {t.pots_ports} POTS · {t.wifi_ports} WiFi
                               </td>
-                              <td className="px-4 py-3 font-mono text-slate-400">
+                              <td className="px-4 py-3 font-mono text-[#6c7f99] dark:text-slate-400">
                                 TCONT:{t.max_tcont} · GEM:{t.max_gemport} · Flow:{t.max_flow_perswitch}
                               </td>
                               <td className="px-4 py-3 text-right">
@@ -12210,7 +12271,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         `Hapus ONU Type "${t.type_name}"`
                                       );
                                     }}
-                                    className="rounded-lg border border-rose-500/40 bg-rose-950/40 p-1.5 text-rose-300 transition hover:bg-rose-900/60 hover:text-white"
+                                    className="rounded-lg border border-rose-500/40 bg-[#fdecec] dark:bg-rose-950/40 p-1.5 text-[#b02a37] dark:text-rose-300 transition hover:bg-[#fdecec] dark:bg-rose-900/60 hover:text-slate-900 dark:hover:text-white"
                                     title="Hapus ONU Type"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -12231,22 +12292,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       onClick={() => setShowAddSpeedModal(false)}
                     >
                       <div
-                        className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 text-xs text-slate-100 shadow-2xl"
+                        className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-[#012970] dark:text-slate-100 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+                        <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 px-6 py-4">
                           <div>
-                            <h3 className="text-sm font-bold text-white">
+                            <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                               Add Speed Profile &amp; Push Langsung ke OLT
                             </h3>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                               Membuat `profile traffic` &amp; `profile tcont` pada mode `gpon` OLT ZTE C300/C320.
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => setShowAddSpeedModal(false)}
-                            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                            className="rounded-lg p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -12258,7 +12319,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         >
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Nama Speed Profile (`profile traffic`)
                               </label>
                               <input
@@ -12271,12 +12332,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   )
                                 }
                                 placeholder="SMARTOLT-100M-DOWN"
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white focus:border-sky-500 focus:outline-none"
                               />
                             </div>
 
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Target Push OLT
                               </label>
                               <select
@@ -12284,7 +12345,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setSpeedPushTargetOltId(e.target.value)
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-semibold text-white focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-semibold text-[#012970] dark:text-white focus:border-sky-500 focus:outline-none"
                               >
                                 <option value="ALL">
                                   Semua OLT ({visibleOlts.length} OLT)
@@ -12300,7 +12361,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
                           {/* Quick Bandwidth Presets */}
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                               Preset Cepat:
                             </span>
                             {[
@@ -12325,7 +12386,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   setNewSpeedCirKbps(p.kbps);
                                   setNewTcontMaxKbps(p.kbps);
                                 }}
-                                className="rounded-md border border-slate-700 bg-slate-800 px-2 py-1 font-mono text-[11px] text-sky-300 hover:border-sky-500/50 hover:text-white"
+                                className="rounded-md border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1 font-mono text-[11px] text-[#0a58ca] dark:text-sky-300 hover:border-sky-500/50 hover:text-slate-900 dark:hover:text-white"
                               >
                                 {p.label}
                               </button>
@@ -12334,7 +12395,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Download / PIR (kbps)
                               </label>
                               <input
@@ -12347,11 +12408,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   setNewSpeedDownloadKbps(val);
                                   setNewSpeedCirKbps(val);
                                 }}
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-emerald-400 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#198754] dark:text-emerald-400 focus:border-sky-500 focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Upload (kbps)
                               </label>
                               <input
@@ -12364,11 +12425,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   setNewSpeedUploadKbps(val);
                                   setNewTcontMaxKbps(val);
                                 }}
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sky-400 focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#0d6efd] dark:text-sky-400 focus:border-sky-500 focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 CIR / SIR (kbps)
                               </label>
                               <input
@@ -12379,14 +12440,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewSpeedCirKbps(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white focus:border-sky-500 focus:outline-none"
                               />
                             </div>
                           </div>
 
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Burst CBS (bytes)
                               </label>
                               <input
@@ -12398,11 +12459,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewSpeedCbsBytes(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Burst PBS (bytes)
                               </label>
                               <input
@@ -12414,18 +12475,18 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewSpeedPbsBytes(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                           </div>
 
                           {/* T-CONT DBA Profile Section */}
-                          <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-3">
+                          <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-3.5 space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-bold text-amber-300">
+                              <span className="font-bold text-amber-700 dark:text-amber-300">
                                 Konfigurasi T-CONT Upstream (`profile tcont`)
                               </span>
-                              <div className="flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 p-1">
+                              <div className="flex items-center gap-1 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 p-1">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -12434,7 +12495,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   className={`rounded px-2.5 py-1 text-[11px] font-semibold ${
                                     newSpeedTcontMode === 'AUTO_CREATE'
                                       ? 'bg-sky-600 text-white'
-                                      : 'text-slate-400 hover:text-white'
+                                      : 'text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                   }`}
                                 >
                                   Buat T-CONT Baru
@@ -12447,7 +12508,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   className={`rounded px-2.5 py-1 text-[11px] font-semibold ${
                                     newSpeedTcontMode === 'EXISTING'
                                       ? 'bg-sky-600 text-white'
-                                      : 'text-slate-400 hover:text-white'
+                                      : 'text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                   }`}
                                 >
                                   Pakai T-CONT yang Ada
@@ -12462,7 +12523,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   onChange={(e) =>
                                     setNewSpeedTcontId(Number(e.target.value))
                                   }
-                                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-white"
+                                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-[#012970] dark:text-white"
                                 >
                                   {db.tcont_profiles.map((tp) => (
                                     <option key={tp.id} value={tp.id}>
@@ -12474,7 +12535,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             ) : (
                               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <div>
-                                  <label className="mb-1 block text-[11px] text-slate-400">
+                                  <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                     Nama T-CONT Profile
                                   </label>
                                   <input
@@ -12488,11 +12549,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                           .replace(/\s+/g, '-')
                                       )
                                     }
-                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-white"
+                                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                                   />
                                 </div>
                                 <div>
-                                  <label className="mb-1 block text-[11px] text-slate-400">
+                                  <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                     DBA Type (1..5)
                                   </label>
                                   <select
@@ -12502,7 +12563,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                         Number(e.target.value) as 1 | 2 | 3 | 4 | 5
                                       )
                                     }
-                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-white"
+                                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                                   >
                                     <option value={4}>Type 4 (Max / Best-Effort)</option>
                                     <option value={5}>Type 5 (Fixed + Assured + Max)</option>
@@ -12512,7 +12573,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   </select>
                                 </div>
                                 <div>
-                                  <label className="mb-1 block text-[11px] text-slate-400">
+                                  <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                     Max Upstream (kbps)
                                   </label>
                                   <input
@@ -12523,7 +12584,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     onChange={(e) =>
                                       setNewTcontMaxKbps(Number(e.target.value))
                                     }
-                                    className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-amber-300"
+                                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 font-mono text-[#b45309] dark:text-amber-300"
                                   />
                                 </div>
                               </div>
@@ -12531,9 +12592,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           </div>
 
                           {/* Live ZTE CLI Script Preview (Hidden) */}
-                          <div className="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
-                            <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
-                              <span className="font-semibold text-sky-400">
+                          <div className="hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-3">
+                            <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#6c7f99] dark:text-slate-400">
+                              <span className="font-semibold text-[#0d6efd] dark:text-sky-400">
                                 Preview Perintah CLI ZTE yang Akan Di-Push ke OLT:
                               </span>
                               <span className="font-mono text-[10px]">ZXAN(config-gpon)#</span>
@@ -12563,11 +12624,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </pre>
                           </div>
 
-                          <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+                          <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-4">
                             <button
                               type="button"
                               onClick={() => setShowAddSpeedModal(false)}
-                              className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                              className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                             >
                               Batal
                             </button>
@@ -12596,22 +12657,22 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       onClick={() => setShowAddOnuTypeModal(false)}
                     >
                       <div
-                        className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 text-xs text-slate-100 shadow-2xl"
+                        className="animate-modal-in max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-[#012970] dark:text-slate-100 shadow-2xl"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+                        <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 px-6 py-4">
                           <div>
-                            <h3 className="text-sm font-bold text-white">
+                            <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                               Add ONU Type &amp; Push Langsung ke OLT
                             </h3>
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                               Mendaftarkan `onu-type` &amp; `onu-type-if` pada mode `pon` OLT ZTE C300/C320.
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => setShowAddOnuTypeModal(false)}
-                            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                            className="rounded-lg p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -12623,7 +12684,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         >
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 ONU Type Name
                               </label>
                               <input
@@ -12636,11 +12697,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   )
                                 }
                                 placeholder="ZTE-F670LV9"
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white focus:border-sky-500 focus:outline-none"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white focus:border-sky-500 focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 PON Mode
                               </label>
                               <select
@@ -12650,14 +12711,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     e.target.value as 'gpon' | 'xgpon'
                                   )
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                               >
                                 <option value="gpon">GPON</option>
                                 <option value="xgpon">XGPON</option>
                               </select>
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Target Push OLT
                               </label>
                               <select
@@ -12665,7 +12726,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setSpeedPushTargetOltId(e.target.value)
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-semibold text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-semibold text-[#012970] dark:text-white"
                               >
                                 <option value="ALL">
                                   Semua OLT ({visibleOlts.length} OLT)
@@ -12680,7 +12741,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           </div>
 
                           <div>
-                            <label className="mb-1 block font-semibold text-slate-300">
+                            <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                               Deskripsi Hardware
                             </label>
                             <input
@@ -12689,13 +12750,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               value={newOnuTypeDesc}
                               onChange={(e) => setNewOnuTypeDesc(e.target.value)}
                               placeholder="4GE+1POTS+2WIFI"
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                              className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                             />
                           </div>
 
                           <div className="grid grid-cols-3 gap-3">
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Jumlah Port ETH (`eth_0/1..N`)
                               </label>
                               <input
@@ -12706,11 +12767,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeEth(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-emerald-400"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#198754] dark:text-emerald-400"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Jumlah POTS (`pots_0/1..N`)
                               </label>
                               <input
@@ -12721,11 +12782,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypePots(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sky-400"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#0d6efd] dark:text-sky-400"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block font-semibold text-slate-300">
+                              <label className="mb-1 block font-semibold text-[#475569] dark:text-slate-300">
                                 Jumlah WiFi (`wifi_0/1..N`)
                               </label>
                               <input
@@ -12736,14 +12797,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeWifi(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-amber-300"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#b45309] dark:text-amber-300"
                               />
                             </div>
                           </div>
 
                           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Max T-CONT
                               </label>
                               <input
@@ -12754,11 +12815,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeMaxTcont(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Max GEMPort
                               </label>
                               <input
@@ -12769,11 +12830,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeMaxGemport(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Max Switch
                               </label>
                               <input
@@ -12784,11 +12845,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeMaxSwitch(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Max Flow
                               </label>
                               <input
@@ -12799,11 +12860,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeMaxFlow(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                             <div>
-                              <label className="mb-1 block text-[11px] text-slate-400">
+                              <label className="mb-1 block text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 Max IPHost
                               </label>
                               <input
@@ -12814,15 +12875,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                 onChange={(e) =>
                                   setNewOnuTypeMaxIphost(Number(e.target.value))
                                 }
-                                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 font-mono text-white"
+                                className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                               />
                             </div>
                           </div>
 
                           {/* Live ZTE CLI Preview (Hidden) */}
-                          <div className="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
-                            <div className="mb-1.5 flex items-center justify-between text-[11px] text-slate-400">
-                              <span className="font-semibold text-sky-400">
+                          <div className="hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-3">
+                            <div className="mb-1.5 flex items-center justify-between text-[11px] text-[#6c7f99] dark:text-slate-400">
+                              <span className="font-semibold text-[#0d6efd] dark:text-sky-400">
                                 Preview Perintah CLI ZTE yang Akan Di-Push ke OLT:
                               </span>
                               <span className="font-mono text-[10px]">ZXAN(config-pon)#</span>
@@ -12844,11 +12905,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             </pre>
                           </div>
 
-                          <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+                          <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-4">
                             <button
                               type="button"
                               onClick={() => setShowAddOnuTypeModal(false)}
-                              className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                              className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                             >
                               Batal
                             </button>
@@ -12914,19 +12975,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               return (
                 <div className="space-y-4">
                   {/* Top Control Bar — Mobile-First Responsive (Live Traffic Uplink & PON Only) */}
-                  <div className="flex flex-col gap-3 rounded-xl border border-[#1e3a5f] bg-[#0c1c30]/95 p-3 sm:p-3.5">
+                  <div className="flex flex-col gap-3 rounded-xl border border-slate-200 dark:border-[#1e3a5f] bg-white dark:bg-[#0c1c30]/95 p-3 sm:p-3.5">
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
                         {/* OLT Selector */}
                         <div className="flex items-center gap-2">
-                          <span className="shrink-0 font-bold text-slate-300">OLT:</span>
+                          <span className="shrink-0 font-bold text-[#475569] dark:text-slate-300">OLT:</span>
                           <select
                             value={graphsOltId}
                             onChange={(e) => {
                               const nextId = Number(e.target.value);
                               setGraphsOltId(nextId);
                             }}
-                            className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-[#132842] px-2.5 py-1.5 font-bold text-white sm:flex-none"
+                            className="min-w-0 flex-1 rounded-lg border border-[#c7d6ec] dark:border-slate-600 bg-slate-50 dark:bg-[#132842] px-2.5 py-1.5 font-bold text-[#012970] dark:text-white sm:flex-none"
                           >
                             {db.olts.map((o) => (
                               <option key={o.id} value={o.id}>
@@ -12937,7 +12998,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
 
                         {/* Filter Tabs: Semua / Uplink / PON */}
-                        <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#1e3a5f] bg-[#091526] p-1 sm:flex sm:items-center">
+                        <div className="grid grid-cols-3 gap-1 rounded-lg border border-slate-200 dark:border-[#1e3a5f] bg-white dark:bg-[#091526] p-1 sm:flex sm:items-center">
                           {(
                             [
                               { id: 'ALL', label: 'Uplink & PON' },
@@ -12960,7 +13021,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               className={`truncate rounded-md px-2 py-1 text-[11px] font-bold transition sm:px-2.5 sm:text-xs ${
                                 graphsFilterType === tab.id
                                   ? 'bg-[#0275d8] text-white'
-                                  : 'text-slate-300 hover:text-white'
+                                  : 'text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                               }`}
                             >
                               {tab.label}
@@ -12969,20 +13030,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         </div>
 
                         {graphsFilterType !== 'UPLINK' && (
-                          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-300 sm:text-xs">
+                          <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-[#475569] dark:text-slate-300 sm:text-xs">
                             <input
                               type="checkbox"
                               checked={!graphsShowAllPon}
                               onChange={(e) => setGraphsShowAllPon(!e.target.checked)}
-                              className="rounded border-slate-600"
+                              className="rounded border-[#c7d6ec] dark:border-slate-600"
                             />
                             Hanya PON berisi ONU
                           </label>
                         )}
 
                         {/* Desktop Grid Layout Switcher */}
-                        <div className="hidden items-center gap-1 rounded-lg border border-[#1e3a5f] bg-[#091526] p-1 md:flex">
-                          <span className="px-1.5 text-[11px] font-semibold text-slate-400">
+                        <div className="hidden items-center gap-1 rounded-lg border border-slate-200 dark:border-[#1e3a5f] bg-white dark:bg-[#091526] p-1 md:flex">
+                          <span className="px-1.5 text-[11px] font-semibold text-[#6c7f99] dark:text-slate-400">
                             Kolom:
                           </span>
                           {(
@@ -12999,7 +13060,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                               className={`rounded px-2 py-0.5 font-mono text-xs font-bold transition ${
                                 graphsGridMode === mode.id
                                   ? 'bg-[#0275d8] text-white shadow'
-                                  : 'text-slate-300 hover:bg-[#132842] hover:text-white'
+                                  : 'text-[#475569] dark:text-slate-300 hover:bg-[#f4f7fc] dark:bg-[#132842] hover:text-slate-900 dark:hover:text-white'
                               }`}
                             >
                               {mode.label}
@@ -13009,7 +13070,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
-                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/50 px-2.5 py-1 font-mono text-[10.5px] text-emerald-300 sm:text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/50 px-2.5 py-1 font-mono text-[10.5px] text-emerald-700 dark:text-emerald-300 sm:text-[11px]">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                           LIVE • {jakartaClockStr} WIB
                         </span>
@@ -13031,7 +13092,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
 
                   {graphsLoading && !oltGraphsData && (
-                    <div className="rounded-xl border border-[#1e3a5f] bg-[#0c1c30]/80 p-6 text-center text-slate-300">
+                    <div className="rounded-xl border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/80 p-6 text-center text-[#475569] dark:text-slate-300">
                       Memuat live traffic Uplink &amp; PON OLT...
                     </div>
                   )}
@@ -13040,16 +13101,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   {(graphsFilterType === 'ALL' || graphsFilterType === 'UPLINK') && (
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <h2 className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-400 sm:text-sm">
+                        <h2 className="flex items-center gap-2 font-mono text-xs font-bold text-[#198754] dark:text-emerald-400 sm:text-sm">
                           <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
                           <span>1. Live Traffic Uplink ({allUplinks.length})</span>
                         </h2>
-                        <span className="text-[10.5px] text-slate-400 sm:text-[11px]">
+                        <span className="text-[10.5px] text-[#6c7f99] dark:text-slate-400 sm:text-[11px]">
                           Interface fisik Uplink saja (tanpa interface VLAN)
                         </span>
                       </div>
                       {allUplinks.length === 0 ? (
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-center text-xs text-slate-400">
+                        <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 text-center text-xs text-[#6c7f99] dark:text-slate-400">
                           Belum ada interface Uplink terdeteksi pada OLT ini.
                         </div>
                       ) : (
@@ -13064,16 +13125,16 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   {(graphsFilterType === 'ALL' || graphsFilterType === 'PON') && (
                     <div className="space-y-2.5 pt-1">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <h2 className="flex items-center gap-2 font-mono text-xs font-bold text-sky-400 sm:text-sm">
+                        <h2 className="flex items-center gap-2 font-mono text-xs font-bold text-[#0d6efd] dark:text-sky-400 sm:text-sm">
                           <span className="h-2 w-2 shrink-0 rounded-full bg-sky-400" />
                           <span>2. Live Traffic PON Port ({allPonPorts.length})</span>
                         </h2>
-                        <span className="text-[10.5px] text-slate-400 sm:text-[11px]">
+                        <span className="text-[10.5px] text-[#6c7f99] dark:text-slate-400 sm:text-[11px]">
                           Real-time traffic port GPON aktif
                         </span>
                       </div>
                       {allPonPorts.length === 0 ? (
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-center text-xs text-slate-400">
+                        <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/60 p-4 text-center text-xs text-[#6c7f99] dark:text-slate-400">
                           Tidak ada PON Port sesuai filter saat ini.
                         </div>
                       ) : (
@@ -13095,59 +13156,59 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
         {activeView === 'DIAG_PARSER' && (
           <div className="space-y-5 text-xs">
             <div>
-              <h1 className="text-lg font-bold text-white">
+              <h1 className="text-lg font-bold text-[#012970] dark:text-white">
                 ZTE C320 / C300 CLI Regex Parser & Optical Attenuation Tester
               </h1>
-              <p className="text-slate-300">
+              <p className="text-[#475569] dark:text-slate-300">
                 Uji langsung algoritma Regex Parser untuk membaca output `show gpon onu uncfg`, `show gpon onu state`, dan `show pon power attenuation`.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               {/* Parser 1: uncfg */}
-              <div className="space-y-2 rounded border border-[#1e3a5f] bg-[#0c1c30]/90 p-4">
-                <div className="font-mono font-bold text-sky-400">
+              <div className="space-y-2 rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90 p-4">
+                <div className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                   1. `show gpon onu uncfg`
                 </div>
                 <textarea
                   rows={5}
                   value={rawUncfgCli}
                   onChange={(e) => setRawUncfgCli(e.target.value)}
-                  className="w-full rounded border border-slate-700 bg-slate-950 p-2 font-mono text-[11px] text-emerald-300"
+                  className="w-full rounded border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 p-2 font-mono text-[11px] text-[#146c43] dark:text-emerald-300"
                 />
-                <pre className="max-h-44 overflow-auto rounded bg-slate-950 p-2 font-mono text-[11px] text-sky-300">
+                <pre className="max-h-44 overflow-auto rounded bg-[#0b1320] dark:bg-slate-950 p-2 font-mono text-[11px] text-sky-300">
                   {JSON.stringify(parseZteUncfgOutput(rawUncfgCli), null, 2)}
                 </pre>
               </div>
 
               {/* Parser 2: state */}
-              <div className="space-y-2 rounded border border-[#1e3a5f] bg-[#0c1c30]/90 p-4">
-                <div className="font-mono font-bold text-sky-400">
+              <div className="space-y-2 rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90 p-4">
+                <div className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                   2. `show gpon onu state`
                 </div>
                 <textarea
                   rows={5}
                   value={rawStateCli}
                   onChange={(e) => setRawStateCli(e.target.value)}
-                  className="w-full rounded border border-slate-700 bg-slate-950 p-2 font-mono text-[11px] text-emerald-300"
+                  className="w-full rounded border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 p-2 font-mono text-[11px] text-[#146c43] dark:text-emerald-300"
                 />
-                <pre className="max-h-44 overflow-auto rounded bg-slate-950 p-2 font-mono text-[11px] text-sky-300">
+                <pre className="max-h-44 overflow-auto rounded bg-[#0b1320] dark:bg-slate-950 p-2 font-mono text-[11px] text-sky-300">
                   {JSON.stringify(parseZteOnuStateOutput(rawStateCli), null, 2)}
                 </pre>
               </div>
 
               {/* Parser 3: attenuation */}
-              <div className="space-y-2 rounded border border-[#1e3a5f] bg-[#0c1c30]/90 p-4">
-                <div className="font-mono font-bold text-sky-400">
+              <div className="space-y-2 rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90 p-4">
+                <div className="font-mono font-bold text-[#0d6efd] dark:text-sky-400">
                   3. `show pon power attenuation`
                 </div>
                 <textarea
                   rows={5}
                   value={rawPowerCli}
                   onChange={(e) => setRawPowerCli(e.target.value)}
-                  className="w-full rounded border border-slate-700 bg-slate-950 p-2 font-mono text-[11px] text-emerald-300"
+                  className="w-full rounded border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 p-2 font-mono text-[11px] text-[#146c43] dark:text-emerald-300"
                 />
-                <pre className="max-h-44 overflow-auto rounded bg-slate-950 p-2 font-mono text-[11px] text-sky-300">
+                <pre className="max-h-44 overflow-auto rounded bg-[#0b1320] dark:bg-slate-950 p-2 font-mono text-[11px] text-sky-300">
                   {JSON.stringify(parseZteOpticalAttenuation(rawPowerCli), null, 2)}
                 </pre>
               </div>
@@ -13162,10 +13223,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           <div className="space-y-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h1 className="text-lg font-bold text-white">
+                <h1 className="text-lg font-bold text-[#012970] dark:text-white">
                   Full Production Source Code (`database.sql` + Telnet/SSH Engine + CLI/TR069 Builder)
                 </h1>
-                <p className="text-slate-300">
+                <p className="text-[#475569] dark:text-slate-300">
                   Salin langsung kode SQL MySQL/MariaDB dan modul koneksi Telnet/SSH ZTE C320/C300 untuk deployment di Ubuntu Server / Docker.
                 </p>
               </div>
@@ -13178,7 +13239,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-bold ${
                       selectedCodeModuleId === mod.fileName
                         ? 'bg-[#0275d8] text-white'
-                        : 'bg-[#10233a] text-slate-300 hover:text-white'
+                        : 'bg-white dark:bg-[#10233a] text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     <Code2 className="h-3.5 w-3.5" />
@@ -13192,14 +13253,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               (mod) => (
                 <div
                   key={mod.fileName}
-                  className="overflow-hidden rounded-lg border border-[#1e3a5f] bg-slate-950 shadow-2xl"
+                  className="overflow-hidden rounded-lg border border-slate-200 dark:border-[#1e3a5f] bg-slate-100 dark:bg-slate-950 shadow-2xl"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-800 bg-[#0d1f36] px-4 py-3">
+                  <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 bg-[#f4f7fc] dark:bg-[#0d1f36] px-4 py-3">
                     <div>
-                      <div className="font-mono text-xs font-bold text-emerald-400">
+                      <div className="font-mono text-xs font-bold text-[#198754] dark:text-emerald-400">
                         Modul {mod.moduleNumber}: {mod.fileName}
                       </div>
-                      <div className="text-[11px] text-slate-300">
+                      <div className="text-[11px] text-[#475569] dark:text-slate-300">
                         {mod.description}
                       </div>
                     </div>
@@ -13210,10 +13271,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         setCopiedCode(true);
                         setTimeout(() => setCopiedCode(false), 1800);
                       }}
-                      className="flex items-center gap-1.5 rounded border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                      className="flex items-center gap-1.5 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-[#012970] dark:text-white hover:bg-[#eef4ff] dark:hover:bg-slate-800"
                     >
                       {copiedCode ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
@@ -13254,21 +13315,21 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
          ===================================================================== */}
       {showAutoActionsModal && !isViewerUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md overflow-hidden rounded-lg border border-slate-700 bg-[#15202e] text-slate-100 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-700/80 px-5 py-3.5">
-              <h2 className="text-base font-bold text-white">
+          <div className="w-full max-w-md overflow-hidden rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#15202e] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700/80 px-5 py-3.5">
+              <h2 className="text-base font-bold text-[#012970] dark:text-white">
                 Configure Auto Actions (SmartOLT Automation)
               </h2>
               <button
                 type="button"
                 onClick={() => setShowAutoActionsModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 ✕
               </button>
             </div>
             <div className="space-y-3.5 px-5 py-4 text-xs">
-              <label className="flex items-center gap-2 font-semibold text-white">
+              <label className="flex items-center gap-2 font-semibold text-[#012970] dark:text-white">
                 <input
                   type="checkbox"
                   checked={autoAuthEnabled}
@@ -13277,13 +13338,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 Enable Auto-Authorization for all Unconfigured ONUs
               </label>
               <div>
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#475569] dark:text-slate-300">
                   Default Service VLAN
                 </label>
                 <select
                   value={autoAuthVlanId}
                   onChange={(e) => setAutoAuthVlanId(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 text-[#012970] dark:text-white"
                 >
                   {db.vlans.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -13292,15 +13353,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   ))}
                 </select>
               </div>
-              <div className="rounded border border-slate-700 bg-[#0d1826] p-3 text-[11px] text-slate-300">
+              <div className="rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#0d1826] p-3 text-[11px] text-[#475569] dark:text-slate-300">
                 Jika tombol <b>Save & Run Batch Authorize Now</b> ditekan, sistem akan otomatis mencari <code>onu_index</code> kosong dan mengeksekusi script ZTE OMCI + VLAN tagging untuk seluruh <b>{unconfiguredOnus.length} ONU</b> yang sedang antre di daftar Unconfigured.
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-700/80 bg-[#121c29] px-5 py-3">
+            <div className="flex items-center justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#121c29] px-5 py-3">
               <button
                 type="button"
                 onClick={() => setShowAutoActionsModal(false)}
-                className="text-xs font-semibold text-sky-400 hover:text-sky-300"
+                className="text-xs font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
               >
                 Cancel
               </button>
@@ -13474,40 +13535,40 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
          ===================================================================== */}
       {showAddOltModal && !isViewerUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md overflow-hidden rounded-lg border border-slate-700 bg-[#15202e] text-slate-100 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-700/80 px-5 py-3.5">
-              <h2 className="text-base font-bold text-white">+ Add New ZTE OLT</h2>
+          <div className="w-full max-w-md overflow-hidden rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#15202e] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700/80 px-5 py-3.5">
+              <h2 className="text-base font-bold text-[#012970] dark:text-white">+ Add New ZTE OLT</h2>
               <button
                 type="button"
                 onClick={() => setShowAddOltModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 ✕
               </button>
             </div>
             <div className="space-y-3 px-5 py-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300">OLT Name</label>
+                <label className="block font-bold text-[#475569] dark:text-slate-300">OLT Name</label>
                 <input
                   type="text"
                   value={newOltName}
                   onChange={(e) => setNewOltName(e.target.value)}
                   placeholder="e.g. POP TANGERANG C320"
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 text-[#012970] dark:text-white"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300">OLT IP Address</label>
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">OLT IP Address</label>
                   <input
                     type="text"
                     value={newOltIp}
                     onChange={(e) => setNewOltIp(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300">Hardware Version</label>
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">Hardware Version</label>
                   <select
                     value={newOltModel}
                     onChange={(e) =>
@@ -13515,7 +13576,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         e.target.value as 'ZTE-C320' | 'ZTE-C300' | 'ZTE-C300M'
                       )
                     }
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 text-[#012970] dark:text-white"
                   >
                     <option value="ZTE-C320">ZTE-C320</option>
                     <option value="ZTE-C300">ZTE-C300</option>
@@ -13524,20 +13585,20 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-slate-300">VPN Tunnel Name</label>
+                <label className="block font-bold text-[#475569] dark:text-slate-300">VPN Tunnel Name</label>
                 <input
                   type="text"
                   value={newOltVpn}
                   onChange={(e) => setNewOltVpn(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-700/80 bg-[#121c29] px-5 py-3">
+            <div className="flex items-center justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#121c29] px-5 py-3">
               <button
                 type="button"
                 onClick={() => setShowAddOltModal(false)}
-                className="text-xs font-semibold text-sky-400 hover:text-sky-300"
+                className="text-xs font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
               >
                 Cancel
               </button>
@@ -13581,15 +13642,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
          ===================================================================== */}
       {showMismatchModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg overflow-hidden rounded-lg border border-slate-700 bg-[#15202e] text-slate-100 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-700/80 px-5 py-3.5">
-              <h2 className="text-base font-bold text-white">
+          <div className="w-full max-w-lg overflow-hidden rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#15202e] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700/80 px-5 py-3.5">
+              <h2 className="text-base font-bold text-[#012970] dark:text-white">
                 OLT Startup vs Running-Config Mismatch Check
               </h2>
               <button
                 type="button"
                 onClick={() => setShowMismatchModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 ✕
               </button>
@@ -13598,23 +13659,23 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               {db.olts.map((o) => (
                 <div
                   key={o.id}
-                  className="flex items-center justify-between rounded border border-slate-700 bg-[#0d1826] px-3.5 py-2.5"
+                  className="flex items-center justify-between rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#0d1826] px-3.5 py-2.5"
                 >
                   <div>
-                    <div className="font-bold text-white">
+                    <div className="font-bold text-[#012970] dark:text-white">
                       {o.id} - {o.name} ({o.ip_address})
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                       Running-config vs Database ONUs & Uplink Tagged VLANs
                     </div>
                   </div>
-                  <span className="rounded bg-emerald-950/90 px-2.5 py-1 font-mono text-[11px] font-bold text-emerald-400 border border-emerald-500/40">
+                  <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 px-2.5 py-1 font-mono text-[11px] font-bold text-[#198754] dark:text-emerald-400 border border-emerald-500/40">
                     ✓ In Sync (0 Mismatches)
                   </span>
                 </div>
               ))}
             </div>
-            <div className="flex items-center justify-end border-t border-slate-700/80 bg-[#121c29] px-5 py-3">
+            <div className="flex items-center justify-end border-t border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#121c29] px-5 py-3">
               <button
                 type="button"
                 onClick={() => setShowMismatchModal(false)}
@@ -13632,26 +13693,26 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
          ===================================================================== */}
       {showAddUncfgModal && !isViewerUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md overflow-hidden rounded-lg border border-slate-700 bg-[#15202e] text-slate-100 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-700/80 px-5 py-3.5">
-              <h2 className="text-base font-bold text-white">
+          <div className="w-full max-w-md overflow-hidden rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#15202e] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700/80 px-5 py-3.5">
+              <h2 className="text-base font-bold text-[#012970] dark:text-white">
                 Register Unconfigured ONU SN (`show gpon onu uncfg`)
               </h2>
               <button
                 type="button"
                 onClick={() => setShowAddUncfgModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 ✕
               </button>
             </div>
             <div className="space-y-3 px-5 py-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300">Target OLT</label>
+                <label className="block font-bold text-[#475569] dark:text-slate-300">Target OLT</label>
                 <select
                   value={manualUncfgOltId}
                   onChange={(e) => setManualUncfgOltId(Number(e.target.value))}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 text-[#012970] dark:text-white"
                 >
                   {db.olts.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -13662,13 +13723,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300">
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">
                     PON Port (`1/3/x`)
                   </label>
                   <select
                     value={manualUncfgPort}
                     onChange={(e) => setManualUncfgPort(Number(e.target.value))}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   >
                     {Array.from({ length: 16 }, (_, idx) => idx + 1).map((p) => (
                       <option key={p} value={p}>
@@ -13678,11 +13739,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300">ONU Type</label>
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">ONU Type</label>
                   <select
                     value={manualUncfgType}
                     onChange={(e) => setManualUncfgType(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   >
                     <option value="ALL">ALL</option>
                     <option value="F670LV9.0">F670LV9.0</option>
@@ -13692,7 +13753,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
               </div>
               <div>
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#475569] dark:text-slate-300">
                   ONU Serial Number (SN)
                 </label>
                 <input
@@ -13700,15 +13761,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   value={manualUncfgSn}
                   onChange={(e) => setManualUncfgSn(e.target.value.toUpperCase())}
                   placeholder="e.g. ZTEGC6A394D4"
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-700/80 bg-[#121c29] px-5 py-3">
+            <div className="flex items-center justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#121c29] px-5 py-3">
               <button
                 type="button"
                 onClick={() => setShowAddUncfgModal(false)}
-                className="text-xs font-semibold text-sky-400 hover:text-sky-300"
+                className="text-xs font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
               >
                 Cancel
               </button>
@@ -13784,26 +13845,26 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
          ===================================================================== */}
       {showPgConfigModal && isSuperadminUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md overflow-hidden rounded-lg border border-slate-700 bg-[#15202e] text-slate-100 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-700/80 px-5 py-3.5">
-              <h2 className="text-base font-bold text-white">
+          <div className="w-full max-w-md overflow-hidden rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#15202e] text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700/80 px-5 py-3.5">
+              <h2 className="text-base font-bold text-[#012970] dark:text-white">
                 PostgreSQL Connection (Separate Docker DB)
               </h2>
               <button
                 type="button"
                 onClick={() => setShowPgConfigModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 ✕
               </button>
             </div>
             <div className="space-y-3 px-5 py-4 text-xs">
-              <div className="rounded border border-sky-500/30 bg-sky-950/30 p-2.5 text-[11px] text-slate-200">
+              <div className="rounded border border-sky-500/30 bg-sky-50 dark:bg-sky-950/30 p-2.5 text-[11px] text-[#334155] dark:text-slate-200">
                 <div>
-                  Status: <strong className="text-emerald-400">{dbMeta.dbEngine}</strong>
+                  Status: <strong className="text-[#198754] dark:text-emerald-400">{dbMeta.dbEngine}</strong>
                 </div>
                 {dbMeta.pgLastError && !dbMeta.pgConnected && (
-                  <div className="mt-1 text-amber-300">
+                  <div className="mt-1 text-amber-700 dark:text-amber-300">
                     Info: Saat aplikasi dijalankan di Docker lokal Anda (<code>port 3006</code>), server otomatis terhubung ke PostgreSQL <code>{pgHost}:{pgPort}</code> dan membuat database <code>{pgDatabase}</code> beserta seluruh tabel.
                   </div>
                 )}
@@ -13811,7 +13872,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className="block font-bold text-slate-300">
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">
                     PostgreSQL Host
                   </label>
                   <input
@@ -13819,36 +13880,36 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     value={pgHost}
                     onChange={(e) => setPgHost(e.target.value)}
                     placeholder="localhost or host.docker.internal"
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300">
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">
                     Port (5436)
                   </label>
                   <input
                     type="number"
                     value={pgPort}
                     onChange={(e) => setPgPort(Number(e.target.value))}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-300">
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">
                     Username
                   </label>
                   <input
                     type="text"
                     value={pgUser}
                     onChange={(e) => setPgUser(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-300">
+                  <label className="block font-bold text-[#475569] dark:text-slate-300">
                     Password
                   </label>
                   <input
@@ -13856,28 +13917,28 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     value={pgPassword}
                     placeholder="•••••••• (kosongkan untuk password server saat ini)"
                     onChange={(e) => setPgPassword(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#475569] dark:text-slate-300">
                   Database Name
                 </label>
                 <input
                   type="text"
                   value={pgDatabase}
                   onChange={(e) => setPgDatabase(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2a3b] px-3 py-2 font-mono text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2a3b] px-3 py-2 font-mono text-[#012970] dark:text-white"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-700/80 bg-[#121c29] px-5 py-3">
+            <div className="flex items-center justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#121c29] px-5 py-3">
               <button
                 type="button"
                 onClick={() => setShowPgConfigModal(false)}
-                className="text-xs font-semibold text-sky-400 hover:text-sky-300"
+                className="text-xs font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
               >
                 Close
               </button>
@@ -13932,23 +13993,23 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           onClick={() => setShowBackupModal(false)}
         >
           <div
-            className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-slate-600 bg-[#152030] shadow-2xl"
+            className="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg border border-slate-300 dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#152030] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-700/80 bg-[#101926] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-[#101926] px-6 py-4">
               <div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-[#012970] dark:text-white">
                   Backup &amp; Restore Database &amp; Konfigurasi OLT
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-[#6c7f99] dark:text-slate-400">
                   Simpan cadangan penuh (OLT, ONU, Zone, RK/Sector, Splitter/ODP, VLAN &amp; User) atau pulihkan data dari file backup / snapshot server.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowBackupModal(false)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -13958,17 +14019,17 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               {/* SECTION 1: DOWNLOAD BACKUP (FILE JSON & CLI RUNNING-CONFIG) */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Card A: Full System Backup (.json) */}
-                <div className="flex flex-col justify-between rounded-lg border border-emerald-500/30 bg-[#0d1a2b] p-4">
+                <div className="flex flex-col justify-between rounded-lg border border-emerald-500/30 bg-white dark:bg-[#0d1a2b] p-4">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-emerald-300">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300">
                         1. Backup Penuh Database (.json)
                       </span>
-                      <span className="rounded bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] text-emerald-300 border border-emerald-500/30">
+                      <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                         Full System State
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] text-slate-300">
+                    <p className="mt-1.5 text-[11px] text-[#475569] dark:text-slate-300">
                       Mengunduh seluruh data OLT ({db.olts.length}), ONU ({db.onus.length}), Zone ({db.zones.length}), RK/Sector ({(db.sectors || []).length}), Splitter/ODP ({db.odbs.length}), VLAN ({db.vlans.length}), dan User ({(db.users || []).length}) ke komputer Anda.
                     </p>
                   </div>
@@ -13985,30 +14046,30 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
 
                 {/* Card B: Per-OLT ZTE Running-Config CLI (.cfg) */}
-                <div className="flex flex-col justify-between rounded-lg border border-sky-500/30 bg-[#0d1a2b] p-4">
+                <div className="flex flex-col justify-between rounded-lg border border-sky-500/30 bg-white dark:bg-[#0d1a2b] p-4">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-sky-300">
+                      <span className="font-bold text-sky-700 dark:text-sky-300">
                         2. Backup CLI Running-Config OLT (.cfg)
                       </span>
-                      <span className="rounded bg-sky-950/80 px-2 py-0.5 font-mono text-[10px] text-sky-300 border border-sky-500/30">
+                      <span className="rounded bg-[#e8f1ff] dark:bg-sky-950/80 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-300 border border-sky-500/30">
                         ZTE / Huawei CLI
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] text-slate-300">
+                    <p className="mt-1.5 text-[11px] text-[#475569] dark:text-slate-300">
                       Unduh script konfigurasi CLI OLT (`vlan`, `interface gpon-olt`, `interface gpon-onu`, `pon-onu-mng`) siap pakai untuk restore ke mesin OLT:
                     </p>
                     <div className="mt-3 max-h-28 space-y-1.5 overflow-y-auto pr-1">
                       {visibleOlts.map((olt) => (
                         <div
                           key={olt.id}
-                          className="flex items-center justify-between rounded border border-slate-700/80 bg-[#13243a] px-3 py-1.5"
+                          className="flex items-center justify-between rounded border border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#13243a] px-3 py-1.5"
                         >
                           <div>
-                            <div className="font-semibold text-white">
+                            <div className="font-semibold text-[#012970] dark:text-white">
                               {olt.name}
                             </div>
-                            <div className="font-mono text-[10px] text-slate-400">
+                            <div className="font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                               {olt.ip_address} • {olt.hardware_model}
                             </div>
                           </div>
@@ -14028,26 +14089,26 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </div>
 
               {/* SECTION 2: RESTORE DARI FILE BACKUP (.JSON) */}
-              <div className="rounded-lg border border-amber-500/30 bg-[#0d1a2b] p-4">
+              <div className="rounded-lg border border-amber-500/30 bg-white dark:bg-[#0d1a2b] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-bold text-amber-300">
+                    <h4 className="font-bold text-amber-700 dark:text-amber-300">
                       3. Restore Database dari File Backup (.json)
                     </h4>
-                    <p className="mt-0.5 text-[11px] text-slate-300">
-                      Pilih file <span className="font-mono text-white">.json</span> hasil backup untuk memulihkan data. Sistem otomatis membuat titik Auto-Backup sebelum menimpa data.
+                    <p className="mt-0.5 text-[11px] text-[#475569] dark:text-slate-300">
+                      Pilih file <span className="font-mono text-[#012970] dark:text-white">.json</span> hasil backup untuk memulihkan data. Sistem otomatis membuat titik Auto-Backup sebelum menimpa data.
                     </p>
                   </div>
 
                   {/* Mode Restore */}
-                  <div className="flex items-center gap-2 rounded border border-slate-700 bg-[#13243a] p-1">
+                  <div className="flex items-center gap-2 rounded border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#13243a] p-1">
                     <button
                       type="button"
                       onClick={() => setRestoreMode('OVERWRITE')}
                       className={`rounded px-2.5 py-1 text-[11px] font-semibold transition ${
                         restoreMode === 'OVERWRITE'
                           ? 'bg-amber-600 text-white'
-                          : 'text-slate-300 hover:text-white'
+                          : 'text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       Full Restore (Timpa Semua)
@@ -14058,7 +14119,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       className={`rounded px-2.5 py-1 text-[11px] font-semibold transition ${
                         restoreMode === 'MERGE'
                           ? 'bg-sky-600 text-white'
-                          : 'text-slate-300 hover:text-white'
+                          : 'text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       Merge (Gabungkan Data)
@@ -14067,7 +14128,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-600 bg-[#172a45] px-3.5 py-2 text-xs font-semibold text-sky-300 hover:border-sky-400 hover:text-white">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-slate-300 dark:border-slate-600 bg-[#eef4ff] dark:bg-[#172a45] px-3.5 py-2 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:border-sky-400 hover:text-slate-900 dark:hover:text-white">
                     <FileCode className="h-4 w-4" />
                     <span>Pilih File Backup (.json)</span>
                     <input
@@ -14078,42 +14139,42 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     />
                   </label>
                   {uploadedBackupFileName ? (
-                    <span className="font-mono text-xs text-emerald-300">
+                    <span className="font-mono text-xs text-emerald-700 dark:text-emerald-300">
                       File dipilih: <strong>{uploadedBackupFileName}</strong>
                       {uploadedBackupMeta?.exportedAtWib
                         ? ` (Diekspor: ${uploadedBackupMeta.exportedAtWib})`
                         : ''}
                     </span>
                   ) : (
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                       Belum ada file backup yang dipilih.
                     </span>
                   )}
                 </div>
 
                 {uploadedBackupState && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded border border-emerald-500/40 bg-emerald-950/30 p-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/30 p-3">
                     <div className="space-y-1">
-                      <div className="font-bold text-emerald-300">
+                      <div className="font-bold text-emerald-700 dark:text-emerald-300">
                         Preview Isi File Backup:
                       </div>
-                      <div className="flex flex-wrap gap-2 font-mono text-[11px] text-slate-200">
-                        <span className="rounded bg-slate-800 px-2 py-0.5">
+                      <div className="flex flex-wrap gap-2 font-mono text-[11px] text-[#334155] dark:text-slate-200">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5">
                           OLT: {uploadedBackupState.olts?.length || 0}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5">
                           ONU: {uploadedBackupState.onus?.length || 0}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5">
                           Zone: {uploadedBackupState.zones?.length || 0}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5">
                           RK/Sector: {(uploadedBackupState.sectors || []).length}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5">
                           Splitter/ODP: {uploadedBackupState.odbs?.length || 0}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5">
                           User: {(uploadedBackupState.users || []).length}
                         </span>
                       </div>
@@ -14132,7 +14193,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                             })`}
                       </button>
                     ) : (
-                      <span className="text-[11px] font-semibold text-red-300">
+                      <span className="text-[11px] font-semibold text-[#b02a37] dark:text-red-300">
                         Hanya Admin yang dapat mengeksekusi Restore.
                       </span>
                     )}
@@ -14141,13 +14202,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </div>
 
               {/* SECTION 3: SERVER SNAPSHOTS (TITIK BACKUP CEPAT DI SERVER) */}
-              <div className="rounded-lg border border-slate-700 bg-[#0d1a2b] p-4">
+              <div className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#0d1a2b] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h4 className="font-bold text-white">
+                    <h4 className="font-bold text-[#012970] dark:text-white">
                       4. Titik Backup Cepat di Server (Server Snapshots)
                     </h4>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
+                    <p className="mt-0.5 text-[11px] text-[#6c7f99] dark:text-slate-400">
                       Simpan titik cadangan instan di database server sebelum melakukan perubahan besar.
                     </p>
                   </div>
@@ -14157,7 +14218,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       value={backupSnapshotLabel}
                       onChange={(e) => setBackupSnapshotLabel(e.target.value)}
                       placeholder="Catatan snapshot (opsional)..."
-                      className="w-56 rounded border border-slate-600 bg-[#13243a] px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-sky-400 focus:outline-none"
+                      className="w-56 rounded border border-[#c7d6ec] dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#13243a] px-3 py-1.5 text-xs text-[#012970] dark:text-white placeholder-slate-400 focus:border-sky-400 focus:outline-none"
                     />
                     <button
                       type="button"
@@ -14171,9 +14232,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   </div>
                 </div>
 
-                <div className="mt-3 overflow-x-auto rounded border border-slate-700/80">
+                <div className="mt-3 overflow-x-auto rounded border border-[#d4dfee] dark:border-slate-700/80">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-700 bg-[#101d2e] text-[11px] font-bold uppercase text-slate-300">
+                    <thead className="border-b border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#101d2e] text-[11px] font-bold uppercase text-[#475569] dark:text-slate-300">
                       <tr>
                         <th className="px-3 py-2">ID</th>
                         <th className="px-3 py-2">Label / Catatan</th>
@@ -14183,33 +14244,33 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         <th className="px-3 py-2 text-right">Aksi</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800 bg-[#0b1523]">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-[#0b1523]">
                       {backupSnapshots.length === 0 ? (
                         <tr>
                           <td
                             colSpan={6}
-                            className="px-4 py-6 text-center text-slate-400"
+                            className="px-4 py-6 text-center text-[#6c7f99] dark:text-slate-400"
                           >
                             Belum ada snapshot tersimpan di server.
                           </td>
                         </tr>
                       ) : (
                         backupSnapshots.map((snap) => (
-                          <tr key={snap.id} className="hover:bg-[#13243a]/60">
-                            <td className="px-3 py-2.5 font-mono text-sky-300">
+                          <tr key={snap.id} className="hover:bg-[#f4f7fc] dark:bg-[#13243a]/60">
+                            <td className="px-3 py-2.5 font-mono text-sky-700 dark:text-sky-300">
                               #{snap.id}
                             </td>
-                            <td className="px-3 py-2.5 font-semibold text-white">
+                            <td className="px-3 py-2.5 font-semibold text-[#012970] dark:text-white">
                               {snap.label}
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[11px] text-slate-300">
+                            <td className="px-3 py-2.5 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                               {snap.created_at_wib}
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[11px] text-slate-300">
+                            <td className="px-3 py-2.5 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                               {snap.olts_count} OLT • {snap.onus_count} ONU •{' '}
                               {snap.zones_count} Zone • {snap.rks_count} RK/ODP
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[11px] text-emerald-300">
+                            <td className="px-3 py-2.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                               {snap.created_by}
                             </td>
                             <td className="px-3 py-2.5 text-right">
@@ -14219,7 +14280,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                   onClick={() =>
                                     void handleDownloadSnapshotFile(snap)
                                   }
-                                  className="rounded border border-sky-500/40 bg-sky-950/50 px-2 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-900/70 hover:text-white"
+                                  className="rounded border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-950/50 px-2 py-1 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#e8f1ff] dark:bg-sky-900/70 hover:text-slate-900 dark:hover:text-white"
                                   title="Download file JSON snapshot ini"
                                 >
                                   Download
@@ -14242,7 +14303,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                       onClick={() =>
                                         void handleDeleteSnapshot(snap.id)
                                       }
-                                      className="rounded border border-red-500/40 bg-red-950/50 px-2 py-1 text-[11px] text-red-300 hover:bg-red-900/70 hover:text-white"
+                                      className="rounded border border-red-500/40 bg-[#fdecec] dark:bg-red-950/50 px-2 py-1 text-[11px] text-[#b02a37] dark:text-red-300 hover:bg-[#fdecec] dark:bg-red-900/70 hover:text-slate-900 dark:hover:text-white"
                                       title="Hapus snapshot"
                                     >
                                       <Trash2 className="h-3 w-3" />
@@ -14260,18 +14321,18 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </div>
 
               {/* SECTION 4: GOOGLE DRIVE CLOUD BACKUP & RESTORE */}
-              <div className="rounded-lg border border-sky-500/35 bg-[#0d1a2b] p-4">
+              <div className="rounded-lg border border-sky-500/35 bg-white dark:bg-[#0d1a2b] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="font-bold text-sky-300">
+                      <h4 className="font-bold text-sky-700 dark:text-sky-300">
                         5. Google Drive Cloud Backup &amp; Restore
                       </h4>
-                      <span className="rounded border border-sky-500/30 bg-sky-950/80 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+                      <span className="rounded border border-sky-500/30 bg-[#e8f1ff] dark:bg-sky-950/80 px-2 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-300">
                         Google Workspace API
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-300">
+                    <p className="mt-0.5 text-[11px] text-[#475569] dark:text-slate-300">
                       Simpan cadangan database (.json) atau konfigurasi CLI OLT (.cfg) langsung ke akun Google Drive Anda, atau pulihkan dari Google Drive.
                     </p>
                   </div>
@@ -14312,7 +14373,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     </button>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-emerald-500/30 bg-emerald-950/60 px-2.5 py-1 font-mono text-[11px] text-emerald-300">
+                      <span className="rounded border border-emerald-500/30 bg-[#e6f7ee] dark:bg-emerald-950/60 px-2.5 py-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                         ● {driveUser?.email || driveUser?.displayName || 'Connected'}
                       </span>
                       <button
@@ -14328,7 +14389,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         type="button"
                         disabled={driveBusy}
                         onClick={() => void handleLoadDriveBackups()}
-                        className="inline-flex items-center gap-1 rounded border border-slate-600 bg-[#13243a] px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded border border-[#c7d6ec] dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#13243a] px-2.5 py-1.5 text-xs font-semibold text-[#334155] dark:text-slate-200 hover:bg-[#eef4ff] dark:hover:bg-slate-800 disabled:opacity-50"
                       >
                         <RefreshCw
                           className={`h-3.5 w-3.5 ${
@@ -14340,7 +14401,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       <button
                         type="button"
                         onClick={() => void handleDisconnectGoogleDrive()}
-                        className="rounded border border-red-500/40 bg-red-950/40 px-2.5 py-1.5 text-xs text-red-300 hover:bg-red-900/60"
+                        className="rounded border border-red-500/40 bg-[#fdecec] dark:bg-red-950/40 px-2.5 py-1.5 text-xs text-[#b02a37] dark:text-red-300 hover:bg-[#fdecec] dark:bg-red-900/60"
                       >
                         Sign Out
                       </button>
@@ -14349,8 +14410,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 </div>
 
                 {driveConnected && visibleOlts.length > 0 && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
-                    <span className="text-[11px] text-slate-400">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-3">
+                    <span className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                       Upload CLI (.cfg) OLT ke Google Drive:
                     </span>
                     {visibleOlts.map((olt) => (
@@ -14359,7 +14420,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                         type="button"
                         disabled={driveBusy}
                         onClick={() => void handleUploadOltCfgToDrive(olt)}
-                        className="inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-950/50 px-2.5 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-900/70 hover:text-white disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-950/50 px-2.5 py-1 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#e8f1ff] dark:bg-sky-900/70 hover:text-slate-900 dark:hover:text-white disabled:opacity-50"
                       >
                         <Save className="h-3 w-3" />
                         {olt.name} (.cfg)
@@ -14369,9 +14430,9 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 )}
 
                 {driveConnected && (
-                  <div className="mt-3 overflow-x-auto rounded border border-slate-700/80">
+                  <div className="mt-3 overflow-x-auto rounded border border-[#d4dfee] dark:border-slate-700/80">
                     <table className="w-full text-left text-xs">
-                      <thead className="border-b border-slate-700 bg-[#101d2e] text-[11px] font-bold uppercase text-slate-300">
+                      <thead className="border-b border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#101d2e] text-[11px] font-bold uppercase text-[#475569] dark:text-slate-300">
                         <tr>
                           <th className="px-3 py-2">Nama File di Google Drive</th>
                           <th className="px-3 py-2">Terakhir Diubah</th>
@@ -14379,12 +14440,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           <th className="px-3 py-2 text-right">Aksi</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800 bg-[#0b1523]">
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-[#0b1523]">
                         {driveFiles.length === 0 ? (
                           <tr>
                             <td
                               colSpan={4}
-                              className="px-4 py-5 text-center text-slate-400"
+                              className="px-4 py-5 text-center text-[#6c7f99] dark:text-slate-400"
                             >
                               Belum ada file backup SmartOLT yang ditemukan di Google Drive Anda.
                             </td>
@@ -14393,19 +14454,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                           driveFiles.map((file) => (
                             <tr
                               key={file.id}
-                              className="hover:bg-[#13243a]/60"
+                              className="hover:bg-[#f4f7fc] dark:bg-[#13243a]/60"
                             >
-                              <td className="px-3 py-2 font-mono font-semibold text-white">
+                              <td className="px-3 py-2 font-mono font-semibold text-[#012970] dark:text-white">
                                 {file.name}
                               </td>
-                              <td className="px-3 py-2 font-mono text-[11px] text-slate-300">
+                              <td className="px-3 py-2 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                                 {file.modifiedTime
                                   ? new Date(file.modifiedTime).toLocaleString(
                                       'id-ID'
                                     )
                                   : '-'}
                               </td>
-                              <td className="px-3 py-2 font-mono text-[11px] text-slate-400">
+                              <td className="px-3 py-2 font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                                 {file.size
                                   ? `${(Number(file.size) / 1024).toFixed(1)} KB`
                                   : '-'}
@@ -14432,7 +14493,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                                     onClick={() =>
                                       setDriveDeleteConfirmFile(file)
                                     }
-                                    className="rounded border border-red-500/40 bg-red-950/50 px-2 py-1 text-[11px] text-red-300 hover:bg-red-900/70 hover:text-white"
+                                    className="rounded border border-red-500/40 bg-[#fdecec] dark:bg-red-950/50 px-2 py-1 text-[11px] text-[#b02a37] dark:text-red-300 hover:bg-[#fdecec] dark:bg-red-900/70 hover:text-slate-900 dark:hover:text-white"
                                     title="Hapus file dari Google Drive"
                                   >
                                     <Trash2 className="h-3 w-3" />
@@ -14456,19 +14517,19 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 onClick={() => setDriveDeleteConfirmFile(null)}
               >
                 <div
-                  className="w-full max-w-md rounded-xl border border-red-500/40 bg-slate-900 p-5 text-xs text-slate-200 shadow-2xl"
+                  className="w-full max-w-md rounded-xl border border-red-500/40 bg-white dark:bg-slate-900 p-5 text-xs text-[#334155] dark:text-slate-200 shadow-2xl"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center gap-2 text-sm font-bold text-red-400">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#dc3545] dark:text-red-400">
                     <AlertTriangle className="h-4 w-4" />
                     <span>Konfirmasi Hapus File di Google Drive</span>
                   </div>
-                  <p className="mt-2 text-slate-300">
+                  <p className="mt-2 text-[#475569] dark:text-slate-300">
                     Apakah Anda yakin ingin menghapus file berikut secara permanen dari Google Drive Anda?
                   </p>
-                  <div className="mt-2 rounded border border-slate-800 bg-slate-950 p-2.5 font-mono text-[11px] text-white">
+                  <div className="mt-2 rounded border border-[#e5edf8] dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-2.5 font-mono text-[11px] text-[#012970] dark:text-white">
                     <div>File: {driveDeleteConfirmFile.name}</div>
-                    <div className="text-slate-400">
+                    <div className="text-[#6c7f99] dark:text-slate-400">
                       ID: {driveDeleteConfirmFile.id}
                     </div>
                   </div>
@@ -14476,7 +14537,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <button
                       type="button"
                       onClick={() => setDriveDeleteConfirmFile(null)}
-                      className="rounded bg-slate-800 px-3 py-1.5 font-semibold text-slate-300 hover:bg-slate-700"
+                      className="rounded bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                     >
                       Batal
                     </button>
@@ -14493,11 +14554,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               </div>
             )}
 
-            <div className="flex items-center justify-end border-t border-slate-700/80 bg-[#101926] px-6 py-3">
+            <div className="flex items-center justify-end border-t border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-[#101926] px-6 py-3">
               <button
                 type="button"
                 onClick={() => setShowBackupModal(false)}
-                className="rounded bg-slate-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-slate-600"
+                className="rounded bg-slate-700 px-4 py-1.5 text-xs font-bold text-[#012970] dark:text-white hover:bg-slate-600"
               >
                 Tutup
               </button>
@@ -14515,12 +14576,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           onClick={() => setShowEditBrandModal(false)}
         >
           <div
-            className="animate-modal-in flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 text-xs text-slate-100 shadow-2xl"
+            className="animate-modal-in flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-[#012970] dark:text-slate-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 px-4 py-3 sm:px-6 sm:py-4">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30 sm:h-9 sm:w-9">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400 ring-1 ring-sky-500/30 sm:h-9 sm:w-9">
                   {brandLogoDraft ? (
                     <img
                       src={brandLogoDraft}
@@ -14532,10 +14593,10 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-bold text-white">
+                  <h3 className="truncate text-sm font-bold text-[#012970] dark:text-white">
                     Branding, Logo &amp; Judul Tab
                   </h3>
-                  <p className="truncate text-[11px] text-slate-400">
+                  <p className="truncate text-[11px] text-[#6c7f99] dark:text-slate-400">
                     Disimpan live di database untuk semua perangkat
                   </p>
                 </div>
@@ -14543,7 +14604,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               <button
                 type="button"
                 onClick={() => setShowEditBrandModal(false)}
-                className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="shrink-0 rounded-lg p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -14551,11 +14612,11 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
             <form onSubmit={handleSaveBrandName} className="space-y-3.5 overflow-y-auto p-4 sm:space-y-4 sm:p-6">
               {/* Live Preview: Browser Tab + Header */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2.5">
+              <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100/90 dark:bg-slate-950/80 p-3 space-y-2.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                   Live Preview (Tab Browser &amp; Header)
                 </div>
-                <div className="flex items-center gap-2 rounded-t-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-[11px] text-slate-200">
+                <div className="flex items-center gap-2 rounded-t-lg border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px] text-[#334155] dark:text-slate-200">
                   {brandLogoDraft ? (
                     <img
                       src={brandLogoDraft}
@@ -14563,15 +14624,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       className="h-3.5 w-3.5 rounded-xs object-contain"
                     />
                   ) : (
-                    <Globe className="h-3.5 w-3.5 text-sky-400" />
+                    <Globe className="h-3.5 w-3.5 text-[#0d6efd] dark:text-sky-400" />
                   )}
                   <span className="truncate font-medium">
                     {pageTitleDraft.trim() ||
                       `${brandNameDraft.trim() || 'JETCYBERNET'} — GPON OLT Manager`}
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5 rounded-lg border border-slate-800/80 bg-[#090d16] px-3 py-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+                <div className="flex items-center gap-2.5 rounded-lg border border-[#e5edf8] dark:border-slate-800/80 bg-[#f6f9ff] dark:bg-[#090d16] px-3 py-2">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400 ring-1 ring-sky-500/30">
                     {brandLogoDraft ? (
                       <img
                         src={brandLogoDraft}
@@ -14582,7 +14643,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       <Wifi className="h-4 w-4" />
                     )}
                   </div>
-                  <span className="text-sm font-bold tracking-tight text-white">
+                  <span className="text-sm font-bold tracking-tight text-[#012970] dark:text-white">
                     {brandNameDraft.trim() || 'JETCYBERNET'}
                   </span>
                 </div>
@@ -14590,7 +14651,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
               {/* 1. Update Logo Brand */}
               <div>
-                <label className="mb-1.5 block font-semibold text-slate-300">
+                <label className="mb-1.5 block font-semibold text-[#475569] dark:text-slate-300">
                   Logo Brand &amp; Favicon Tab
                 </label>
                 <input
@@ -14604,7 +14665,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   <button
                     type="button"
                     onClick={() => brandLogoInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25 hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-500/15 px-3 py-2 text-xs font-semibold text-[#0a58ca] dark:text-sky-300 transition hover:bg-sky-500/25 hover:text-white cursor-pointer"
                   >
                     <Upload className="h-3.5 w-3.5" />
                     Upload Logo (PNG/JPG/SVG)
@@ -14613,7 +14674,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     <button
                       type="button"
                       onClick={() => setBrandLogoDraft('')}
-                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-[#fef2f2] dark:bg-rose-500/10 px-2.5 py-2 text-xs font-medium text-[#b02a37] dark:text-rose-300 transition hover:bg-rose-500/20 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       Hapus Logo
@@ -14629,13 +14690,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       ? 'Logo file lokal sudah dipilih (atau tempel URL gambar di sini)'
                       : 'Atau masukkan URL gambar logo (https://...)'
                   }
-                  className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                  className="mt-2 w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs text-[#334155] dark:text-slate-200 placeholder-slate-500 focus:border-sky-400 focus:outline-none"
                 />
               </div>
 
               {/* 2. Nama Brand / ISP */}
               <div>
-                <label className="mb-1.5 block font-semibold text-slate-300">
+                <label className="mb-1.5 block font-semibold text-[#475569] dark:text-slate-300">
                   Nama Brand / Perusahaan ISP
                 </label>
                 <input
@@ -14646,13 +14707,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   value={brandNameDraft}
                   onChange={(e) => setBrandNameDraft(e.target.value)}
                   placeholder="Contoh: UHUY-NET / JETCYBERNET"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm font-bold text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3.5 py-2 text-sm font-bold text-[#012970] dark:text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
                 />
               </div>
 
               {/* 3. Judul Tab Browser (document.title) */}
               <div>
-                <label className="mb-1.5 block font-semibold text-slate-300">
+                <label className="mb-1.5 block font-semibold text-[#475569] dark:text-slate-300">
                   Judul Tab Browser (Page Title)
                 </label>
                 <input
@@ -14661,14 +14722,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   value={pageTitleDraft}
                   onChange={(e) => setPageTitleDraft(e.target.value)}
                   placeholder={`Default: ${brandNameDraft.trim() || 'JETCYBERNET'} — GPON OLT Manager`}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3.5 py-2 text-xs font-medium text-[#012970] dark:text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-[11px] text-[#6c7f99] dark:text-slate-400">
                   Mengubah teks judul dan ikon pada tab browser (menggantikan &quot;SmartOLT GPON Manager&quot;).
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3.5 sm:pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-3.5 sm:pt-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -14676,7 +14737,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     setBrandLogoDraft('');
                     setPageTitleDraft('');
                   }}
-                  className="text-[11px] font-medium text-slate-400 hover:text-sky-300 cursor-pointer"
+                  className="text-[11px] font-medium text-[#6c7f99] dark:text-slate-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300 cursor-pointer"
                 >
                   Reset ke Default
                 </button>
@@ -14684,7 +14745,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   <button
                     type="button"
                     onClick={() => setShowEditBrandModal(false)}
-                    className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-semibold text-slate-300 hover:bg-slate-700 cursor-pointer sm:px-3.5 sm:py-2"
+                    className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 cursor-pointer sm:px-3.5 sm:py-2"
                   >
                     Batal
                   </button>
@@ -14711,24 +14772,24 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           onClick={() => setShowChangePasswordModal(false)}
         >
           <div
-            className="animate-modal-in w-full max-w-md overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 text-xs text-slate-100 shadow-2xl"
+            className="animate-modal-in w-full max-w-md overflow-hidden rounded-2xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-[#012970] dark:text-slate-100 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400 ring-1 ring-sky-500/30">
                   <Lock className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                     {changePwdTargetUser &&
                     changePwdTargetUser.id !== currentUser.id
                       ? `Reset Password — ${changePwdTargetUser.username}`
                       : 'Ubah Password Akun'}
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                     {(changePwdTargetUser || currentUser).full_name} ·{' '}
-                    <span className="font-mono text-sky-400">
+                    <span className="font-mono text-[#0d6efd] dark:text-sky-400">
                       {(changePwdTargetUser || currentUser).role}
                     </span>
                   </p>
@@ -14737,7 +14798,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
               <button
                 type="button"
                 onClick={() => setShowChangePasswordModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded-lg p-1.5 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -14745,8 +14806,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
 
             <form onSubmit={handleChangePasswordSubmit} className="space-y-4 p-6">
               {changePwdError && (
-                <div className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-200">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                <div className="flex items-start gap-2 rounded-lg border border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-200">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#dc3545] dark:text-rose-400" />
                   <span>{changePwdError}</span>
                 </div>
               )}
@@ -14755,13 +14816,13 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                 changePwdTargetUser.id === currentUser.id) && (
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label className="font-medium text-slate-300">
+                    <label className="font-medium text-[#475569] dark:text-slate-300">
                       Password Saat Ini
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowChangePwdText((v) => !v)}
-                      className="text-[11px] font-medium text-sky-400 hover:text-sky-300"
+                      className="text-[11px] font-medium text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       {showChangePwdText ? 'Sembunyikan' : 'Tampilkan'}
                     </button>
@@ -14773,14 +14834,14 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                     value={currentPwdInput}
                     onChange={(e) => setCurrentPwdInput(e.target.value)}
                     placeholder="Masukkan password saat ini"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-400"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3.5 py-2.5 text-xs text-[#012970] dark:text-white placeholder-slate-500 focus:border-sky-400"
                   />
                 </div>
               )}
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="font-medium text-slate-300">
+                  <label className="font-medium text-[#475569] dark:text-slate-300">
                     Password Baru (Min. 6 Karakter)
                   </label>
                   {changePwdTargetUser &&
@@ -14788,7 +14849,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                       <button
                         type="button"
                         onClick={() => setShowChangePwdText((v) => !v)}
-                        className="text-[11px] font-medium text-sky-400 hover:text-sky-300"
+                        className="text-[11px] font-medium text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                       >
                         {showChangePwdText ? 'Sembunyikan' : 'Tampilkan'}
                       </button>
@@ -14801,12 +14862,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   value={newPwdInput}
                   onChange={(e) => setNewPwdInput(e.target.value)}
                   placeholder="Masukkan password baru"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-400"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3.5 py-2.5 text-xs text-[#012970] dark:text-white placeholder-slate-500 focus:border-sky-400"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block font-medium text-slate-300">
+                <label className="mb-1.5 block font-medium text-[#475569] dark:text-slate-300">
                   Konfirmasi Password Baru
                 </label>
                 <input
@@ -14816,15 +14877,15 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
                   value={confirmPwdInput}
                   onChange={(e) => setConfirmPwdInput(e.target.value)}
                   placeholder="Ulangi password baru"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-sky-400"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3.5 py-2.5 text-xs text-[#012970] dark:text-white placeholder-slate-500 focus:border-sky-400"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 border-t border-slate-800 pt-4">
+              <div className="flex items-center justify-end gap-2.5 border-t border-[#e5edf8] dark:border-slate-800 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowChangePasswordModal(false)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 text-xs font-medium text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                 >
                   Batal
                 </button>
@@ -14852,12 +14913,12 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
       )}
 
       {/* MOBILE BOTTOM QUICK-NAVIGATION BAR (lg:hidden) */}
-      <nav className="fixed right-0 bottom-0 left-0 z-40 flex h-16 items-center justify-around border-t border-slate-800 bg-[#090d16]/95 px-2 backdrop-blur-md lg:hidden">
+      <nav className="fixed right-0 bottom-0 left-0 z-40 flex h-16 items-center justify-around border-t border-[#e5edf8] dark:border-slate-800 bg-white/95 dark:bg-[#090d16]/95 px-2 backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => setActiveView('DASHBOARD')}
           className={`flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium transition ${
-            activeView === 'DASHBOARD' ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200'
+            activeView === 'DASHBOARD' ? 'text-[#0d6efd] dark:text-sky-400' : 'text-[#6c7f99] dark:text-slate-400 hover:text-[#012970] dark:hover:text-slate-200'
           }`}
         >
           <LayoutDashboard className="h-4 w-4" />
@@ -14869,8 +14930,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           onClick={() => setActiveView('UNCONFIGURED')}
           className={`relative flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium transition ${
             activeView === 'UNCONFIGURED' || activeView === 'AUTHORIZE_FORM'
-              ? 'text-sky-400'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-[#0d6efd] dark:text-sky-400'
+              : 'text-[#6c7f99] dark:text-slate-400 hover:text-[#012970] dark:hover:text-slate-200'
           }`}
         >
           <Radio className="h-4 w-4" />
@@ -14882,8 +14943,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           onClick={() => setActiveView('CONFIGURED')}
           className={`flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium transition ${
             activeView === 'CONFIGURED' || activeView === 'ONU_DETAIL'
-              ? 'text-sky-400'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-[#0d6efd] dark:text-sky-400'
+              : 'text-[#6c7f99] dark:text-slate-400 hover:text-[#012970] dark:hover:text-slate-200'
           }`}
         >
           <Wifi className="h-4 w-4" />
@@ -14895,8 +14956,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           onClick={() => setActiveView('OLTS_LIST')}
           className={`flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium transition ${
             activeView === 'OLTS_LIST' || activeView === 'OLT_DETAIL' || activeView === 'ADD_OLT'
-              ? 'text-sky-400'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'text-[#0d6efd] dark:text-sky-400'
+              : 'text-[#6c7f99] dark:text-slate-400 hover:text-[#012970] dark:hover:text-slate-200'
           }`}
         >
           <Server className="h-4 w-4" />
@@ -14906,7 +14967,7 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
         <button
           type="button"
           onClick={() => setMobileSidebarOpen(true)}
-          className="flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium text-slate-400 transition hover:text-slate-200"
+          className="flex flex-1 flex-col items-center justify-center gap-1 py-1 text-[10px] font-medium text-[#6c7f99] dark:text-slate-400 transition hover:text-[#012970] dark:hover:text-slate-200"
         >
           <Menu className="h-4 w-4" />
           <span>Menu</span>
@@ -14934,6 +14995,8 @@ down    Tx :11.026(dbm)       Rx :-23.190(dbm)      34.216(db)`
           setActiveView('OLT_DETAIL');
         }}
         onNavigateView={(view) => setActiveView(view)}
+        themeMode={themeMode}
+        onToggleTheme={toggleThemeMode}
       />
 
       {/* Phase 3: 1-Click Quick Authorize Slide-Over Drawer */}

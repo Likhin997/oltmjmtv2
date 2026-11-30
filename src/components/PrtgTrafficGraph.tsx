@@ -243,18 +243,18 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
   return (
     <div
       onClick={onClickGraph}
-      className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-slate-800/90 bg-[#0b1526]/95 text-slate-200 shadow-lg transition ${
+      className={`flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800/90 bg-white/95 dark:bg-[#0b1526]/95 text-[#334155] dark:text-slate-200 shadow-sm dark:shadow-lg transition ${
         compact ? 'p-2.5 sm:p-3' : 'p-3 sm:p-4'
       } ${
         onClickGraph
-          ? 'cursor-pointer hover:border-sky-500/60 hover:bg-[#0d192d] hover:shadow-sky-950/30'
+          ? 'cursor-pointer hover:border-sky-500/60 hover:bg-slate-50 dark:hover:bg-[#0d192d] hover:shadow-sky-500/10 dark:hover:shadow-sky-950/30'
           : ''
       }`}
     >
       {/* Top Breadcrumb Header */}
       <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-1.5 sm:mb-2.5 sm:gap-2">
         <div
-          className={`min-w-0 flex-1 truncate font-medium tracking-tight text-slate-200 ${
+          className={`min-w-0 flex-1 truncate font-medium tracking-tight text-[#334155] dark:text-slate-200 ${
             compact ? 'text-[11px]' : 'text-xs sm:text-[13px]'
           }`}
           title={breadcrumbPath}
@@ -267,7 +267,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           {onSelectPeriod && !compact && (
-            <div className="flex items-center gap-0.5 rounded-lg border border-slate-800 bg-[#060c17] p-0.5 text-[10.5px]">
+            <div className="flex items-center gap-0.5 rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-slate-100 dark:bg-[#060c17] p-0.5 text-[10.5px]">
               {(
                 [
                   { id: 'Live2h', label: '2h' },
@@ -284,7 +284,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                   className={`rounded-md px-2 py-0.5 font-semibold transition ${
                     activePeriod === tab.id
                       ? 'bg-sky-600 text-white'
-                      : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
+                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200 hover:text-slate-900 dark:hover:bg-slate-800/80 dark:hover:text-slate-200'
                   }`}
                 >
                   {tab.label}
@@ -297,7 +297,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
             <button
               type="button"
               onClick={onClickGraph}
-              className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-sky-300 transition hover:bg-sky-600 hover:text-white"
+              className="rounded-md border border-sky-500/30 bg-[#eef5ff] dark:bg-sky-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-sky-700 dark:text-sky-300 transition hover:bg-sky-600 hover:text-white"
             >
               {compact ? 'Detail →' : clickHintText}
             </button>
@@ -305,8 +305,8 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
         </div>
       </div>
 
-      {/* Main Dark Harmonized PRTG SVG Chart Canvas */}
-      <div className="relative overflow-hidden rounded-lg border border-slate-800/90 bg-[#060c17]">
+      {/* Main Theme-Aware PRTG SVG Chart Canvas */}
+      <div className="relative overflow-hidden rounded-lg border border-[#e5edf8] dark:border-slate-800/90 bg-slate-50 dark:bg-[#060c17]">
         <svg
           viewBox={`0 0 ${svgW} ${svgH}`}
           className="h-auto w-full select-none"
@@ -327,14 +327,13 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
             setHoverIdx(idx);
           }}
         >
-          {/* Plot Background matching app dark surface */}
+          {/* Plot Background matching current light/dark surface */}
           <rect
             x={plotLeft}
             y={plotTop}
             width={plotW}
             height={plotH}
-            fill="#07101f"
-            stroke="#16263d"
+            className="fill-white dark:fill-[#07101f] stroke-slate-200 dark:stroke-[#16263d]"
             strokeWidth="1"
           />
 
@@ -348,7 +347,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                   y1={y}
                   x2={plotRight}
                   y2={y}
-                  stroke="#132238"
+                  className="stroke-slate-200/90 dark:stroke-[#132238]"
                   strokeWidth="1"
                 />
                 <line
@@ -356,14 +355,14 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                   y1={y}
                   x2={plotLeft}
                   y2={y}
-                  stroke="#334e73"
+                  className="stroke-slate-400 dark:stroke-[#334e73]"
                   strokeWidth="1"
                 />
                 <text
                   x={plotLeft - 7}
                   y={y + 3.5}
                   textAnchor="end"
-                  fill="#94a3b8"
+                  className="fill-slate-600 dark:fill-[#94a3b8]"
                   fontSize="10"
                   fontFamily="Inter, system-ui, sans-serif"
                 >
@@ -389,7 +388,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                   y1={plotTop}
                   x2={x}
                   y2={plotBottom}
-                  stroke="#132238"
+                  className="stroke-slate-200/90 dark:stroke-[#132238]"
                   strokeWidth="1"
                 />
                 <line
@@ -397,13 +396,13 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                   y1={plotBottom}
                   x2={x}
                   y2={plotBottom + 4}
-                  stroke="#334e73"
+                  className="stroke-slate-400 dark:stroke-[#334e73]"
                   strokeWidth="1"
                 />
                 <text
                   transform={`translate(${x + 3}, ${plotBottom + 8}) rotate(-90)`}
                   textAnchor="end"
-                  fill="#94a3b8"
+                  className="fill-slate-600 dark:fill-[#94a3b8]"
                   fontSize="9.5"
                   fontFamily="Inter, system-ui, sans-serif"
                 >
@@ -417,7 +416,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
           <text
             transform={`translate(15, ${plotTop + plotH / 2}) rotate(-90)`}
             textAnchor="middle"
-            fill="#64748b"
+            className="fill-slate-500 dark:fill-[#64748b]"
             fontSize="10.5"
             fontFamily="Inter, system-ui, sans-serif"
           >
@@ -471,7 +470,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
             y1={plotTop}
             x2={plotLeft}
             y2={plotBottom}
-            stroke="#334e73"
+            className="stroke-slate-300 dark:stroke-[#334e73]"
             strokeWidth="1.2"
           />
           <line
@@ -479,7 +478,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
             y1={plotBottom}
             x2={plotRight}
             y2={plotBottom}
-            stroke="#334e73"
+            className="stroke-slate-300 dark:stroke-[#334e73]"
             strokeWidth="1.2"
           />
 
@@ -487,7 +486,7 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
           <text
             x={plotLeft + 10}
             y={plotTop + 21}
-            fill="#64748b"
+            className="fill-slate-400/90 dark:fill-[#64748b]"
             fontSize={compact ? '14' : '16'}
             fontWeight="600"
             fontFamily="Inter, system-ui, sans-serif"
@@ -556,15 +555,14 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                       width="92"
                       height="14"
                       rx="3"
-                      fill="rgba(11, 21, 38, 0.88)"
-                      stroke="#1e3a5f"
+                      className="fill-white/95 dark:fill-[#0b1526]/90 stroke-slate-300 dark:stroke-[#1e3a5f]"
                       strokeWidth="0.8"
                     />
                     <text
                       x={cx}
                       y={cy - 1}
                       textAnchor="middle"
-                      fill="#e2e8f0"
+                      className="fill-slate-800 dark:fill-[#e2e8f0]"
                       fontSize="9.5"
                       fontFamily="Inter, system-ui, sans-serif"
                     >
@@ -603,15 +601,14 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
                         width="92"
                         height="14"
                         rx="3"
-                        fill="rgba(11, 21, 38, 0.88)"
-                        stroke="#1e3a5f"
+                        className="fill-white/95 dark:fill-[#0b1526]/90 stroke-slate-300 dark:stroke-[#1e3a5f]"
                         strokeWidth="0.8"
                       />
                       <text
                         x={cx}
                         y={cy - 1}
                         textAnchor="middle"
-                        fill="#e2e8f0"
+                        className="fill-slate-800 dark:fill-[#e2e8f0]"
                         fontSize="9.5"
                         fontFamily="Inter, system-ui, sans-serif"
                       >
@@ -665,19 +662,19 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
 
         {/* Floating Hover Tooltip */}
         {hoveredPoint && (
-          <div className="pointer-events-none absolute top-2.5 right-3 rounded-lg border border-slate-700/90 bg-[#0b1526]/95 px-2.5 py-1.5 text-[10.5px] text-slate-100 shadow-xl backdrop-blur-xs">
-            <div className="font-semibold text-sky-300">{hoveredPoint.label}</div>
+          <div className="pointer-events-none absolute top-2.5 right-3 rounded-lg border border-[#d4dfee] dark:border-slate-700/90 bg-white/95 dark:bg-[#0b1526]/95 px-2.5 py-1.5 text-[10.5px] text-[#012970] dark:text-slate-100 shadow-xl backdrop-blur-xs">
+            <div className="font-semibold text-sky-700 dark:text-sky-300">{hoveredPoint.label}</div>
             <div className="mt-1 flex flex-wrap items-center gap-2.5 font-mono">
-              <span className="flex items-center gap-1 text-sky-400">
-                <span className="inline-block h-2 w-2 rounded-full bg-sky-400" />
+              <span className="flex items-center gap-1 text-sky-600 dark:text-sky-400">
+                <span className="inline-block h-2 w-2 rounded-full bg-sky-500 dark:bg-sky-400" />
                 Total: {formatMbitValue(hoveredPoint.totalMbps)}
               </span>
-              <span className="flex items-center gap-1 text-teal-300">
-                <span className="inline-block h-2 w-2 rounded-full bg-teal-400" />
+              <span className="flex items-center gap-1 text-teal-600 dark:text-teal-300">
+                <span className="inline-block h-2 w-2 rounded-full bg-teal-500 dark:bg-teal-400" />
                 In: {formatMbitValue(hoveredPoint.downloadMbps)}
               </span>
-              <span className="flex items-center gap-1 text-pink-400">
-                <span className="inline-block h-2 w-2 rounded-full bg-pink-400" />
+              <span className="flex items-center gap-1 text-pink-600 dark:text-pink-400">
+                <span className="inline-block h-2 w-2 rounded-full bg-pink-500 dark:bg-pink-400" />
                 Out: {formatMbitValue(hoveredPoint.uploadMbps)}
               </span>
             </div>
@@ -686,14 +683,14 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
       </div>
 
       {/* Bottom Legend + Footer */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800/80 pt-2 text-[10px] text-slate-400 sm:text-[10.5px]">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-[#e5edf8] dark:border-slate-800/80 pt-2 text-[10px] text-[#6c7f99] dark:text-slate-400 sm:text-[10.5px]">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono sm:gap-x-3">
-          <span className="flex items-center gap-1 text-sky-400">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-400" />
+          <span className="flex items-center gap-1 text-sky-600 dark:text-sky-400">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-sky-500 dark:bg-sky-400" />
             Total: {formatMbitValue(curTotal)}
           </span>
-          <span className="flex items-center gap-1 text-teal-300">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-teal-400" />
+          <span className="flex items-center gap-1 text-teal-600 dark:text-teal-300">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-teal-500 dark:bg-teal-400" />
             In: {formatMbitValue(series?.curDownloadMbps ?? 0)}
             {!compact && (
               <span className="hidden sm:inline">
@@ -702,8 +699,8 @@ export const PrtgTrafficGraph: React.FC<PrtgTrafficGraphProps> = ({
               </span>
             )}
           </span>
-          <span className="flex items-center gap-1 text-pink-400">
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-pink-400" />
+          <span className="flex items-center gap-1 text-pink-600 dark:text-pink-400">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-pink-500 dark:bg-pink-400" />
             Out: {formatMbitValue(series?.curUploadMbps ?? 0)}
             {!compact && (
               <span className="hidden sm:inline">

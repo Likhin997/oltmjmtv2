@@ -11,8 +11,16 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
+      try {
+        var _savedTheme = window.localStorage.getItem('smartolt_theme');
+        var _useDark = _savedTheme !== 'light';
+        document.documentElement.classList.toggle('dark', _useDark);
+        document.documentElement.style.colorScheme = _useDark ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
       try {
         var _origFetch = window.fetch;
         if (typeof _origFetch === 'function') {
@@ -25,7 +33,7 @@
       } catch (e) {}
     </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
+  <body class="bg-[#f6f9ff] text-[#334155] dark:bg-[#090d16] dark:text-slate-100 antialiased selection:bg-[#0d6efd] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

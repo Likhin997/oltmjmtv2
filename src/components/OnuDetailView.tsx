@@ -1301,13 +1301,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
   };
 
   return (
-    <div className="space-y-5 text-xs text-slate-200">
+    <div className="space-y-5 text-xs text-[#334155] dark:text-slate-200">
       {/* Top Back Links matching Screenshot _5EEB9112 */}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:underline"
+          className="flex items-center gap-1.5 text-xs font-medium text-[#0d6efd] dark:text-sky-400 hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to ONUs list
@@ -1316,14 +1316,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
           <button
             type="button"
             onClick={onBackToDashboard}
-            className="flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:underline"
+            className="flex items-center gap-1.5 text-xs font-medium text-[#0d6efd] dark:text-sky-400 hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to dashboard
           </button>
         )}
         {isReadOnly && (
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-950/50 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
             MODE VIEWER (READ-ONLY)
           </span>
         )}
@@ -1332,11 +1332,11 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
       {/* Main 2-Column ONU Metadata & Optical/WAN Panel */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT METADATA COLUMN */}
-        <div className="divide-y divide-slate-800/80 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-1 lg:col-span-6">
+        <div className="divide-y divide-slate-200 dark:divide-slate-800/80 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/60 px-4 py-1 lg:col-span-6">
           {/* OLT */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">OLT</div>
-            <div className="flex flex-wrap items-center gap-3 text-white sm:col-span-8">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">OLT</div>
+            <div className="flex flex-wrap items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span className="font-medium">
                 {olt.id} - {olt.name}
               </span>
@@ -1344,7 +1344,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 <button
                   type="button"
                   onClick={() => onViewOlt(olt.id)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   View
                 </button>
@@ -1354,14 +1354,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Board / Port / Allocated ONU */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">Board</div>
-            <div className="flex flex-wrap items-center gap-3 text-white sm:col-span-8 sm:gap-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">Board</div>
+            <div className="flex flex-wrap items-center gap-3 text-[#012970] dark:text-white sm:col-span-8 sm:gap-4">
               <span className="font-mono">{onu.board}</span>
               <span className="text-slate-500">·</span>
-              <span className="font-medium text-slate-400">Port</span>
+              <span className="font-medium text-[#6c7f99] dark:text-slate-400">Port</span>
               <span className="font-mono">{onu.port}</span>
               <span className="text-slate-500">·</span>
-              <span className="font-medium text-slate-400">ONU</span>
+              <span className="font-medium text-[#6c7f99] dark:text-slate-400">ONU</span>
               <span className="font-mono">{onu.onu_index || 8}</span>
               {!isReadOnly && (
                 <button
@@ -1372,7 +1372,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     setMoveIndex(onu.onu_index || 8);
                     setActiveEditDialog('MOVE_ONU');
                   }}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Move ONU
                 </button>
@@ -1382,24 +1382,24 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* GPON channel */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               GPON channel
             </div>
-            <div className="flex items-center gap-1.5 text-white sm:col-span-8">
-              <span className="font-mono font-bold text-emerald-400">G</span> GPON
+            <div className="flex items-center gap-1.5 text-[#012970] dark:text-white sm:col-span-8">
+              <span className="font-mono font-bold text-[#198754] dark:text-emerald-400">G</span> GPON
             </div>
           </div>
 
           {/* SN */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">SN</div>
-            <div className="flex items-center gap-3 font-mono text-white sm:col-span-8">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">SN</div>
+            <div className="flex items-center gap-3 font-mono text-[#012970] dark:text-white sm:col-span-8">
               <span>{onu.serial_number}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(true)}
-                  className="font-sans text-sky-400 hover:underline"
+                  className="font-sans text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Edit
                 </button>
@@ -1409,23 +1409,23 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* ONU type */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-start sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               ONU type
             </div>
-            <div className="space-y-1 text-white sm:col-span-8">
+            <div className="space-y-1 text-[#012970] dark:text-white sm:col-span-8">
               <div className="flex flex-wrap items-center gap-2">
                 <span>ALL (Original: F609V3.0)</span>
                 {!isReadOnly && (
                   <button
                     type="button"
                     onClick={() => openMetadataDialog(true)}
-                    className="text-sky-400 hover:underline"
+                    className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                   >
                     Change
                   </button>
                 )}
               </div>
-              <div className="text-slate-400">Capability: Bridging/Routing</div>
+              <div className="text-[#6c7f99] dark:text-slate-400">Capability: Bridging/Routing</div>
               <div>
                 <button
                   type="button"
@@ -1435,7 +1435,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       content: `Model: ZTE ZXHN F609 V3.0\nPorts: 1x GPON SC/APC, 4x GE RJ45 (eth_0/1..4), 2x POTS RJ11, 2.4GHz 802.11n 2x2 MIMO WiFi (300Mbps)\nOMCI Profile: ALL / ZTE-G988-ROUTING`,
                     })
                   }
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   ONU type image
                 </button>
@@ -1445,22 +1445,22 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Configuration Preset */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               Configuration Preset
             </div>
-            <div className="text-white sm:col-span-8">None</div>
+            <div className="text-[#012970] dark:text-white sm:col-span-8">None</div>
           </div>
 
           {/* Zone */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">Zone</div>
-            <div className="flex items-center gap-3 text-white sm:col-span-8">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">Zone</div>
+            <div className="flex items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span>{zone ? zone.name : 'None'}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1470,10 +1470,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Splitter */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               Splitter
             </div>
-            <div className="flex items-center gap-3 text-white sm:col-span-8">
+            <div className="flex items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span>
                 {odb
                   ? `${odb.name}${onu.odb_port ? ` Port ${onu.odb_port}` : ''}`
@@ -1483,7 +1483,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1493,14 +1493,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Sector */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">Sector</div>
-            <div className="flex items-center gap-3 text-white sm:col-span-8">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">Sector</div>
+            <div className="flex items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span>{sector ? sector.name : 'None'}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1510,14 +1510,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Name */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">Name</div>
-            <div className="flex items-center gap-3 text-white sm:col-span-8">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">Name</div>
+            <div className="flex items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span className="font-semibold">{onu.customer_name || 'RATMI'}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1527,16 +1527,16 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Address or comment */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               Address or comment
             </div>
-            <div className="flex items-center gap-3 text-white sm:col-span-8">
+            <div className="flex items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span>{onu.address || 'None'}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1546,14 +1546,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Contact */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">Contact</div>
-            <div className="flex items-center gap-3 text-white sm:col-span-8">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">Contact</div>
+            <div className="flex items-center gap-3 text-[#012970] dark:text-white sm:col-span-8">
               <span>{onu.contact || 'None'}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1563,26 +1563,26 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Authorization date */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               Authorization date
             </div>
-            <div className="font-mono text-white sm:col-span-8">
+            <div className="font-mono text-[#012970] dark:text-white sm:col-span-8">
               {onu.last_online_at || '10-Nov-2026 15:05:57'}
             </div>
           </div>
 
           {/* ONU external ID */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               ONU external ID
             </div>
-            <div className="flex items-center gap-3 font-mono text-white sm:col-span-8">
+            <div className="flex items-center gap-3 font-mono text-[#012970] dark:text-white sm:col-span-8">
               <span>{onu.external_id || onu.serial_number}</span>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="font-sans text-sky-400 hover:underline"
+                  className="font-sans text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1592,7 +1592,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* Location */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               Location
             </div>
             <div className="flex items-center gap-3 sm:col-span-8">
@@ -1604,7 +1604,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     content: `Latitude: ${odb?.latitude || -6.208763}, Longitude: ${odb?.longitude || 106.816666}\nPole: ${odb?.pole_number || 'TIANG-ML-01'} (Distance from OLT: ${onu.distance_m}m)`,
                   })
                 }
-                className="text-sky-400 hover:underline"
+                className="text-[#0d6efd] dark:text-sky-400 hover:underline"
               >
                 View on map
               </button>
@@ -1612,7 +1612,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 <button
                   type="button"
                   onClick={() => openMetadataDialog(false)}
-                  className="text-sky-400 hover:underline"
+                  className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                 >
                   Change
                 </button>
@@ -1622,7 +1622,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
           {/* VIP customer */}
           <div className="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12 sm:items-center sm:gap-2">
-            <div className="font-medium text-slate-400 sm:col-span-4">
+            <div className="font-medium text-[#6c7f99] dark:text-slate-400 sm:col-span-4">
               VIP customer
             </div>
             <div className="sm:col-span-8">
@@ -1642,8 +1642,8 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
         {/* RIGHT COLUMN: Rear Panel Diagram + Status + Rx Gauges + WAN/TR069 */}
         <div className="space-y-3 lg:col-span-6">
           {/* ONU Rear-Panel Port Graphic */}
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-            <div className="flex flex-col items-center rounded bg-slate-800 px-2.5 py-1.5">
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/70 px-4 py-3">
+            <div className="flex flex-col items-center rounded bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5">
               <div
                 className={`h-4 w-5 rounded-xs border-2 ${
                   onu.phase_state === 'working'
@@ -1652,18 +1652,18 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       ? 'border-red-500 bg-red-600/80 animate-pulse'
                       : onu.phase_state === 'DyingGasp'
                         ? 'border-amber-400 bg-amber-500/80'
-                        : 'border-slate-500 bg-slate-700'
+                        : 'border-slate-500 bg-slate-200 dark:bg-slate-700'
                 }`}
               />
               <span
                 className={`mt-1 text-[9px] font-bold ${
                   onu.phase_state === 'working'
-                    ? 'text-emerald-300'
+                    ? 'text-emerald-700 dark:text-emerald-300'
                     : onu.phase_state === 'LOS'
-                      ? 'text-red-400'
+                      ? 'text-[#dc3545] dark:text-red-400'
                       : onu.phase_state === 'DyingGasp'
-                        ? 'text-amber-300'
-                        : 'text-slate-400'
+                        ? 'text-amber-700 dark:text-amber-300'
+                        : 'text-[#6c7f99] dark:text-slate-400'
                 }`}
               >
                 PON
@@ -1675,8 +1675,8 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 onClick={() => {
                   if (!isReadOnly) setConfiguringEthPort(ethPorts[idx]);
                 }}
-                className={`flex flex-col items-center rounded bg-slate-800 px-2.5 py-1.5 ${
-                  isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-slate-700'
+                className={`flex flex-col items-center rounded bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 ${
+                  isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-[#e2ecfc] dark:hover:bg-slate-700'
                 }`}
                 title={
                   isReadOnly
@@ -1688,10 +1688,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   className={`h-4 w-5 rounded-xs border ${
                     idx === 0 && onu.phase_state === 'working'
                       ? 'border-amber-400 bg-amber-400/80'
-                      : 'border-slate-500 bg-slate-700'
+                      : 'border-slate-500 bg-slate-200 dark:bg-slate-700'
                   }`}
                 />
-                <span className="mt-1 text-[9px] font-semibold text-slate-300">
+                <span className="mt-1 text-[9px] font-semibold text-[#475569] dark:text-slate-300">
                   {lan}
                 </span>
               </div>
@@ -1699,10 +1699,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
             {['Phone1', 'Phone2'].map((ph) => (
               <div
                 key={ph}
-                className="flex flex-col items-center rounded bg-slate-800 px-2 py-1.5"
+                className="flex flex-col items-center rounded bg-slate-100 dark:bg-slate-800 px-2 py-1.5"
               >
-                <div className="h-3.5 w-4 rounded-xs border border-slate-500 bg-slate-700" />
-                <span className="mt-1 text-[9px] text-slate-400">{ph}</span>
+                <div className="h-3.5 w-4 rounded-xs border border-slate-500 bg-slate-200 dark:bg-slate-700" />
+                <span className="mt-1 text-[9px] text-[#6c7f99] dark:text-slate-400">{ph}</span>
               </div>
             ))}
             <div className="ml-auto flex items-center gap-2">
@@ -1718,14 +1718,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       ? 'border-red-500 bg-red-600/80 animate-pulse'
                       : onu.phase_state === 'working'
                         ? 'border-emerald-400 bg-emerald-500/80'
-                        : 'border-slate-400 bg-slate-900'
+                        : 'border-slate-400 bg-white dark:bg-slate-900'
                   }`}
                 />
                 <span
                   className={`mt-1 text-[9px] ${
                     onu.phase_state === 'DyingGasp'
-                      ? 'font-bold text-red-400'
-                      : 'text-slate-400'
+                      ? 'font-bold text-[#dc3545] dark:text-red-400'
+                      : 'text-[#6c7f99] dark:text-slate-400'
                   }`}
                 >
                   Power
@@ -1734,31 +1734,31 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
             </div>
           </div>
 
-          <div className="divide-y divide-[#1e3a5f]/70 border-t border-b border-[#1e3a5f]/70">
+          <div className="divide-y divide-slate-200 dark:divide-[#1e3a5f]/70 border-t border-b border-[#1e3a5f]/70">
             {/* Status */}
             <div className="grid grid-cols-12 items-start py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 Status
               </div>
-              <div className="col-span-8 space-y-0.5 text-white">
+              <div className="col-span-8 space-y-0.5 text-[#012970] dark:text-white">
                 <div className="flex flex-wrap items-center gap-3 font-semibold">
                   {onu.phase_state === 'working' ? (
-                    <span className="flex items-center gap-1.5 text-emerald-400">
+                    <span className="flex items-center gap-1.5 text-[#198754] dark:text-emerald-400">
                       <Wifi className="h-3.5 w-3.5" />
                       Online
                     </span>
                   ) : onu.phase_state === 'DyingGasp' ? (
-                    <span className="flex items-center gap-1.5 text-amber-400">
+                    <span className="flex items-center gap-1.5 text-[#c2410c] dark:text-amber-400">
                       <Power className="h-3.5 w-3.5" />
                       Power fail (DyingGasp)
                     </span>
                   ) : onu.phase_state === 'LOS' ? (
-                    <span className="flex items-center gap-1.5 text-red-400">
+                    <span className="flex items-center gap-1.5 text-[#dc3545] dark:text-red-400">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       LOS (Loss of Signal)
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1.5 text-slate-400">
+                    <span className="flex items-center gap-1.5 text-[#6c7f99] dark:text-slate-400">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       Offline ({onu.phase_state})
                     </span>
@@ -1771,7 +1771,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-[#6c7f99] dark:text-slate-400">
                   (Last status change: {onu.last_online_at || 'Just now'}
                   {onu.last_offline_reason && onu.last_offline_reason !== 'None'
                     ? ` · Cause: ${onu.last_offline_reason}`
@@ -1783,32 +1783,32 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* Rx signal levels */}
             <div className="grid grid-cols-12 items-center py-2.5">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 Rx signal levels
               </div>
               <div className="col-span-8 grid grid-cols-2 gap-3">
-                <div className="rounded border border-slate-700 bg-slate-950/90 p-2.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <div className="rounded border border-[#d4dfee] dark:border-slate-700 bg-white/95 dark:bg-slate-950/90 p-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-[#6c7f99] dark:text-slate-400">
                     <span>ONU Rx 1490nm</span>
-                    <Gauge className="h-3.5 w-3.5 text-emerald-400" />
+                    <Gauge className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" />
                   </div>
-                  <div className="mt-1 font-mono text-sm font-bold text-white">
+                  <div className="mt-1 font-mono text-sm font-bold text-[#012970] dark:text-white">
                     {onu.onu_rx_dbm !== null ? `${onu.onu_rx_dbm} dBm` : 'N/A'}
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div className="h-full w-4/5 bg-emerald-500" />
                   </div>
                 </div>
 
-                <div className="rounded border border-slate-700 bg-slate-950/90 p-2.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <div className="rounded border border-[#d4dfee] dark:border-slate-700 bg-white/95 dark:bg-slate-950/90 p-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-[#6c7f99] dark:text-slate-400">
                     <span>OLT Rx 1310nm</span>
-                    <Gauge className="h-3.5 w-3.5 text-amber-400" />
+                    <Gauge className="h-3.5 w-3.5 text-[#c2410c] dark:text-amber-400" />
                   </div>
-                  <div className="mt-1 font-mono text-sm font-bold text-white">
+                  <div className="mt-1 font-mono text-sm font-bold text-[#012970] dark:text-white">
                     {onu.olt_rx_dbm !== null ? `${onu.olt_rx_dbm} dBm` : 'N/A'}
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div className="h-full w-3/5 bg-amber-500" />
                   </div>
                 </div>
@@ -1817,7 +1817,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* Custom profile */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 Custom profile
               </div>
               <div className="col-span-8">
@@ -1835,16 +1835,16 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* Service-profile */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 Service-profile
               </div>
-              <div className="col-span-8 flex items-center gap-3 text-white">
+              <div className="col-span-8 flex items-center gap-3 text-[#012970] dark:text-white">
                 <span>Default (ALL)</span>
                 {!isReadOnly && (
                   <button
                     type="button"
                     onClick={() => setShowUpdateModeModal(true)}
-                    className="text-sky-400 hover:underline"
+                    className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                   >
                     Change
                   </button>
@@ -1854,11 +1854,11 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* TR069 Profile */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 TR069 Profile
               </div>
-              <div className="col-span-8 flex flex-wrap items-center gap-2.5 text-white">
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-950/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300 border border-emerald-600/40">
+              <div className="col-span-8 flex flex-wrap items-center gap-2.5 text-[#012970] dark:text-white">
+                <span className="inline-flex items-center gap-1 rounded bg-[#e6f7ee] dark:bg-emerald-950/80 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-600/40">
                   <Radio className="h-3 w-3" />
                   {onu.tr069_profile_id === null
                     ? 'No profile'
@@ -1867,12 +1867,12 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       } · VLAN ${effectiveMgmtVlan})`}
                 </span>
                 {onu.tr069_profile_id !== null && tr069Profile?.acs_url && (
-                  <span className="font-mono text-[10px] text-slate-400">
+                  <span className="font-mono text-[10px] text-[#6c7f99] dark:text-slate-400">
                     {tr069Profile.acs_url}
                   </span>
                 )}
                 {isOnuMgmtOnly && (
-                  <span className="rounded bg-amber-950/80 px-2 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-500/40">
+                  <span className="rounded bg-[#fff4e5] dark:bg-amber-950/80 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 border border-amber-500/40">
                     MGMT VLAN (TR069 + VoIP Only, No Internet)
                   </span>
                 )}
@@ -1881,14 +1881,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     <button
                       type="button"
                       onClick={openMgmtAndTr069Dialog}
-                      className="text-sky-400 hover:underline"
+                      className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                     >
                       Configure
                     </button>
                     <button
                       type="button"
                       onClick={handleTr069Push}
-                      className="text-emerald-400 hover:underline"
+                      className="text-[#198754] dark:text-emerald-400 hover:underline"
                     >
                       Push CWMP
                     </button>
@@ -1899,10 +1899,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* Mgmt IP */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 Mgmt IP
               </div>
-              <div className="col-span-8 flex items-center gap-3 text-white">
+              <div className="col-span-8 flex items-center gap-3 text-[#012970] dark:text-white">
                 <span className="font-mono">
                   {onu.mgmt_ip_mode === 'INACTIVE'
                     ? 'Inactive'
@@ -1916,7 +1916,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   <button
                     type="button"
                     onClick={openMgmtAndTr069Dialog}
-                    className="text-sky-400 hover:underline"
+                    className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                   >
                     Configure
                   </button>
@@ -1926,10 +1926,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* Attached VLANs */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 Attached VLANs
               </div>
-              <div className="col-span-8 flex flex-wrap items-center gap-2 text-white">
+              <div className="col-span-8 flex flex-wrap items-center gap-2 text-[#012970] dark:text-white">
                 <span className="font-mono font-bold">
                   {currentAttachedVlanIds
                     .map((vid) => {
@@ -1944,7 +1944,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   <button
                     type="button"
                     onClick={openAttachedVlansDialog}
-                    className="text-sky-400 hover:underline"
+                    className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                   >
                     Configure
                   </button>
@@ -1954,10 +1954,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* ONU mode */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 ONU mode
               </div>
-              <div className="col-span-8 flex items-center gap-3 text-white">
+              <div className="col-span-8 flex items-center gap-3 text-[#012970] dark:text-white">
                 <span>
                   {onu.onu_mode || 'Routing'} - WAN vlan: {vlan?.vlan_id || 101}
                 </span>
@@ -1965,7 +1965,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   <button
                     type="button"
                     onClick={() => setShowUpdateModeModal(true)}
-                    className="font-semibold text-sky-400 hover:underline"
+                    className="font-semibold text-[#0d6efd] dark:text-sky-400 hover:underline"
                   >
                     Update ONU mode
                   </button>
@@ -1975,23 +1975,23 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* WAN setup mode + WAN remote access */}
             <div className="grid grid-cols-12 items-start py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 WAN setup mode
               </div>
-              <div className="col-span-8 space-y-1 text-white">
+              <div className="col-span-8 space-y-1 text-[#012970] dark:text-white">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="font-mono">
                     {onu.wan_mode === 'PPPOE' ? 'PPPoE' : onu.wan_mode} -{' '}
                     {onu.ip_address && onu.ip_address !== '0.0.0.0' ? (
-                      <span className="font-bold text-emerald-300">{onu.ip_address}</span>
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300">{onu.ip_address}</span>
                     ) : (
-                      <span className="text-amber-300">0.0.0.0 (Waiting PPPoE / MikroTik IP)</span>
+                      <span className="text-amber-700 dark:text-amber-300">0.0.0.0 (Waiting PPPoE / MikroTik IP)</span>
                     )}
                   </span>
                   <button
                     type="button"
                     onClick={() => void handleRefreshWanIp()}
-                    className="flex items-center gap-1 rounded border border-sky-500/40 bg-sky-950/60 px-2 py-0.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-900"
+                    className="flex items-center gap-1 rounded border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-950/60 px-2 py-0.5 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#e8f1ff] dark:bg-sky-900"
                     title="Query show gpon remote-onu wan-ip on OLT to read real MikroTik PPPoE IP"
                   >
                     <RefreshCw className={`h-3 w-3 ${refreshingWanIp ? 'animate-spin' : ''}`} />
@@ -2001,22 +2001,22 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     <button
                       type="button"
                       onClick={() => setShowUpdateModeModal(true)}
-                      className="text-sky-400 hover:underline"
+                      className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                     >
                       Update
                     </button>
                   )}
                 </div>
-                <div className="text-[11px] text-emerald-400">
+                <div className="text-[11px] text-[#198754] dark:text-emerald-400">
                   WAN remote access: {onu.wan_remote_access}
                 </div>
-                <div className="text-[11px] text-slate-300">
+                <div className="text-[11px] text-[#475569] dark:text-slate-300">
                   NAT:{' '}
                   <span
                     className={
                       effectiveEnableNat
-                        ? 'font-semibold text-emerald-400'
-                        : 'font-semibold text-amber-300'
+                        ? 'font-semibold text-[#198754] dark:text-emerald-400'
+                        : 'font-semibold text-[#b45309] dark:text-amber-300'
                     }
                   >
                     {effectiveEnableNat ? 'Enabled (nat enable)' : 'Disabled (CLI nat excluded)'}
@@ -2029,17 +2029,17 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
             {!editingInlinePppoe ? (
               <>
                 <div className="grid grid-cols-12 items-center py-2">
-                  <div className="col-span-4 font-semibold text-slate-300">
+                  <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                     PPPoE username
                   </div>
-                  <div className="col-span-8 flex items-center gap-2 font-mono text-white">
+                  <div className="col-span-8 flex items-center gap-2 font-mono text-[#012970] dark:text-white">
                     <span>
                       {showPppoeUser ? cleanPppoeUser : '************'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowPppoeUser(!showPppoeUser)}
-                      className="text-sky-400 hover:text-sky-300"
+                      className="text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       {showPppoeUser ? (
                         <EyeOff className="h-3.5 w-3.5" />
@@ -2051,17 +2051,17 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 </div>
 
                 <div className="grid grid-cols-12 items-center py-2">
-                  <div className="col-span-4 font-semibold text-slate-300">
+                  <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                     PPPoE password
                   </div>
-                  <div className="col-span-8 flex items-center gap-2 font-mono text-white">
+                  <div className="col-span-8 flex items-center gap-2 font-mono text-[#012970] dark:text-white">
                     <span>
                       {showPppoePass ? cleanPppoePass : '********'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowPppoePass(!showPppoePass)}
-                      className="text-sky-400 hover:text-sky-300"
+                      className="text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       {showPppoePass ? (
                         <EyeOff className="h-3.5 w-3.5" />
@@ -2075,10 +2075,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
             ) : (
               <form
                 onSubmit={handleInlinePppoePush}
-                className="space-y-2 bg-[#11243b]/80 p-3"
+                className="space-y-2 bg-slate-50 dark:bg-[#11243b]/80 p-3"
               >
                 <div className="grid grid-cols-12 items-center gap-2">
-                  <label className="col-span-4 font-semibold text-slate-200">
+                  <label className="col-span-4 font-semibold text-[#334155] dark:text-slate-200">
                     PPPoE username
                   </label>
                   <div className="col-span-8">
@@ -2086,13 +2086,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="text"
                       value={inlinePppoeUser}
                       onChange={(e) => setInlinePppoeUser(e.target.value)}
-                      className="w-full rounded border border-sky-500/60 bg-slate-950 px-2.5 py-1 font-mono text-xs text-white"
+                      className="w-full rounded border border-sky-500/60 bg-slate-100 dark:bg-slate-950 px-2.5 py-1 font-mono text-xs text-[#012970] dark:text-white"
                       required
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-12 items-center gap-2">
-                  <label className="col-span-4 font-semibold text-slate-200">
+                  <label className="col-span-4 font-semibold text-[#334155] dark:text-slate-200">
                     PPPoE password
                   </label>
                   <div className="col-span-8">
@@ -2100,7 +2100,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="text"
                       value={inlinePppoePass}
                       onChange={(e) => setInlinePppoePass(e.target.value)}
-                      className="w-full rounded border border-sky-500/60 bg-slate-950 px-2.5 py-1 font-mono text-xs text-white"
+                      className="w-full rounded border border-sky-500/60 bg-slate-100 dark:bg-slate-950 px-2.5 py-1 font-mono text-xs text-[#012970] dark:text-white"
                       required
                     />
                   </div>
@@ -2109,13 +2109,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   <button
                     type="button"
                     onClick={() => setEditingInlinePppoe(false)}
-                    className="rounded border border-slate-600 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white"
+                    className="rounded border border-[#c7d6ec] dark:border-slate-600 px-2.5 py-1 text-[11px] text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="rounded bg-[#4caf50] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#43a047]"
+                    className="rounded bg-[#4caf50] px-3 py-1 text-[11px] font-bold text-[#012970] dark:text-white hover:bg-[#43a047]"
                   >
                     Simpan & Push PPPoE ke OLT
                   </button>
@@ -2125,10 +2125,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
             {/* TV Signal (CATV) */}
             <div className="grid grid-cols-12 items-center py-2">
-              <div className="col-span-4 font-semibold text-slate-300">
+              <div className="col-span-4 font-semibold text-[#475569] dark:text-slate-300">
                 TV Signal (CATV)
               </div>
-              <div className="col-span-8 text-slate-400">Not supported</div>
+              <div className="col-span-8 text-[#6c7f99] dark:text-slate-400">Not supported</div>
             </div>
           </div>
         </div>
@@ -2170,7 +2170,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
           <button
             type="button"
             onClick={() => setLivePolling(!livePolling)}
-            className={`rounded px-3 py-1.5 text-xs font-bold text-white ${
+            className={`rounded px-3 py-1.5 text-xs font-bold text-[#012970] dark:text-white ${
               livePolling
                 ? 'animate-pulse bg-emerald-600'
                 : 'bg-[#d9534f] hover:bg-[#c9302c]'
@@ -2224,8 +2224,8 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 Delete
               </button>
             ) : (
-              <div className="flex items-center gap-1.5 rounded border border-red-500 bg-red-950/80 px-2.5 py-1">
-                <span className="text-[11px] font-bold text-red-200">Confirm?</span>
+              <div className="flex items-center gap-1.5 rounded border border-red-500 bg-[#fdecec] dark:bg-red-950/80 px-2.5 py-1">
+                <span className="text-[11px] font-bold text-[#842029] dark:text-red-200">Confirm?</span>
                 <button
                   type="button"
                   onClick={handleDelete}
@@ -2236,7 +2236,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="text-[11px] text-slate-300"
+                  className="text-[11px] text-[#475569] dark:text-slate-300"
                 >
                   No
                 </button>
@@ -2248,11 +2248,11 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
       {/* Live CLI / TR-069 Output Drawer */}
       {activeConsoleOutput && (
-        <div className="rounded-lg border border-sky-500/40 bg-slate-950 p-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="rounded-lg border border-sky-500/40 bg-slate-100 dark:bg-slate-950 p-4 shadow-xl">
+          <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 pb-2">
             <div className="flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-emerald-400" />
-              <span className="font-mono text-xs font-bold text-emerald-400">
+              <Terminal className="h-4 w-4 text-[#198754] dark:text-emerald-400" />
+              <span className="font-mono text-xs font-bold text-[#198754] dark:text-emerald-400">
                 {activeConsoleOutput.title}
               </span>
             </div>
@@ -2264,10 +2264,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   setCopiedCli(true);
                   setTimeout(() => setCopiedCli(false), 1800);
                 }}
-                className="flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:text-white"
+                className="flex items-center gap-1 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-[11px] text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
               >
                 {copiedCli ? (
-                  <Check className="h-3 w-3 text-emerald-400" />
+                  <Check className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
@@ -2276,7 +2276,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               <button
                 type="button"
                 onClick={() => setActiveConsoleOutput(null)}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 Close
               </button>
@@ -2322,7 +2322,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
             <>
               <div>
                 <div className="mb-2 flex items-center gap-2 text-sm">
-                  <span className="font-bold text-white">Traffic history</span>
+                  <span className="font-bold text-[#012970] dark:text-white">Traffic history</span>
                   <div className="flex items-center gap-1.5 text-xs">
                     {(
                       [
@@ -2341,7 +2341,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                           className={
                             trafficPeriod === p.id
                               ? 'font-bold text-white'
-                              : 'text-sky-400 hover:underline'
+                              : 'text-[#0d6efd] dark:text-sky-400 hover:underline'
                           }
                         >
                           {p.label}
@@ -2369,7 +2369,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               {/* Signal & Status history */}
               <div>
                 <div className="mb-2 flex items-center gap-2 text-sm">
-                  <span className="font-bold text-white">
+                  <span className="font-bold text-[#012970] dark:text-white">
                     Signal & Status history
                   </span>
                   <div className="flex items-center gap-1.5 text-xs">
@@ -2390,7 +2390,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                           className={
                             signalPeriod === p.id
                               ? 'font-bold text-white'
-                              : 'text-sky-400 hover:underline'
+                              : 'text-[#0d6efd] dark:text-sky-400 hover:underline'
                           }
                         >
                           {p.label}
@@ -2400,20 +2400,20 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   </div>
                 </div>
 
-                <div className="rounded border border-slate-800 bg-[#05080f] p-4">
-                  <div className="text-center font-mono text-xs font-bold text-slate-200">
+                <div className="rounded border border-[#e5edf8] dark:border-slate-800 bg-[#05080f] p-4">
+                  <div className="text-center font-mono text-xs font-bold text-[#334155] dark:text-slate-200">
                     {onu.customer_name || onu.serial_number} (SN:{' '}
                     {onu.serial_number}) - {signalPeriod} Optical Power
                   </div>
 
-                  <div className="relative mt-3 flex h-32 items-stretch justify-between border-b border-l border-slate-800 px-4">
+                  <div className="relative mt-3 flex h-32 items-stretch justify-between border-b border-l border-[#e5edf8] dark:border-slate-800 px-4">
                     {/* Reference dBm horizontal guide lines */}
-                    <div className="pointer-events-none absolute inset-x-0 top-[25%] border-t border-dashed border-slate-800/70">
+                    <div className="pointer-events-none absolute inset-x-0 top-[25%] border-t border-dashed border-[#e5edf8] dark:border-slate-800/70">
                       <span className="pl-1 font-mono text-[9px] text-slate-600">
                         -18 dBm
                       </span>
                     </div>
-                    <div className="pointer-events-none absolute inset-x-0 top-[52%] border-t border-dashed border-slate-800/70">
+                    <div className="pointer-events-none absolute inset-x-0 top-[52%] border-t border-dashed border-[#e5edf8] dark:border-slate-800/70">
                       <span className="pl-1 font-mono text-[9px] text-slate-600">
                         -24 dBm
                       </span>
@@ -2477,7 +2477,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                                 ? 'bg-amber-500'
                                 : hasRealOnuRx || pt.isLive
                                 ? 'bg-emerald-500/50'
-                                : 'bg-slate-800/40'
+                                : 'bg-slate-100/60 dark:bg-slate-800/40'
                             }`}
                           />
                         </div>
@@ -2499,9 +2499,9 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     </div>
                   )}
 
-                  <div className="mt-2 flex flex-wrap items-center justify-between font-mono text-[11px] text-slate-400">
+                  <div className="mt-2 flex flex-wrap items-center justify-between font-mono text-[11px] text-[#6c7f99] dark:text-slate-400">
                     <div className="flex flex-wrap items-center gap-4">
-                      <span className="text-emerald-400">
+                      <span className="text-[#198754] dark:text-emerald-400">
                         ■ 1490 nm ONU Rx:{' '}
                         {(
                           activeSignal?.curOnuRxDbm ??
@@ -2511,13 +2511,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         dBm
                         {activeSignal?.avgOnuRxDbm !== null &&
                           activeSignal?.avgOnuRxDbm !== undefined && (
-                            <span className="text-slate-400">
+                            <span className="text-[#6c7f99] dark:text-slate-400">
                               {' '}
                               (Avg {activeSignal.avgOnuRxDbm.toFixed(2)} dBm)
                             </span>
                           )}
                       </span>
-                      <span className="text-amber-400">
+                      <span className="text-[#c2410c] dark:text-amber-400">
                         ■ 1310 nm OLT Rx:{' '}
                         {(
                           activeSignal?.curOltRxDbm ??
@@ -2527,7 +2527,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         dBm
                         {activeSignal?.avgOltRxDbm !== null &&
                           activeSignal?.avgOltRxDbm !== undefined && (
-                            <span className="text-slate-400">
+                            <span className="text-[#6c7f99] dark:text-slate-400">
                               {' '}
                               (Avg {activeSignal.avgOltRxDbm.toFixed(2)} dBm)
                             </span>
@@ -2551,7 +2551,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
         {/* Speed profiles */}
         <div>
           <div className="mb-2 flex items-center gap-3">
-            <h3 className="text-sm font-bold text-white">Speed profiles</h3>
+            <h3 className="text-sm font-bold text-[#012970] dark:text-white">Speed profiles</h3>
             {!isReadOnly && (
               <button
                 type="button"
@@ -2565,9 +2565,9 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               </button>
             )}
           </div>
-          <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+          <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#1e3a5f] bg-[#142942] text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-[#f4f7fc] dark:bg-[#142942] text-[#475569] dark:text-slate-300">
                 <tr>
                   <th className="px-3 py-2">Service-port</th>
                   <th className="px-3 py-2">User VLAN</th>
@@ -2580,10 +2580,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 <tr className="border-b border-[#1e3a5f]/50">
                   <td className="px-3 py-2 font-mono">1</td>
                   <td className="px-3 py-2 font-mono">{vlan?.vlan_id || 101}</td>
-                  <td className="px-3 py-2 font-semibold text-white">
+                  <td className="px-3 py-2 font-semibold text-[#012970] dark:text-white">
                     {speedProfile?.profile_name || 'SMARTOLT-1G-DOWN'}
                   </td>
-                  <td className="px-3 py-2 font-semibold text-white">
+                  <td className="px-3 py-2 font-semibold text-[#012970] dark:text-white">
                     {speedProfile?.profile_name || 'SMARTOLT-1G-UP'}
                   </td>
                   <td className="px-3 py-2">
@@ -2594,7 +2594,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                           setSelectedSpeedId(onu.speed_profile_id || 1);
                           setActiveEditDialog('SPEED_PROFILE');
                         }}
-                        className="text-sky-400 hover:underline"
+                        className="text-[#0d6efd] dark:text-sky-400 hover:underline"
                       >
                         Configure
                       </button>
@@ -2610,10 +2610,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
         {/* Ethernet ports (eth_0/1 .. eth_0/8) */}
         <div>
-          <h3 className="mb-2 text-sm font-bold text-white">Ethernet ports</h3>
-          <div className="overflow-x-auto rounded border border-[#1e3a5f] bg-[#0c1c30]/90">
+          <h3 className="mb-2 text-sm font-bold text-[#012970] dark:text-white">Ethernet ports</h3>
+          <div className="overflow-x-auto rounded border border-slate-200 dark:border-[#1e3a5f] bg-white/95 dark:bg-[#0c1c30]/90">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#1e3a5f] bg-[#142942] text-slate-300">
+              <thead className="border-b border-slate-200 dark:border-[#1e3a5f] bg-[#f4f7fc] dark:bg-[#142942] text-[#475569] dark:text-slate-300">
                 <tr>
                   <th className="px-3 py-2">Port</th>
                   <th className="px-3 py-2">Admin state</th>
@@ -2624,31 +2624,31 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               </thead>
               <tbody className="divide-y divide-[#1e3a5f]/50">
                 {ethPorts.map((ep) => (
-                  <tr key={ep.portIdx} className="hover:bg-[#132842]/60">
-                    <td className="px-3 py-1.5 font-mono text-white">
+                  <tr key={ep.portIdx} className="hover:bg-slate-50 dark:hover:bg-[#f4f7fc] dark:bg-[#132842]/60">
+                    <td className="px-3 py-1.5 font-mono text-[#012970] dark:text-white">
                       eth_0/{ep.portIdx}
                     </td>
                     <td
                       className={`px-3 py-1.5 ${
                         ep.adminState === 'Unlocked'
-                          ? 'text-emerald-400'
-                          : 'text-red-400'
+                          ? 'text-[#198754] dark:text-emerald-400'
+                          : 'text-[#dc3545] dark:text-red-400'
                       }`}
                     >
                       {ep.adminState}
                     </td>
-                    <td className="px-3 py-1.5 text-slate-200">
+                    <td className="px-3 py-1.5 text-[#334155] dark:text-slate-200">
                       {ep.mode === 'Tag VLAN'
                         ? `Tag VLAN ${ep.vlanId}`
                         : ep.mode}
                     </td>
-                    <td className="px-3 py-1.5 text-slate-300">{ep.dhcpMode}</td>
+                    <td className="px-3 py-1.5 text-[#475569] dark:text-slate-300">{ep.dhcpMode}</td>
                     <td className="px-3 py-1.5">
                       {!isReadOnly ? (
                         <button
                           type="button"
                           onClick={() => setConfiguringEthPort(ep)}
-                          className="font-semibold text-sky-400 hover:underline"
+                          className="font-semibold text-[#0d6efd] dark:text-sky-400 hover:underline"
                         >
                           Configure
                         </button>
@@ -2665,7 +2665,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
         {/* WiFi Section */}
         <div className="flex flex-wrap items-center gap-3 pb-4">
-          <span className="text-sm font-bold text-white">WiFi</span>
+          <span className="text-sm font-bold text-[#012970] dark:text-white">WiFi</span>
           {!isReadOnly && (
             <button
               type="button"
@@ -2679,13 +2679,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               Enable / Configure WiFi
             </button>
           )}
-          <span className="font-mono text-xs text-slate-400">
+          <span className="font-mono text-xs text-[#6c7f99] dark:text-slate-400">
             SSID:{' '}
-            <strong className="text-slate-200">
+            <strong className="text-[#334155] dark:text-slate-200">
               {onu.wifi_ssid || 'RATMI_JETCYBER'}
             </strong>{' '}
             · WPA2 Passphrase:{' '}
-            <strong className="text-slate-200">
+            <strong className="text-[#334155] dark:text-slate-200">
               {onu.wifi_password || 'jetcyber'}
             </strong>
           </span>
@@ -2717,18 +2717,18 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
          =================================================================== */}
       {configuringEthPort && !isReadOnly && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-slate-700 bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl">
-            <div className="mb-3 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+          <div className="w-full max-w-md rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Configure ONU Ethernet Port —{' '}
-                <span className="font-mono text-sky-400">
+                <span className="font-mono text-[#0d6efd] dark:text-sky-400">
                   eth_0/{configuringEthPort.portIdx}
                 </span>
               </h3>
               <button
                 type="button"
                 onClick={() => setConfiguringEthPort(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2764,7 +2764,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               className="space-y-3"
             >
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Admin State
                 </label>
                 <select
@@ -2775,14 +2775,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       adminState: e.target.value as 'Unlocked' | 'Locked',
                     })
                   }
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                 >
                   <option value="Unlocked">Unlocked (Active)</option>
                   <option value="Locked">Locked (Shutdown)</option>
                 </select>
               </div>
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   Port VLAN Mode
                 </label>
                 <select
@@ -2793,7 +2793,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       mode: e.target.value as 'LAN' | 'Tag VLAN' | 'Transparent',
                     })
                   }
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                 >
                   <option value="LAN">LAN (Routed via ONU NAT)</option>
                   <option value="Tag VLAN">
@@ -2804,7 +2804,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               </div>
               {configuringEthPort.mode === 'Tag VLAN' && (
                 <div>
-                  <label className="block font-bold text-slate-200">
+                  <label className="block font-bold text-[#334155] dark:text-slate-200">
                     VLAN ID for `eth_0/{configuringEthPort.portIdx}`
                   </label>
                   <select
@@ -2815,7 +2815,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         vlanId: Number(e.target.value),
                       })
                     }
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 font-mono text-[#012970] dark:text-white"
                   >
                     {db.vlans.map((v) => (
                       <option key={v.id} value={v.vlan_id}>
@@ -2826,7 +2826,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 </div>
               )}
               <div>
-                <label className="block font-bold text-slate-200">
+                <label className="block font-bold text-[#334155] dark:text-slate-200">
                   DHCP Server Source
                 </label>
                 <select
@@ -2837,7 +2837,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       dhcpMode: e.target.value as 'From ONU' | 'From Internet',
                     })
                   }
-                  className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                  className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                 >
                   <option value="From ONU">From ONU (Internal LAN DHCP)</option>
                   <option value="From Internet">
@@ -2845,17 +2845,17 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   </option>
                 </select>
               </div>
-              <div className="flex justify-end gap-3 border-t border-slate-700 pt-3">
+              <div className="flex justify-end gap-3 border-t border-[#d4dfee] dark:border-slate-700 pt-3">
                 <button
                   type="button"
                   onClick={() => setConfiguringEthPort(null)}
-                  className="px-3 py-1.5 text-sky-400"
+                  className="px-3 py-1.5 text-[#0d6efd] dark:text-sky-400"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                  className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                 >
                   Update & Push Port eth_0/{configuringEthPort.portIdx}
                 </button>
@@ -2875,10 +2875,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               activeEditDialog === 'MGMT_IP' || activeEditDialog === 'ATTACHED_VLANS'
                 ? 'max-w-lg'
                 : 'max-w-md'
-            } rounded-xl border border-slate-700 bg-[#151c28] p-6 text-xs text-slate-100 shadow-2xl`}
+            } rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-50 dark:bg-[#151c28] p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl`}
           >
-            <div className="mb-4 flex items-center justify-between border-b border-slate-700 pb-3">
-              <h3 className="text-base font-bold text-white">
+            <div className="mb-4 flex items-center justify-between border-b border-[#d4dfee] dark:border-slate-700 pb-3">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 {activeEditDialog === 'MOVE_ONU' && 'Move ONU to Another PON Port'}
                 {activeEditDialog === 'METADATA' && 'Edit & Push ONU Details (Name, SN, PPPoE, Zone)'}
                 {activeEditDialog === 'ATTACHED_VLANS' && 'Update attached VLANs'}
@@ -2889,7 +2889,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
               <button
                 type="button"
                 onClick={() => setActiveEditDialog(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -2967,7 +2967,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="number"
                       value={moveBoard}
                       onChange={(e) => setMoveBoard(Number(e.target.value))}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-2.5 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
@@ -2976,7 +2976,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="number"
                       value={movePort}
                       onChange={(e) => setMovePort(Number(e.target.value))}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-2.5 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
@@ -2985,14 +2985,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="number"
                       value={moveIndex}
                       onChange={(e) => setMoveIndex(Number(e.target.value))}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-2.5 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2.5 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="submit"
-                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                   >
                     Move & Push to OLT
                   </button>
@@ -3100,7 +3100,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="text"
                       value={metaName}
                       onChange={(e) => setMetaName(e.target.value)}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
@@ -3109,31 +3109,31 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="text"
                       value={metaSn}
                       onChange={(e) => setMetaSn(e.target.value.toUpperCase())}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-emerald-300">
+                    <label className="block font-bold text-emerald-700 dark:text-emerald-300">
                       PPPoE Username
                     </label>
                     <input
                       type="text"
                       value={metaPppoeUser}
                       onChange={(e) => setMetaPppoeUser(e.target.value)}
-                      className="mt-1 w-full rounded border border-emerald-600/60 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-emerald-600/60 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-emerald-300">
+                    <label className="block font-bold text-emerald-700 dark:text-emerald-300">
                       PPPoE Password
                     </label>
                     <input
                       type="text"
                       value={metaPppoePass}
                       onChange={(e) => setMetaPppoePass(e.target.value)}
-                      className="mt-1 w-full rounded border border-emerald-600/60 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-emerald-600/60 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 </div>
@@ -3145,7 +3145,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         <button
                           type="button"
                           onClick={() => setShowInlineZoneAdd((v) => !v)}
-                          className="text-[11px] font-bold text-emerald-400 hover:underline"
+                          className="text-[11px] font-bold text-[#198754] dark:text-emerald-400 hover:underline"
                         >
                           {showInlineZoneAdd ? 'Tutup' : '+ Zone Baru'}
                         </button>
@@ -3160,7 +3160,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                             : Number(e.target.value)
                         )
                       }
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 text-[#012970] dark:text-white"
                     >
                       <option value="NONE">None</option>
                       {db.zones.map((z) => (
@@ -3170,13 +3170,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       ))}
                     </select>
                     {showInlineZoneAdd && onQuickAddZone && (
-                      <div className="mt-1.5 flex items-center gap-1.5 rounded border border-emerald-500/40 bg-[#0d1f33] p-1.5">
+                      <div className="mt-1.5 flex items-center gap-1.5 rounded border border-emerald-500/40 bg-[#f4f7fc] dark:bg-[#0d1f33] p-1.5">
                         <input
                           type="text"
                           value={inlineZoneName}
                           onChange={(e) => setInlineZoneName(e.target.value)}
                           placeholder="Nama Zone baru..."
-                          className="w-full rounded border border-slate-600 bg-[#152840] px-2 py-1 text-[11px] text-white"
+                          className="w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#152840] px-2 py-1 text-[11px] text-[#012970] dark:text-white"
                         />
                         <button
                           type="button"
@@ -3206,7 +3206,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         <button
                           type="button"
                           onClick={() => setShowInlineSectorAdd((v) => !v)}
-                          className="text-[11px] font-bold text-emerald-400 hover:underline"
+                          className="text-[11px] font-bold text-[#198754] dark:text-emerald-400 hover:underline"
                         >
                           {showInlineSectorAdd ? 'Tutup' : '+ Sector Baru'}
                         </button>
@@ -3221,7 +3221,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                             : Number(e.target.value)
                         )
                       }
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 text-[#012970] dark:text-white"
                     >
                       <option value="NONE">None</option>
                       {(db.sectors || []).map((s) => (
@@ -3231,13 +3231,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       ))}
                     </select>
                     {showInlineSectorAdd && onQuickAddSector && (
-                      <div className="mt-1.5 flex items-center gap-1.5 rounded border border-emerald-500/40 bg-[#0d1f33] p-1.5">
+                      <div className="mt-1.5 flex items-center gap-1.5 rounded border border-emerald-500/40 bg-[#f4f7fc] dark:bg-[#0d1f33] p-1.5">
                         <input
                           type="text"
                           value={inlineSectorName}
                           onChange={(e) => setInlineSectorName(e.target.value)}
                           placeholder="Nama Sector/RK..."
-                          className="w-full rounded border border-slate-600 bg-[#152840] px-2 py-1 text-[11px] text-white"
+                          className="w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#152840] px-2 py-1 text-[11px] text-[#012970] dark:text-white"
                         />
                         <button
                           type="button"
@@ -3274,7 +3274,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         <button
                           type="button"
                           onClick={() => setShowInlineOdbAdd((v) => !v)}
-                          className="text-[11px] font-bold text-emerald-400 hover:underline"
+                          className="text-[11px] font-bold text-[#198754] dark:text-emerald-400 hover:underline"
                         >
                           {showInlineOdbAdd ? 'Tutup' : '+ ODP Baru'}
                         </button>
@@ -3291,14 +3291,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       maxVisibleItems={10}
                     />
                     {showInlineOdbAdd && onQuickAddSplitter && (
-                      <div className="mt-1.5 space-y-1.5 rounded border border-emerald-500/40 bg-[#0d1f33] p-1.5">
+                      <div className="mt-1.5 space-y-1.5 rounded border border-emerald-500/40 bg-[#f4f7fc] dark:bg-[#0d1f33] p-1.5">
                         <div className="flex items-center gap-1.5">
                           <input
                             type="text"
                             value={inlineOdbName}
                             onChange={(e) => setInlineOdbName(e.target.value)}
                             placeholder="Nama ODP (mis. ODP-ML-01)..."
-                            className="w-full rounded border border-slate-600 bg-[#152840] px-2 py-1 text-[11px] text-white"
+                            className="w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#152840] px-2 py-1 text-[11px] text-[#012970] dark:text-white"
                           />
                           <select
                             value={inlineOdbRatio}
@@ -3313,7 +3313,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                                   | '1:64'
                               )
                             }
-                            className="rounded border border-slate-600 bg-[#152840] px-1.5 py-1 font-mono text-[11px] text-white"
+                            className="rounded border border-[#c7d6ec] dark:border-slate-600 bg-[#f4f7fc] dark:bg-[#152840] px-1.5 py-1 font-mono text-[11px] text-[#012970] dark:text-white"
                           >
                             <option value="1:4">1:4</option>
                             <option value="1:8">1:8</option>
@@ -3368,7 +3368,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                             : Number(e.target.value)
                         )
                       }
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                     >
                       <option value="NONE">None</option>
                       {Array.from(
@@ -3387,7 +3387,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   </div>
                 </div>
                 <div>
-                  <label className="flex items-center gap-2 text-xs text-slate-200">
+                  <label className="flex items-center gap-2 text-xs text-[#334155] dark:text-slate-200">
                     <input
                       type="checkbox"
                       checked={metaRebindAll}
@@ -3403,7 +3403,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     type="text"
                     value={metaAddress}
                     onChange={(e) => setMetaAddress(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 text-[#012970] dark:text-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -3413,7 +3413,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="text"
                       value={metaContact}
                       onChange={(e) => setMetaContact(e.target.value)}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
@@ -3422,7 +3422,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       type="text"
                       value={metaExtId}
                       onChange={(e) => setMetaExtId(e.target.value)}
-                      className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                      className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                     />
                   </div>
                 </div>
@@ -3430,13 +3430,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   <button
                     type="button"
                     onClick={() => setActiveEditDialog(null)}
-                    className="px-3 py-1.5 text-slate-300 hover:text-white"
+                    className="px-3 py-1.5 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white hover:bg-[#43a047]"
+                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white hover:bg-[#43a047]"
                   >
                     Save Changes
                   </button>
@@ -3532,7 +3532,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   className="space-y-4"
                 >
                   <div className="grid grid-cols-12 items-start gap-3">
-                    <label className="col-span-3 pt-2.5 text-right text-sm font-bold text-slate-200">
+                    <label className="col-span-3 pt-2.5 text-right text-sm font-bold text-[#334155] dark:text-slate-200">
                       VLANs
                     </label>
                     <div className="relative col-span-9">
@@ -3541,18 +3541,18 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                         onClick={() =>
                           setAttachedVlanDropdownOpen((prev) => !prev)
                         }
-                        className="flex w-full items-center justify-between rounded-md border border-blue-500 bg-[#1c2536] px-3.5 py-2.5 text-left text-sm font-medium text-white shadow-inner"
+                        className="flex w-full items-center justify-between rounded-md border border-blue-500 bg-white dark:bg-[#1c2536] px-3.5 py-2.5 text-left text-sm font-medium text-[#012970] dark:text-white shadow-inner"
                       >
                         <span className="truncate">{selectedSummaryLabel}</span>
-                        <ChevronDown className="h-4 w-4 shrink-0 text-slate-300" />
+                        <ChevronDown className="h-4 w-4 shrink-0 text-[#475569] dark:text-slate-300" />
                       </button>
 
                       {attachedVlanDropdownOpen && (
-                        <div className="mt-1 overflow-hidden rounded-md border border-slate-700 bg-[#0f1722] shadow-2xl">
+                        <div className="mt-1 overflow-hidden rounded-md border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#0f1722] shadow-2xl">
                           {/* Search Box inside Dropdown (Screenshot 1) */}
-                          <div className="p-2.5 border-b border-slate-800">
-                            <div className="flex items-center overflow-hidden rounded border border-slate-700 bg-[#182232]">
-                              <div className="flex items-center justify-center px-2.5 text-slate-400 border-r border-slate-700 py-2">
+                          <div className="p-2.5 border-b border-[#e5edf8] dark:border-slate-800">
+                            <div className="flex items-center overflow-hidden rounded border border-[#d4dfee] dark:border-slate-700 bg-[#f4f7fc] dark:bg-[#182232]">
+                              <div className="flex items-center justify-center px-2.5 text-[#6c7f99] dark:text-slate-400 border-r border-[#d4dfee] dark:border-slate-700 py-2">
                                 <Search className="h-4 w-4" />
                               </div>
                               <input
@@ -3562,12 +3562,12 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                                   setAttachedVlanSearch(e.target.value)
                                 }
                                 placeholder="Search"
-                                className="w-full bg-transparent px-3 py-2 text-sm text-white placeholder-slate-400 focus:outline-hidden"
+                                className="w-full bg-transparent px-3 py-2 text-sm text-[#012970] dark:text-white placeholder-slate-400 focus:outline-hidden"
                               />
                               <button
                                 type="button"
                                 onClick={() => setAttachedVlanSearch('')}
-                                className="flex items-center justify-center border-l border-slate-700 px-2.5 py-2 text-slate-300 hover:text-white"
+                                className="flex items-center justify-center border-l border-[#d4dfee] dark:border-slate-700 px-2.5 py-2 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                               >
                                 <XCircle className="h-4 w-4" />
                               </button>
@@ -3575,7 +3575,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                           </div>
 
                           {/* Select All Checkbox */}
-                          <label className="flex cursor-pointer items-center gap-3 border-b border-slate-800/80 px-4 py-2.5 text-sm font-bold text-white hover:bg-[#16263d]">
+                          <label className="flex cursor-pointer items-center gap-3 border-b border-[#e5edf8] dark:border-slate-800/80 px-4 py-2.5 text-sm font-bold text-[#012970] dark:text-white hover:bg-[#f4f7fc] dark:bg-[#16263d]">
                             <input
                               type="checkbox"
                               checked={allFilteredSelected}
@@ -3604,7 +3604,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                           </label>
 
                           {/* Multi-Select VLAN Checkboxes */}
-                          <div className="max-h-52 overflow-y-auto divide-y divide-slate-800/60">
+                          <div className="max-h-52 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800/60">
                             {filteredVlans.map((v) => {
                               const isChecked = selectedAttachedVlans.includes(
                                 v.vlan_id
@@ -3612,10 +3612,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                               return (
                                 <label
                                   key={v.id}
-                                  className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm text-white transition ${
+                                  className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm text-[#012970] dark:text-white transition ${
                                     isChecked
-                                      ? 'bg-[#12263f] font-semibold'
-                                      : 'hover:bg-[#162234]'
+                                      ? 'bg-[#e8f1ff] dark:bg-[#12263f] font-semibold'
+                                      : 'hover:bg-[#f0f5ff] dark:hover:bg-[#162234]'
                                   }`}
                                 >
                                   <input
@@ -3643,32 +3643,32 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   </div>
 
                   {/* Helper Info Box (Screenshot 1) */}
-                  <div className="space-y-2 rounded-md border border-slate-700/80 bg-[#182232] p-3.5 text-xs leading-relaxed text-slate-300">
+                  <div className="space-y-2 rounded-md border border-[#d4dfee] dark:border-slate-700/80 bg-[#f4f7fc] dark:bg-[#182232] p-3.5 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
                     <div className="flex items-start gap-2">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#6c7f99] dark:text-slate-400" />
                       <span>
                         Select from the list the VLANs you want to attach to this ONU.
                       </span>
                     </div>
                     <div className="flex items-start gap-2">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#6c7f99] dark:text-slate-400" />
                       <span>
                         After changing the attached VLANs list, go to Ethernet ports or WiFi sections to assign VLANs as desired.
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-4 border-t border-slate-700 pt-4">
+                  <div className="flex items-center justify-end gap-4 border-t border-[#d4dfee] dark:border-slate-700 pt-4">
                     <button
                       type="button"
                       onClick={() => setActiveEditDialog(null)}
-                      className="px-3 py-2 text-sm font-semibold text-sky-400 hover:text-sky-300"
+                      className="px-3 py-2 text-sm font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       Close
                     </button>
                     <button
                       type="submit"
-                      className="rounded-md bg-[#4caf50] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#43a047]"
+                      className="rounded-md bg-[#4caf50] px-5 py-2 text-sm font-bold text-[#012970] dark:text-white shadow hover:bg-[#43a047]"
                     >
                       Update
                     </button>
@@ -3766,14 +3766,14 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   className="space-y-4"
                 >
                   {/* Section 1: TR069 Profile (Screenshot 2) */}
-                  <div className="rounded-lg border border-slate-700/90 bg-[#16202e]">
-                    <div className="flex items-center gap-2 border-b border-slate-700/80 px-4 py-2.5 text-sm font-bold text-sky-400">
+                  <div className="rounded-lg border border-[#d4dfee] dark:border-slate-700/90 bg-[#f4f7fc] dark:bg-[#16202e]">
+                    <div className="flex items-center gap-2 border-b border-[#d4dfee] dark:border-slate-700/80 px-4 py-2.5 text-sm font-bold text-[#0d6efd] dark:text-sky-400">
                       <Settings className="h-4 w-4" />
                       <span>TR069 Profile</span>
                     </div>
                     <div className="space-y-4 p-4">
                       <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-                        <label className="text-sm font-bold text-sky-400 sm:col-span-4 sm:text-right sm:pr-3">
+                        <label className="text-sm font-bold text-[#0d6efd] dark:text-sky-400 sm:col-span-4 sm:text-right sm:pr-3">
                           TR069 Profile
                         </label>
                         <div className="sm:col-span-8">
@@ -3794,7 +3794,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                                 }
                               }
                             }}
-                            className="w-full rounded-md border border-blue-500 bg-[#1c2536] px-3.5 py-2 text-sm font-medium text-white focus:outline-hidden"
+                            className="w-full rounded-md border border-blue-500 bg-white dark:bg-[#1c2536] px-3.5 py-2 text-sm font-medium text-[#012970] dark:text-white focus:outline-hidden"
                           >
                             {db.tr069_profiles.map((prof) => (
                               <option key={prof.id} value={prof.id}>
@@ -3807,10 +3807,10 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       </div>
 
                       <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-                        <label className="text-sm font-bold text-slate-200 sm:col-span-4 sm:text-right sm:pr-3">
+                        <label className="text-sm font-bold text-[#334155] dark:text-slate-200 sm:col-span-4 sm:text-right sm:pr-3">
                           Tr069 interface
                         </label>
-                        <div className="flex items-center gap-3 text-sm text-white sm:col-span-8">
+                        <div className="flex items-center gap-3 text-sm text-[#012970] dark:text-white sm:col-span-8">
                           <label className="flex cursor-pointer items-center gap-2">
                             <input
                               type="radio"
@@ -3838,17 +3838,17 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   </div>
 
                   {/* Section 2: Mgmt IP (Screenshot 2) */}
-                  <div className="rounded-lg border border-slate-700/90 bg-[#16202e]">
-                    <div className="flex items-center gap-2 border-b border-slate-700/80 px-4 py-2.5 text-sm font-bold text-sky-400">
+                  <div className="rounded-lg border border-[#d4dfee] dark:border-slate-700/90 bg-[#f4f7fc] dark:bg-[#16202e]">
+                    <div className="flex items-center gap-2 border-b border-[#d4dfee] dark:border-slate-700/80 px-4 py-2.5 text-sm font-bold text-[#0d6efd] dark:text-sky-400">
                       <Server className="h-4 w-4" />
                       <span>Mgmt IP</span>
                     </div>
                     <div className="space-y-4 p-4">
                       <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-                        <label className="text-sm font-bold text-slate-200 sm:col-span-4 sm:text-right sm:pr-3">
+                        <label className="text-sm font-bold text-[#334155] dark:text-slate-200 sm:col-span-4 sm:text-right sm:pr-3">
                           Mgmt IP mode
                         </label>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-white sm:col-span-8">
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-[#012970] dark:text-white sm:col-span-8">
                           <label className="flex cursor-pointer items-center gap-2">
                             <input
                               type="radio"
@@ -3883,39 +3883,39 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       </div>
 
                       {mgmtIpModeInput === 'STATIC_IP' && (
-                        <div className="grid grid-cols-1 gap-2.5 rounded border border-slate-700 bg-slate-900/60 p-3 sm:col-span-8 sm:col-start-5">
+                        <div className="grid grid-cols-1 gap-2.5 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900/60 p-3 sm:col-span-8 sm:col-start-5">
                           <div>
-                            <label className="block text-xs font-semibold text-slate-300">
+                            <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300">
                               IPv4 Address
                             </label>
                             <input
                               type="text"
                               value={mgmtIpInput}
                               onChange={(e) => setMgmtIpInput(e.target.value)}
-                              className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-2.5 py-1.5 font-mono text-xs text-white"
+                              className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                             />
                           </div>
                           <div className="grid grid-cols-2 gap-2">
                             <div>
-                              <label className="block text-xs font-semibold text-slate-300">
+                              <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300">
                                 Subnet Mask
                               </label>
                               <input
                                 type="text"
                                 value={mgmtMaskInput}
                                 onChange={(e) => setMgmtMaskInput(e.target.value)}
-                                className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-2.5 py-1.5 font-mono text-xs text-white"
+                                className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-slate-300">
+                              <label className="block text-xs font-semibold text-[#475569] dark:text-slate-300">
                                 Gateway
                               </label>
                               <input
                                 type="text"
                                 value={mgmtGwInput}
                                 onChange={(e) => setMgmtGwInput(e.target.value)}
-                                className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-2.5 py-1.5 font-mono text-xs text-white"
+                                className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                               />
                             </div>
                           </div>
@@ -3924,7 +3924,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                         <div className="space-y-3 sm:col-span-8 sm:col-start-5">
-                          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-white">
+                          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#012970] dark:text-white">
                             <input
                               type="checkbox"
                               checked={mgmtKeepServicePort}
@@ -3942,7 +3942,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                             </span>
                           </label>
 
-                          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-white">
+                          <label className="flex cursor-pointer items-start gap-2.5 text-sm text-[#012970] dark:text-white">
                             <input
                               type="checkbox"
                               checked={mgmtAllowRemoteAccess}
@@ -3959,7 +3959,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                       </div>
 
                       <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-                        <label className="text-sm font-bold text-slate-200 sm:col-span-4 sm:text-right sm:pr-3">
+                        <label className="text-sm font-bold text-[#334155] dark:text-slate-200 sm:col-span-4 sm:text-right sm:pr-3">
                           Mgmt VLAN-ID
                         </label>
                         <div className="sm:col-span-8">
@@ -3968,7 +3968,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                             onChange={(e) =>
                               setMgmtVlanInput(Number(e.target.value))
                             }
-                            className="w-full rounded-md border border-slate-600 bg-[#1c2536] px-3.5 py-2 text-sm font-medium text-white focus:border-blue-500 focus:outline-hidden"
+                            className="w-full rounded-md border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3.5 py-2 text-sm font-medium text-[#012970] dark:text-white focus:border-blue-500 focus:outline-hidden"
                           >
                             {!hasVlan100 && (
                               <option value={100}>100 - TR069</option>
@@ -3984,17 +3984,17 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-end gap-4 border-t border-slate-700 pt-4">
+                  <div className="flex items-center justify-end gap-4 border-t border-[#d4dfee] dark:border-slate-700 pt-4">
                     <button
                       type="button"
                       onClick={() => setActiveEditDialog(null)}
-                      className="px-3 py-2 text-sm font-semibold text-sky-400 hover:text-sky-300"
+                      className="px-3 py-2 text-sm font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300"
                     >
                       Close
                     </button>
                     <button
                       type="submit"
-                      className="rounded-md bg-[#4caf50] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#43a047]"
+                      className="rounded-md bg-[#4caf50] px-5 py-2 text-sm font-bold text-[#012970] dark:text-white shadow hover:bg-[#43a047]"
                     >
                       Update
                     </button>
@@ -4043,7 +4043,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                   <select
                     value={selectedSpeedId}
                     onChange={(e) => setSelectedSpeedId(Number(e.target.value))}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-2 text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-2 text-[#012970] dark:text-white"
                   >
                     {db.speed_profiles.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -4055,7 +4055,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="submit"
-                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                   >
                     Apply & Push Speed Profile
                   </button>
@@ -4108,7 +4108,7 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     type="text"
                     value={wifiSsidInput}
                     onChange={(e) => setWifiSsidInput(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
@@ -4117,13 +4117,13 @@ Software1 version:   V9.0.10P1N8 (Standby)`,
                     type="text"
                     value={wifiPassInput}
                     onChange={(e) => setWifiPassInput(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-600 bg-[#1c2536] px-3 py-1.5 font-mono text-white"
+                    className="mt-1 w-full rounded border border-[#c7d6ec] dark:border-slate-600 bg-white dark:bg-[#1c2536] px-3 py-1.5 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="submit"
-                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-white"
+                    className="rounded bg-[#4caf50] px-4 py-1.5 font-bold text-[#012970] dark:text-white"
                   >
                     Apply & Push WiFi Settings
                   </button>

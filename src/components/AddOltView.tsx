@@ -192,16 +192,16 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
       {/* Top Header Bar matching Screenshot _365A2C64 */}
       <div className="flex items-center justify-between border-b border-[#1e3a5f]/80 pb-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded border border-[#2a4d7a] bg-[#102542] text-sky-400 shadow-inner">
+          <div className="flex h-9 w-9 items-center justify-center rounded border border-[#2a4d7a] bg-[#e8f1ff] dark:bg-[#102542] text-[#0d6efd] dark:text-sky-400 shadow-inner">
             <Server className="h-4 w-4" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-white">Add OLT</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#012970] dark:text-white">Add OLT</h1>
         </div>
 
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-1.5 rounded bg-[#4e5968] px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-[#3e4856]"
+          className="flex items-center gap-1.5 rounded bg-[#4e5968] px-3.5 py-2 text-xs font-bold text-[#012970] dark:text-white shadow hover:bg-[#3e4856]"
         >
           <List className="h-3.5 w-3.5" />
           Back to OLTs
@@ -211,10 +211,10 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
       {/* Main Form Card Container matching Screenshot _365A2C64 */}
       <form
         onSubmit={handleSubmit}
-        className="rounded border border-[#1e3a5f] bg-[#0b1b30]/85 px-6 py-7 shadow-2xl"
+        className="rounded border border-slate-200 dark:border-[#1e3a5f] bg-white dark:bg-[#0b1b30]/85 px-6 py-7 shadow-2xl"
       >
         {formError && (
-          <div className="mb-5 max-w-3xl rounded border border-red-500/50 bg-red-950/60 px-4 py-2.5 text-xs font-semibold text-red-200">
+          <div className="mb-5 max-w-3xl rounded border border-red-500/50 bg-[#fdecec] dark:bg-red-950/60 px-4 py-2.5 text-xs font-semibold text-[#842029] dark:text-red-200">
             {formError}
           </div>
         )}
@@ -222,7 +222,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
         <div className="max-w-3xl space-y-4">
           {/* 1. Name */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               Name
             </label>
             <div className="sm:col-span-9">
@@ -231,14 +231,14 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder=""
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* 2. OLT IP or FQDN */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               OLT IP or FQDN
             </label>
             <div className="sm:col-span-9">
@@ -247,21 +247,21 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 value={ipOrFqdn}
                 onChange={(e) => setIpOrFqdn(e.target.value)}
                 placeholder=""
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 font-mono text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* 3. Connection protocol */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               Connection protocol
             </label>
             <div className="sm:col-span-9">
               <select
                 value={protocol}
                 onChange={(e) => setProtocol(e.target.value as 'Telnet' | 'SSH')}
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               >
                 <option value="Telnet">Telnet</option>
                 <option value="SSH">SSH v2</option>
@@ -271,7 +271,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
 
           {/* 4. Telnet TCP port */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               {protocol === 'Telnet' ? 'Telnet TCP port' : 'SSH TCP port'}
             </label>
             <div className="sm:col-span-9">
@@ -279,14 +279,14 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 type="text"
                 value={tcpPort}
                 onChange={(e) => setTcpPort(e.target.value)}
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 font-mono text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* 5. OLT telnet username */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               OLT telnet username
             </label>
             <div className="sm:col-span-9">
@@ -294,14 +294,14 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 type="text"
                 value={telnetUsername}
                 onChange={(e) => setTelnetUsername(e.target.value)}
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* 6. OLT telnet password */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               OLT telnet password
             </label>
             <div className="sm:col-span-9">
@@ -309,14 +309,14 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 type="password"
                 value={telnetPassword}
                 onChange={(e) => setTelnetPassword(e.target.value)}
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* 7. SNMP read-only community + Dark Tooltip matching Screenshot _365A2C64 */}
           <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="pt-2 font-bold leading-tight text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="pt-2 font-bold leading-tight text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               SNMP read-only
               <br />
               community
@@ -328,18 +328,18 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                   value={snmpRoCommunity}
                   onFocus={() => setShowSnmpTooltip(true)}
                   onChange={(e) => setSnmpRoCommunity(e.target.value)}
-                  className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+                  className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 font-mono text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
                 />
                 <button
                   type="button"
                   title="Generate new random SNMP community"
                   onClick={() => setSnmpRoCommunity(generateRandomCommunity())}
-                  className="rounded border border-[#254168] bg-[#142742] p-2 text-slate-300 hover:text-white"
+                  className="rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742] p-2 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="mt-1 text-[11px] text-slate-400">
+              <div className="mt-1 text-[11px] text-[#6c7f99] dark:text-slate-400">
                 Will be automatically created on the OLT
               </div>
 
@@ -348,11 +348,11 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 <div
                   onClick={() => setShowSnmpTooltip(false)}
                   title="Click to dismiss tooltip"
-                  className="mt-1 cursor-pointer sm:absolute sm:top-2 sm:left-1/2 sm:z-20 sm:w-64 sm:-translate-x-1/2 rounded border border-slate-700 bg-[#070b12]/95 px-3 py-2 text-center text-[11px] leading-snug text-slate-200 shadow-2xl"
+                  className="mt-1 cursor-pointer sm:absolute sm:top-2 sm:left-1/2 sm:z-20 sm:w-64 sm:-translate-x-1/2 rounded border border-[#d4dfee] dark:border-slate-700 bg-white/95 dark:bg-[#070b12]/95 px-3 py-2 text-center text-[11px] leading-snug text-[#334155] dark:text-slate-200 shadow-2xl"
                 >
                   Between 12 and 25 characters (at least 1 lowercase letter, 1
                   uppercase letter, 1 number and 1 special character)
-                  <div className="mx-auto mt-1 h-2 w-2 rotate-45 border-r border-b border-slate-700 bg-[#070b12]" />
+                  <div className="mx-auto mt-1 h-2 w-2 rotate-45 border-r border-b border-[#d4dfee] dark:border-slate-700 bg-[#070b12]" />
                 </div>
               )}
             </div>
@@ -360,7 +360,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
 
           {/* 8. SNMP read-write community */}
           <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="pt-2 font-bold leading-tight text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="pt-2 font-bold leading-tight text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               SNMP read-write
               <br />
               community
@@ -371,18 +371,18 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                   type="text"
                   value={snmpRwCommunity}
                   onChange={(e) => setSnmpRwCommunity(e.target.value)}
-                  className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+                  className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 font-mono text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
                 />
                 <button
                   type="button"
                   title="Generate new random SNMP RW community"
                   onClick={() => setSnmpRwCommunity(generateRandomCommunity())}
-                  className="rounded border border-[#254168] bg-[#142742] p-2 text-slate-300 hover:text-white"
+                  className="rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742] p-2 text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="mt-1 text-[11px] text-slate-400">
+              <div className="mt-1 text-[11px] text-[#6c7f99] dark:text-slate-400">
                 Will be automatically created on the OLT
               </div>
             </div>
@@ -390,7 +390,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
 
           {/* 9. SNMP UDP port */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               SNMP UDP port
             </label>
             <div className="sm:col-span-9">
@@ -398,18 +398,18 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 type="text"
                 value={snmpUdpPort}
                 onChange={(e) => setSnmpUdpPort(e.target.value)}
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 font-mono text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               />
             </div>
           </div>
 
           {/* 10. IPTV module */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               IPTV module
             </label>
             <div className="sm:col-span-9">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-white">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#012970] dark:text-white">
                 <input
                   type="checkbox"
                   checked={iptvEnabled}
@@ -423,7 +423,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
 
           {/* 11. Manufacturer */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               Manufacturer
             </label>
             <div className="sm:col-span-9">
@@ -432,7 +432,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 onChange={(e) =>
                   handleManufacturerChange(e.target.value as 'Huawei' | 'ZTE')
                 }
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               >
                 <option value="Huawei">Huawei</option>
                 <option value="ZTE">ZTE</option>
@@ -442,14 +442,14 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
 
           {/* 12. OLT hardware version */}
           <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               OLT hardware version
             </label>
             <div className="sm:col-span-9">
               <select
                 value={hardwareVersion}
                 onChange={(e) => setHardwareVersion(e.target.value)}
-                className="w-full rounded border border-[#254168] bg-[#142742]/90 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none"
+                className="w-full rounded border border-slate-300 dark:border-[#254168] bg-white dark:bg-[#142742]/90 px-3 py-2 text-xs text-[#012970] dark:text-white focus:border-sky-400 focus:outline-none"
               >
                 {(manufacturer === 'Huawei' ? HUAWEI_MODELS : ZTE_MODELS).map(
                   (model) => (
@@ -470,8 +470,8 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 {/* Realistic 3D Rack OLT Chassis Card */}
                 <div className="relative h-28 w-28 rounded border border-slate-500/80 bg-gradient-to-br from-slate-200 via-slate-300 to-slate-400 p-1.5 shadow-xl">
                   {/* Top dark fan tray bar */}
-                  <div className="mb-1 flex h-3 items-center justify-between rounded-xs bg-slate-800 px-1.5">
-                    <span className="font-mono text-[7px] font-bold text-amber-300">
+                  <div className="mb-1 flex h-3 items-center justify-between rounded-xs bg-slate-100 dark:bg-slate-800 px-1.5">
+                    <span className="font-mono text-[7px] font-bold text-amber-700 dark:text-amber-300">
                       {hardwareVersion}
                     </span>
                     <div className="flex gap-0.5">
@@ -480,7 +480,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                     </div>
                   </div>
                   {/* Vertical GPON / Control Board Slots */}
-                  <div className="grid h-19 grid-cols-10 gap-0.5 rounded-xs border border-slate-600 bg-slate-700 p-0.5">
+                  <div className="grid h-19 grid-cols-10 gap-0.5 rounded-xs border border-slate-300 dark:border-slate-600 bg-slate-200 dark:bg-slate-700 p-0.5">
                     {Array.from({ length: 10 }).map((_, idx) => (
                       <div
                         key={idx}
@@ -492,30 +492,30 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                       >
                         <span className="h-1 w-full bg-emerald-600" />
                         <div className="space-y-[1px]">
-                          <div className="h-0.5 w-full bg-slate-700" />
-                          <div className="h-0.5 w-full bg-slate-700" />
-                          <div className="h-0.5 w-full bg-slate-700" />
-                          <div className="h-0.5 w-full bg-slate-700" />
+                          <div className="h-0.5 w-full bg-slate-200 dark:bg-slate-700" />
+                          <div className="h-0.5 w-full bg-slate-200 dark:bg-slate-700" />
+                          <div className="h-0.5 w-full bg-slate-200 dark:bg-slate-700" />
+                          <div className="h-0.5 w-full bg-slate-200 dark:bg-slate-700" />
                         </div>
                         <span className="h-1 w-full bg-amber-500/80" />
                       </div>
                     ))}
                   </div>
                   {/* Bottom Rack Ear / Ground Bar */}
-                  <div className="mt-1 h-1.5 w-full rounded-xs bg-slate-700" />
+                  <div className="mt-1 h-1.5 w-full rounded-xs bg-slate-200 dark:bg-slate-700" />
                 </div>
 
                 {/* Manufacturer Badge matching bottom-right of chassis in Screenshot _365A2C64 */}
                 {manufacturer === 'Huawei' ? (
-                  <div className="-ml-4 flex flex-col items-center rounded bg-[#0c1c30]/90 px-1.5 py-0.5 shadow">
+                  <div className="-ml-4 flex flex-col items-center rounded bg-white/95 dark:bg-[#0c1c30]/90 px-1.5 py-0.5 shadow">
                     <div className="text-sm leading-none text-red-500">✿</div>
                     <span className="font-sans text-[7px] font-extrabold tracking-widest text-red-500">
                       HUAWEI
                     </span>
                   </div>
                 ) : (
-                  <div className="-ml-4 flex flex-col items-center rounded bg-[#0c1c30]/90 px-1.5 py-0.5 shadow">
-                    <span className="font-sans text-[10px] font-extrabold tracking-tight text-sky-400">
+                  <div className="-ml-4 flex flex-col items-center rounded bg-white/95 dark:bg-[#0c1c30]/90 px-1.5 py-0.5 shadow">
+                    <span className="font-sans text-[10px] font-extrabold tracking-tight text-[#0d6efd] dark:text-sky-400">
                       ZTE中兴
                     </span>
                   </div>
@@ -526,11 +526,11 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
 
           {/* 14. Supported PON types */}
           <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12 sm:gap-4">
-            <label className="pt-0.5 font-bold text-slate-200 sm:col-span-3 sm:text-right">
+            <label className="pt-0.5 font-bold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right">
               Supported PON types
             </label>
             <div className="space-y-2 sm:col-span-9">
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#012970] dark:text-white">
                 <input
                   type="radio"
                   name="supportedPonTypes"
@@ -543,7 +543,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 <span>GPON (GPON, XGPON, XGSPON)</span>
               </label>
 
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#012970] dark:text-white">
                 <input
                   type="radio"
                   name="supportedPonTypes"
@@ -554,7 +554,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 <span>EPON (EPON, 10G-EPON)</span>
               </label>
 
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-white">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#012970] dark:text-white">
                 <input
                   type="radio"
                   name="supportedPonTypes"
@@ -579,8 +579,8 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:gap-4">
               <div className="sm:col-span-3" />
               <div className="sm:col-span-9">
-                <div className="rounded border border-emerald-500/40 bg-emerald-950/50 p-3 font-mono text-[11px] text-emerald-300">
-                  <div className="mb-1.5 flex items-center gap-1.5 font-sans text-xs font-bold text-emerald-400">
+                <div className="rounded border border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/50 p-3 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
+                  <div className="mb-1.5 flex items-center gap-1.5 font-sans text-xs font-bold text-[#198754] dark:text-emerald-400">
                     <CheckCircle2 className="h-4 w-4" />
                     SmartOLT Connection & SNMP Provisioning Test Passed
                   </div>
@@ -609,7 +609,7 @@ export const AddOltView: React.FC<AddOltViewProps> = ({ onBack, onSaveOlt }) => 
                 <button
                   type="button"
                   onClick={onBack}
-                  className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
+                  className="text-xs font-semibold text-[#0d6efd] dark:text-sky-400 hover:text-[#0a58ca] dark:hover:text-[#0a58ca] dark:text-sky-300 hover:underline"
                 >
                   Cancel
                 </button>

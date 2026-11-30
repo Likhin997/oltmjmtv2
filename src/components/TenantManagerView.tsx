@@ -419,14 +419,14 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/40 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300">
+            <span className="inline-flex items-center gap-1 rounded-md border border-purple-500/40 bg-[#f3eeff] dark:bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-700 dark:text-purple-300">
               SUPERADMIN SAAS CONTROL
             </span>
           </div>
-          <h2 className="mt-1 text-lg font-bold text-white">
+          <h2 className="mt-1 text-lg font-bold text-[#012970] dark:text-white">
             Manajemen Akun Penyewa (Multi-Tenant Terisolasi) &amp; Kontrol Isolir
           </h2>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#6c7f99] dark:text-slate-400">
             Setiap akun penyewa memiliki database OLT, ONU, Zone, RK, User, Backup, dan Branding yang 100% terpisah. Anda dapat mengisolir atau mengaktifkan akun penyewa kapan saja secara instan.
           </p>
         </div>
@@ -435,7 +435,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
             type="button"
             onClick={() => void loadTenants()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-[#334155] dark:text-slate-200 transition hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -453,64 +453,64 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4">
+          <div className="flex items-center justify-between text-xs text-[#6c7f99] dark:text-slate-400">
             <span>Total Penyewa</span>
-            <Building2 className="h-4 w-4 text-sky-400" />
+            <Building2 className="h-4 w-4 text-[#0d6efd] dark:text-sky-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">
+          <div className="mt-2 font-mono text-2xl font-bold text-[#012970] dark:text-white">
             {totalTenants}
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-[11px] text-[#6c7f99] dark:text-slate-400">
             Workspace 100% terisolasi
           </div>
         </div>
 
-        <div className="rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-4">
-          <div className="flex items-center justify-between text-xs text-emerald-300/90">
+        <div className="rounded-xl border border-emerald-500/25 bg-[#e6f7ee] dark:bg-emerald-950/20 p-4">
+          <div className="flex items-center justify-between text-xs text-[#146c43] dark:text-emerald-300/90">
             <span>Penyewa Aktif</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <ShieldCheck className="h-4 w-4 text-[#198754] dark:text-emerald-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-emerald-300">
+          <div className="mt-2 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-300">
             {activeTenants}
           </div>
-          <div className="mt-1 text-[11px] text-emerald-200/70">
+          <div className="mt-1 text-[11px] text-[#0f5132] dark:text-emerald-200/70">
             Dapat login &amp; kelola OLT
           </div>
         </div>
 
-        <div className="rounded-xl border border-rose-500/30 bg-rose-950/20 p-4">
-          <div className="flex items-center justify-between text-xs text-rose-300/90">
+        <div className="rounded-xl border border-rose-500/30 bg-rose-50 dark:bg-rose-950/20 p-4">
+          <div className="flex items-center justify-between text-xs text-[#b02a37] dark:text-rose-300/90">
             <span>Diisolir / Expired</span>
-            <ShieldAlert className="h-4 w-4 text-rose-400" />
+            <ShieldAlert className="h-4 w-4 text-[#dc3545] dark:text-rose-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-rose-300">
+          <div className="mt-2 font-mono text-2xl font-bold text-rose-700 dark:text-rose-300">
             {isolatedTenants}
           </div>
-          <div className="mt-1 text-[11px] text-rose-200/70">
+          <div className="mt-1 text-[11px] text-[#842029] dark:text-rose-200/70">
             Akses diblokir &amp; sesi diputus
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+        <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4">
+          <div className="flex items-center justify-between text-xs text-[#6c7f99] dark:text-slate-400">
             <span>Total Infrastruktur Penyewa</span>
-            <Server className="h-4 w-4 text-amber-400" />
+            <Server className="h-4 w-4 text-[#c2410c] dark:text-amber-400" />
           </div>
-          <div className="mt-2 font-mono text-2xl font-bold text-white">
+          <div className="mt-2 font-mono text-2xl font-bold text-[#012970] dark:text-white">
             {totalRentedOlts}{' '}
-            <span className="text-xs font-normal text-slate-400">OLT</span> ·{' '}
+            <span className="text-xs font-normal text-[#6c7f99] dark:text-slate-400">OLT</span> ·{' '}
             {totalRentedOnus}{' '}
-            <span className="text-xs font-normal text-slate-400">ONU</span>
+            <span className="text-xs font-normal text-[#6c7f99] dark:text-slate-400">ONU</span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-[11px] text-[#6c7f99] dark:text-slate-400">
             Tersebar di seluruh akun sewa
           </div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -533,7 +533,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 statusFilter === tab.id
                   ? 'bg-sky-600 text-white'
-                  : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  : 'bg-slate-100 dark:bg-slate-800/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               {tab.label}
@@ -541,35 +541,35 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
           ))}
         </div>
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#6c7f99] dark:text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama ISP, username, HP, paket..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pr-3 pl-9 text-xs text-white placeholder-slate-500"
+            className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 py-1.5 pr-3 pl-9 text-xs text-[#012970] dark:text-white placeholder-slate-500"
           />
         </div>
       </div>
 
       {/* Tenant List Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/80">
+      <div className="overflow-x-auto rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80">
         {loading && tenants.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-400">
-            <RefreshCw className="h-4 w-4 animate-spin text-sky-400" />
+          <div className="flex items-center justify-center gap-2 py-12 text-xs text-[#6c7f99] dark:text-slate-400">
+            <RefreshCw className="h-4 w-4 animate-spin text-[#0d6efd] dark:text-sky-400" />
             Memuat data akun penyewa...
           </div>
         ) : filteredTenants.length === 0 ? (
           <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-sky-400">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[#0d6efd] dark:text-sky-400">
               <Building2 className="h-6 w-6" />
             </div>
-            <h3 className="text-sm font-bold text-white">
+            <h3 className="text-sm font-bold text-[#012970] dark:text-white">
               {tenants.length === 0
                 ? 'Belum Ada Akun Penyewa'
                 : 'Tidak Ada Penyewa yang Cocok dengan Filter'}
             </h3>
-            <p className="mt-1 max-w-md text-xs text-slate-400">
+            <p className="mt-1 max-w-md text-xs text-[#6c7f99] dark:text-slate-400">
               {tenants.length === 0
                 ? 'Klik "Buat Akun Penyewa Baru" untuk membuat akun ISP/client yang memiliki database OLT & sub-user 100% terpisah dan dapat Anda isolir kapan saja.'
                 : 'Coba ubah kata kunci pencarian atau pilih tab filter lainnya.'}
@@ -587,7 +587,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
           </div>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-950/70 text-slate-300">
+            <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 text-[#475569] dark:text-slate-300">
               <tr>
                 <th className="px-4 py-3">ISP / Penyewa</th>
                 <th className="px-4 py-3">Login Admin Penyewa</th>
@@ -597,7 +597,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                 <th className="px-4 py-3 text-right">Kontrol Superadmin</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
               {filteredTenants.map((t) => {
                 const isIsolated = t.status === 'ISOLATED';
                 const isExpired = t.stats.is_expired;
@@ -606,13 +606,13 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     key={t.id}
                     className={`transition ${
                       isIsolated
-                        ? 'bg-rose-950/15 hover:bg-rose-950/25'
-                        : 'hover:bg-slate-800/40'
+                        ? 'bg-[#fdecec] dark:bg-rose-950/15 hover:bg-[#fdecec] dark:bg-rose-950/25'
+                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
                     }`}
                   >
                     <td className="px-4 py-3.5 align-top">
-                      <div className="font-bold text-white">{t.company_name}</div>
-                      <div className="mt-0.5 text-[11px] text-slate-400">
+                      <div className="font-bold text-[#012970] dark:text-white">{t.company_name}</div>
+                      <div className="mt-0.5 text-[11px] text-[#6c7f99] dark:text-slate-400">
                         PIC: {t.owner_name || '-'}
                         {t.phone ? ` · ${t.phone}` : ''}
                       </div>
@@ -620,7 +620,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                         ID: {t.slug}
                       </div>
                       {t.notes && (
-                        <div className="mt-1 max-w-[220px] truncate text-[10px] text-amber-300/80" title={t.notes}>
+                        <div className="mt-1 max-w-[220px] truncate text-[10px] text-[#b45309] dark:text-amber-300/80" title={t.notes}>
                           Catatan: {t.notes}
                         </div>
                       )}
@@ -628,23 +628,23 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
 
                     <td className="px-4 py-3.5 align-top">
                       <div className="flex items-center gap-1.5">
-                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-300">
+                        <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300">
                           {t.admin_username}
                         </span>
                         <button
                           type="button"
                           onClick={() => copyText(t.id, t.admin_username)}
-                          className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                          className="rounded p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                           title="Salin username"
                         >
                           {copiedId === t.id ? (
-                            <Check className="h-3 w-3 text-emerald-400" />
+                            <Check className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
                           ) : (
                             <Copy className="h-3 w-3" />
                           )}
                         </button>
                       </div>
-                      <div className="mt-1 text-[11px] text-slate-400">
+                      <div className="mt-1 text-[11px] text-[#6c7f99] dark:text-slate-400">
                         {t.admin_email}
                       </div>
                       <div className="mt-1 flex items-center gap-1 text-[10px] text-slate-500">
@@ -656,40 +656,40 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     <td className="px-4 py-3.5 align-top">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {isIsolated ? (
-                          <span className="inline-flex items-center gap-1 rounded border border-rose-500/50 bg-rose-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
+                          <span className="inline-flex items-center gap-1 rounded border border-rose-500/50 bg-[#fdecec] dark:bg-rose-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-700 dark:text-rose-300">
                             <Lock className="h-3 w-3" />
                             DIISOLIR
                           </span>
                         ) : isExpired ? (
-                          <span className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-amber-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                          <span className="inline-flex items-center gap-1 rounded border border-amber-500/50 bg-[#fff4e5] dark:bg-amber-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300">
                             <AlertTriangle className="h-3 w-3" />
                             EXPIRED (AUTO-ISOLIR)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/80 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                             <ShieldCheck className="h-3 w-3" />
                             AKTIF
                           </span>
                         )}
                         {t.stats.active_sessions_count > 0 && (
-                          <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                          <span className="rounded bg-[#e8f1ff] dark:bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] text-[#0a58ca] dark:text-sky-300">
                             {t.stats.active_sessions_count} online
                           </span>
                         )}
                       </div>
-                      <div className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-300">
-                        <Calendar className="h-3 w-3 text-slate-400" />
+                      <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[#475569] dark:text-slate-300">
+                        <Calendar className="h-3 w-3 text-[#6c7f99] dark:text-slate-400" />
                         {t.expires_at ? (
-                          <span className={isExpired ? 'font-bold text-rose-300' : ''}>
+                          <span className={isExpired ? 'font-bold text-[#b02a37] dark:text-rose-300' : ''}>
                             Exp: {t.expires_at}
                           </span>
                         ) : (
-                          <span className="text-emerald-300/90">Unlimited</span>
+                          <span className="text-[#146c43] dark:text-emerald-300/90">Unlimited</span>
                         )}
                       </div>
                       {isIsolated && t.isolation_reason && (
                         <div
-                          className="mt-1 max-w-[230px] rounded border border-rose-500/30 bg-rose-950/40 px-2 py-1 text-[10px] text-rose-200/90"
+                          className="mt-1 max-w-[230px] rounded border border-rose-500/30 bg-rose-50 dark:bg-rose-950/40 px-2 py-1 text-[10px] text-[#842029] dark:text-rose-200/90"
                           title={t.isolation_reason}
                         >
                           {t.isolation_reason}
@@ -699,21 +699,21 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
 
                     <td className="px-4 py-3.5 align-top">
                       <div className="space-y-1 font-mono text-[11px]">
-                        <div className="flex items-center gap-1.5 text-slate-200">
-                          <Server className="h-3 w-3 text-sky-400" />
+                        <div className="flex items-center gap-1.5 text-[#334155] dark:text-slate-200">
+                          <Server className="h-3 w-3 text-[#0d6efd] dark:text-sky-400" />
                           <span>
                             OLT: <b>{t.stats.olts_count}</b>
                             {t.max_olts > 0 ? ` / ${t.max_olts}` : ' / ∞'}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-slate-200">
-                          <Wifi className="h-3 w-3 text-emerald-400" />
+                        <div className="flex items-center gap-1.5 text-[#334155] dark:text-slate-200">
+                          <Wifi className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
                           <span>
                             ONU: <b>{t.stats.onus_count}</b> ({t.stats.online_onus_count} up)
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-slate-200">
-                          <Users className="h-3 w-3 text-purple-400" />
+                        <div className="flex items-center gap-1.5 text-[#334155] dark:text-slate-200">
+                          <Users className="h-3 w-3 text-purple-700 dark:text-purple-400" />
                           <span>
                             User: <b>{t.stats.users_count}</b>
                             {t.max_users > 0 ? ` / ${t.max_users}` : ' / ∞'}
@@ -723,8 +723,8 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     </td>
 
                     <td className="px-4 py-3.5 align-top">
-                      <div className="font-semibold text-white">{t.plan_name}</div>
-                      <div className="mt-0.5 font-mono text-[11px] text-emerald-300">
+                      <div className="font-semibold text-[#012970] dark:text-white">{t.plan_name}</div>
+                      <div className="mt-0.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                         {t.monthly_price > 0
                           ? `${formatRupiah(t.monthly_price)}/bln`
                           : 'Gratis / Custom'}
@@ -778,7 +778,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                         <button
                           type="button"
                           onClick={() => void handleImpersonate(t)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-sky-300 transition hover:bg-sky-500/25 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 transition hover:bg-sky-500/25 hover:text-white"
                           title="Masuk ke workspace penyewa ini sebagai Admin mereka"
                         >
                           <LogIn className="h-3.5 w-3.5" />
@@ -791,7 +791,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                             setResetPwdTarget(t);
                             setResetPwdValue('');
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 text-[11px] font-medium text-[#475569] dark:text-slate-300 transition hover:bg-[#e2ecfc] dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                           title="Reset password admin penyewa"
                         >
                           <KeyRound className="h-3.5 w-3.5" />
@@ -800,7 +800,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                         <button
                           type="button"
                           onClick={() => openEditModal(t)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 text-[11px] font-medium text-[#475569] dark:text-slate-300 transition hover:bg-[#e2ecfc] dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
                           title="Edit info, kuota, dan tanggal expired penyewa"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -812,7 +812,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                             setDeleteTarget(t);
                             setDeleteConfirmSlug('');
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-950/50 px-2 py-1.5 text-[11px] font-medium text-rose-300 transition hover:bg-rose-600 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-[#fdecec] dark:bg-rose-950/50 px-2 py-1.5 text-[11px] font-medium text-[#b02a37] dark:text-rose-300 transition hover:bg-rose-600 hover:text-white"
                           title="Hapus permanen akun penyewa beserta seluruh database-nya"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -830,15 +830,15 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       {/* Create / Edit Tenant Modal */}
       {showFormModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 text-xs text-slate-100 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="animate-modal-in max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 pb-3">
               <div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-[#012970] dark:text-white">
                   {editingTenant
                     ? `Edit Penyewa — ${editingTenant.company_name}`
                     : 'Buat Akun Penyewa Baru (Workspace Terisolasi)'}
                 </h3>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <p className="mt-0.5 text-[11px] text-[#6c7f99] dark:text-slate-400">
                   {editingTenant
                     ? 'Perbarui informasi bisnis, batas kuota OLT/User, atau masa berlaku sewa.'
                     : 'Akun penyewa otomatis dibuat sebagai ADMIN di workspace terpisah (0 OLT awal), bisa tambah/hapus OLT dan buat sub-user sendiri.'}
@@ -847,15 +847,15 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {formError && (
-              <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-rose-200">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
+              <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-[#fdecec] dark:bg-rose-950/50 px-3 py-2 text-rose-700 dark:text-rose-200">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#dc3545] dark:text-rose-400" />
                 <span>{formError}</span>
               </div>
             )}
@@ -863,7 +863,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
             <form onSubmit={handleSaveTenant} className="space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Nama ISP / Perusahaan Penyewa *
                   </label>
                   <input
@@ -872,11 +872,11 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     value={formCompanyName}
                     onChange={(e) => setFormCompanyName(e.target.value)}
                     placeholder="contoh: PT Berkah Net / RT RW Net Maju"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Nama Pemilik / PIC
                   </label>
                   <input
@@ -884,19 +884,19 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     value={formOwnerName}
                     onChange={(e) => setFormOwnerName(e.target.value)}
                     placeholder="contoh: Budi Santoso"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
 
               {!editingTenant && (
-                <div className="rounded-xl border border-sky-500/30 bg-sky-950/20 p-3.5">
-                  <div className="mb-2.5 text-[11px] font-bold text-sky-300">
+                <div className="rounded-xl border border-sky-500/30 bg-[#e8f1ff] dark:bg-sky-950/20 p-3.5">
+                  <div className="mb-2.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
                     Kredensial Login Admin Penyewa (Role: ADMIN di Workspace Sendiri)
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block font-semibold text-slate-200">
+                      <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                         Username Login *
                       </label>
                       <input
@@ -905,11 +905,11 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                         value={formAdminUsername}
                         onChange={(e) => setFormAdminUsername(e.target.value)}
                         placeholder="contoh: berkahnet_admin"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                        className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-semibold text-slate-200">
+                      <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                         Password Awal * (min. 6 karakter)
                       </label>
                       <input
@@ -919,7 +919,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                         value={formAdminPassword}
                         onChange={(e) => setFormAdminPassword(e.target.value)}
                         placeholder="contoh: berkah2026"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-emerald-300"
+                        className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#146c43] dark:text-emerald-300"
                       />
                     </div>
                   </div>
@@ -928,7 +928,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Email Admin Penyewa
                   </label>
                   <input
@@ -936,11 +936,11 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     value={formAdminEmail}
                     onChange={(e) => setFormAdminEmail(e.target.value)}
                     placeholder="admin@isp-penyewa.id"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Nomor WhatsApp / HP
                   </label>
                   <input
@@ -948,14 +948,14 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
                     placeholder="0812xxxxxxxx"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Nama Paket Sewa
                   </label>
                   <input
@@ -963,11 +963,11 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     value={formPlanName}
                     onChange={(e) => setFormPlanName(e.target.value)}
                     placeholder="ISP Standard / Pro"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Harga Sewa / Bulan (Rp)
                   </label>
                   <input
@@ -976,25 +976,25 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     step={10000}
                     value={formMonthlyPrice}
                     onChange={(e) => setFormMonthlyPrice(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Masa Berlaku (Kosong = Unlimited)
                   </label>
                   <input
                     type="date"
                     value={formExpiresAt}
                     onChange={(e) => setFormExpiresAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Batas Maksimal OLT (0 = Unlimited)
                   </label>
                   <input
@@ -1002,11 +1002,11 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     min={0}
                     value={formMaxOlts}
                     onChange={(e) => setFormMaxOlts(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-semibold text-slate-200">
+                  <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                     Batas Maksimal Sub-User (0 = Unlimited)
                   </label>
                   <input
@@ -1014,13 +1014,13 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                     min={0}
                     value={formMaxUsers}
                     onChange={(e) => setFormMaxUsers(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                    className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block font-semibold text-slate-200">
+                <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                   Catatan Tagihan / Internal Superadmin
                 </label>
                 <textarea
@@ -1028,15 +1028,15 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
                   placeholder="Contoh: Jatuh tempo tiap tanggal 5, transfer BCA..."
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-[#012970] dark:text-white"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-4">
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
@@ -1061,32 +1061,32 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       {/* Created Credentials Receipt Modal */}
       {createdReceipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-emerald-500/40 bg-slate-900 p-6 text-xs text-slate-100 shadow-2xl">
-            <div className="mb-3 flex items-center gap-2.5 text-emerald-400">
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-emerald-500/40 bg-white dark:bg-slate-900 p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="mb-3 flex items-center gap-2.5 text-[#198754] dark:text-emerald-400">
               <ShieldCheck className="h-6 w-6" />
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Akun Penyewa Siap Digunakan!
               </h3>
             </div>
-            <p className="text-slate-300">
+            <p className="text-[#475569] dark:text-slate-300">
               Workspace terisolasi untuk <b>{createdReceipt.companyName}</b> berhasil dibuat. Kirimkan info login berikut kepada penyewa:
             </p>
-            <div className="mt-4 space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3.5 font-mono text-xs">
+            <div className="mt-4 space-y-2 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-3.5 font-mono text-xs">
               <div>
-                <span className="text-slate-400">ISP / Workspace:</span>{' '}
-                <span className="font-bold text-white">{createdReceipt.companyName}</span>
+                <span className="text-[#6c7f99] dark:text-slate-400">ISP / Workspace:</span>{' '}
+                <span className="font-bold text-[#012970] dark:text-white">{createdReceipt.companyName}</span>
               </div>
               <div>
-                <span className="text-slate-400">Username Admin:</span>{' '}
-                <span className="font-bold text-sky-300">{createdReceipt.username}</span>
+                <span className="text-[#6c7f99] dark:text-slate-400">Username Admin:</span>{' '}
+                <span className="font-bold text-sky-700 dark:text-sky-300">{createdReceipt.username}</span>
               </div>
               <div>
-                <span className="text-slate-400">Password Awal:</span>{' '}
-                <span className="font-bold text-emerald-300">{createdReceipt.password}</span>
+                <span className="text-[#6c7f99] dark:text-slate-400">Password Awal:</span>{' '}
+                <span className="font-bold text-emerald-700 dark:text-emerald-300">{createdReceipt.password}</span>
               </div>
               <div>
-                <span className="text-slate-400">Paket / Masa Aktif:</span>{' '}
-                <span className="text-slate-200">
+                <span className="text-[#6c7f99] dark:text-slate-400">Paket / Masa Aktif:</span>{' '}
+                <span className="text-[#334155] dark:text-slate-200">
                   {createdReceipt.planName} ({createdReceipt.expiresAt || 'Unlimited'})
                 </span>
               </div>
@@ -1099,7 +1099,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                   copyText('receipt', msg);
                   showToast('✓ Info login disalin ke clipboard (siap paste ke WhatsApp).');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 font-semibold text-sky-300 hover:bg-sky-500/25"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-500/15 px-3.5 py-2 font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-sky-500/25"
               >
                 <Copy className="h-3.5 w-3.5" />
                 Salin untuk WhatsApp
@@ -1119,14 +1119,14 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       {/* Isolate Modal */}
       {isolateTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in w-full max-w-lg rounded-2xl border border-rose-500/40 bg-slate-900 p-6 text-xs text-slate-100 shadow-2xl">
-            <div className="mb-3 flex items-center gap-2.5 text-rose-400">
+          <div className="animate-modal-in w-full max-w-lg rounded-2xl border border-rose-500/40 bg-white dark:bg-slate-900 p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="mb-3 flex items-center gap-2.5 text-[#dc3545] dark:text-rose-400">
               <ShieldAlert className="h-6 w-6" />
               <div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-bold text-[#012970] dark:text-white">
                   Isolir Akun Penyewa — {isolateTarget.company_name}
                 </h3>
-                <p className="text-[11px] text-rose-200/80">
+                <p className="text-[11px] text-[#842029] dark:text-rose-200/80">
                   Semua user di workspace ini akan langsung terputus (logout paksa) dan diblokir dari login sampai Anda aktifkan kembali.
                 </p>
               </div>
@@ -1134,7 +1134,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
 
             <form onSubmit={handleConfirmIsolate} className="mt-4 space-y-3">
               <div>
-                <label className="mb-1.5 block font-semibold text-slate-200">
+                <label className="mb-1.5 block font-semibold text-[#334155] dark:text-slate-200">
                   Pilih Alasan Cepat:
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -1143,7 +1143,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => setIsolateReason(preset)}
-                      className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300 hover:border-rose-500/50 hover:text-white"
+                      className="rounded-md border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] text-[#475569] dark:text-slate-300 hover:border-rose-500/50 hover:text-slate-900 dark:hover:text-white"
                     >
                       Preset #{idx + 1}
                     </button>
@@ -1152,7 +1152,7 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
               </div>
 
               <div>
-                <label className="mb-1 block font-semibold text-slate-200">
+                <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                   Pesan Pemberitahuan Isolir (ditampilkan ke penyewa) *
                 </label>
                 <textarea
@@ -1160,15 +1160,15 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                   rows={3}
                   value={isolateReason}
                   onChange={(e) => setIsolateReason(e.target.value)}
-                  className="w-full rounded-lg border border-rose-500/40 bg-slate-950 px-3 py-2 text-white"
+                  className="w-full rounded-lg border border-rose-500/40 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-[#012970] dark:text-white"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-3">
                 <button
                   type="button"
                   onClick={() => setIsolateTarget(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
@@ -1189,33 +1189,33 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       {/* Activate / Un-isolate Modal */}
       {activateTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-emerald-500/40 bg-slate-900 p-6 text-xs text-slate-100 shadow-2xl">
-            <div className="mb-3 flex items-center gap-2.5 text-emerald-400">
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-emerald-500/40 bg-white dark:bg-slate-900 p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="mb-3 flex items-center gap-2.5 text-[#198754] dark:text-emerald-400">
               <Unlock className="h-6 w-6" />
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Aktifkan Kembali — {activateTarget.company_name}
               </h3>
             </div>
-            <p className="text-slate-300">
+            <p className="text-[#475569] dark:text-slate-300">
               Status isolir akan segera dicabut dan penyewa dapat langsung login kembali dengan seluruh data OLT &amp; ONU mereka tetap utuh.
             </p>
             <form onSubmit={handleConfirmActivate} className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block font-semibold text-slate-200">
+                <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                   Perbarui Tanggal Masa Berlaku (Kosong = Unlimited)
                 </label>
                 <input
                   type="date"
                   value={activateExpiresAt}
                   onChange={(e) => setActivateExpiresAt(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-white"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-3">
                 <button
                   type="button"
                   onClick={() => setActivateTarget(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
@@ -1236,16 +1236,16 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       {/* Reset Tenant Admin Password Modal */}
       {resetPwdTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-xs text-slate-100 shadow-2xl">
-            <h3 className="text-base font-bold text-white">
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <h3 className="text-base font-bold text-[#012970] dark:text-white">
               Reset Password Admin — {resetPwdTarget.company_name}
             </h3>
-            <p className="mt-1 text-slate-400">
-              Username: <b className="font-mono text-sky-300">{resetPwdTarget.admin_username}</b>. Sesi aktif penyewa akan diputus setelah password diganti.
+            <p className="mt-1 text-[#6c7f99] dark:text-slate-400">
+              Username: <b className="font-mono text-sky-700 dark:text-sky-300">{resetPwdTarget.admin_username}</b>. Sesi aktif penyewa akan diputus setelah password diganti.
             </p>
             <form onSubmit={handleConfirmResetPassword} className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block font-semibold text-slate-200">
+                <label className="mb-1 block font-semibold text-[#334155] dark:text-slate-200">
                   Password Baru (min. 6 karakter) *
                 </label>
                 <input
@@ -1255,14 +1255,14 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                   value={resetPwdValue}
                   onChange={(e) => setResetPwdValue(e.target.value)}
                   placeholder="Masukkan password baru"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-emerald-300"
+                  className="w-full rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#146c43] dark:text-emerald-300"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-3">
                 <button
                   type="button"
                   onClick={() => setResetPwdTarget(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
@@ -1282,22 +1282,22 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
       {/* Permanent Delete Modal */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs">
-          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-rose-500/50 bg-slate-900 p-6 text-xs text-slate-100 shadow-2xl">
-            <div className="mb-2 flex items-center gap-2 text-rose-400">
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-rose-500/50 bg-white dark:bg-slate-900 p-6 text-xs text-[#012970] dark:text-slate-100 shadow-2xl">
+            <div className="mb-2 flex items-center gap-2 text-[#dc3545] dark:text-rose-400">
               <AlertTriangle className="h-5 w-5" />
-              <h3 className="text-base font-bold text-white">
+              <h3 className="text-base font-bold text-[#012970] dark:text-white">
                 Hapus Permanen Akun Penyewa?
               </h3>
             </div>
-            <p className="text-slate-300">
+            <p className="text-[#475569] dark:text-slate-300">
               Seluruh database OLT, ONU, Zone, RK, User, dan Backup milik{' '}
               <b>{deleteTarget.company_name}</b> akan dihapus permanen dan tidak bisa dikembalikan.
             </p>
             <form onSubmit={handleConfirmDelete} className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block text-slate-300">
+                <label className="mb-1 block text-[#475569] dark:text-slate-300">
                   Ketik username{' '}
-                  <b className="font-mono text-rose-300">
+                  <b className="font-mono text-rose-700 dark:text-rose-300">
                     {deleteTarget.admin_username}
                   </b>{' '}
                   untuk konfirmasi:
@@ -1308,14 +1308,14 @@ export const TenantManagerView: React.FC<TenantManagerViewProps> = ({
                   value={deleteConfirmSlug}
                   onChange={(e) => setDeleteConfirmSlug(e.target.value)}
                   placeholder={deleteTarget.admin_username}
-                  className="w-full rounded-lg border border-rose-500/40 bg-slate-950 px-3 py-2 font-mono text-white"
+                  className="w-full rounded-lg border border-rose-500/40 bg-slate-100 dark:bg-slate-950 px-3 py-2 font-mono text-[#012970] dark:text-white"
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-[#e5edf8] dark:border-slate-800 pt-3">
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(null)}
-                  className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-slate-300 hover:bg-slate-700"
+                  className="rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 font-semibold text-[#475569] dark:text-slate-300 hover:bg-[#e2ecfc] dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>

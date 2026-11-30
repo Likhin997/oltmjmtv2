@@ -530,18 +530,18 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-5xl rounded-lg border border-[#1e3a5f] bg-[#0c1c30]/95 p-6 text-slate-100 shadow-2xl">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#1e3a5f] pb-3">
+    <div className="mx-auto max-w-5xl rounded-lg border border-slate-200 dark:border-[#1e3a5f] bg-white dark:bg-[#0c1c30]/95 p-6 text-[#012970] dark:text-slate-100 shadow-2xl">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1e3a5f] pb-3">
         <div>
-          <h2 className="text-base font-bold text-white">
-            Authorize ONU — SN: <span className="font-mono text-sky-400">{onu.serial_number}</span>
+          <h2 className="text-base font-bold text-[#012970] dark:text-white">
+            Authorize ONU — SN: <span className="font-mono text-[#0d6efd] dark:text-sky-400">{onu.serial_number}</span>
           </h2>
-          <p className="text-xs text-slate-400">
-            Target Interface: <span className="font-mono text-emerald-400">{targetOnuIf}</span> (Original catalog model: {onu.onu_type})
+          <p className="text-xs text-[#6c7f99] dark:text-slate-400">
+            Target Interface: <span className="font-mono text-[#198754] dark:text-emerald-400">{targetOnuIf}</span> (Original catalog model: {onu.onu_type})
             {checkingPonLive ? (
-              <span className="ml-2 text-amber-300">· Checking live OLT port indices...</span>
+              <span className="ml-2 text-amber-700 dark:text-amber-300">· Checking live OLT port indices...</span>
             ) : (
-              <span className="ml-2 text-sky-300">
+              <span className="ml-2 text-sky-700 dark:text-sky-300">
                 · Free ONU Index #{allocatedOnuIndex} (Occupied on 1/{boardNum}/{portNum}:{' '}
                 {combinedUsedIndices.length > 0
                   ? combinedUsedIndices.map((idx) => `#${idx}`).join(', ')
@@ -554,7 +554,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
         <button
           type="button"
           onClick={() => setShowCliPreview(!showCliPreview)}
-          className="hidden items-center gap-1.5 rounded bg-[#183456] px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-[#1f426d]"
+          className="hidden items-center gap-1.5 rounded bg-[#e8f1ff] dark:bg-[#183456] px-3 py-1.5 text-xs font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#d6e6ff] dark:hover:bg-[#1f426d]"
         >
           <Terminal className="h-3.5 w-3.5" />
           {showCliPreview ? 'Hide Generated ZTE CLI Script' : 'Preview Generated ZTE CLI Script'}
@@ -562,9 +562,9 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
       </div>
 
       {showCliPreview && (
-        <div className="mb-6 hidden rounded-lg border border-slate-700 bg-slate-950 p-4">
+        <div className="mb-6 hidden rounded-lg border border-[#d4dfee] dark:border-slate-700 bg-slate-100 dark:bg-slate-950 p-4">
           <div className="flex items-center justify-between pb-2">
-            <span className="font-mono text-xs font-semibold text-emerald-400">
+            <span className="font-mono text-xs font-semibold text-[#198754] dark:text-emerald-400">
               ZTE C320/C300 Auto-Provisioning CLI Script (`{targetOnuIf}`)
             </span>
             <button
@@ -574,9 +574,9 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                 setCopiedCli(true);
                 setTimeout(() => setCopiedCli(false), 1800);
               }}
-              className="flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+              className="flex items-center gap-1 rounded border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs text-[#475569] dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
             >
-              {copiedCli ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedCli ? <Check className="h-3.5 w-3.5 text-[#198754] dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedCli ? 'Copied' : 'Copy CLI'}
             </button>
           </div>
@@ -590,7 +590,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
         {/* Use Preset */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="flex items-center justify-end gap-1.5 font-semibold text-slate-200 sm:col-span-3 sm:pr-4">
+          <label className="flex items-center justify-end gap-1.5 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:pr-4">
             <input
               type="checkbox"
               checked={usePreset}
@@ -603,7 +603,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
             <select
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}
-              className="flex-1 rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-hidden"
+              className="flex-1 rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#334155] dark:text-slate-200 focus:border-sky-500 focus:outline-hidden"
             >
               <option value="None">None</option>
               <option value="PPPoE-101">Preset: PPPoE VLAN 101 + Remote Access</option>
@@ -612,7 +612,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
             <button
               type="button"
               onClick={() => setUsePreset(true)}
-              className="rounded border border-slate-600 bg-slate-700 p-2 text-slate-200 hover:bg-slate-600"
+              className="rounded border border-[#c7d6ec] dark:border-slate-600 bg-slate-700 p-2 text-[#334155] dark:text-slate-200 hover:bg-slate-600"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -621,14 +621,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* OLT */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             OLT
           </label>
           <div className="sm:col-span-8">
             <select
               value={selectedOltId}
               onChange={(e) => setSelectedOltId(Number(e.target.value))}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-hidden"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#334155] dark:text-slate-200 focus:border-sky-500 focus:outline-hidden"
             >
               {db.olts.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -641,11 +641,11 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* PON type */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             PON type
           </label>
           <div className="flex items-center gap-5 sm:col-span-8">
-            <label className="flex items-center gap-1.5 text-slate-300">
+            <label className="flex items-center gap-1.5 text-[#475569] dark:text-slate-300">
               <input
                 type="radio"
                 checked={ponType === 'GPON'}
@@ -654,7 +654,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               />
               GPON
             </label>
-            <label className="flex items-center gap-1.5 text-slate-400">
+            <label className="flex items-center gap-1.5 text-[#6c7f99] dark:text-slate-400">
               <input
                 type="radio"
                 checked={ponType === 'EPON'}
@@ -668,12 +668,12 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* GPON channel */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             GPON channel
           </label>
           <div className="flex items-center gap-5 sm:col-span-8">
             {(['GPON', 'XG-PON', 'XGS-PON'] as const).map((ch) => (
-              <label key={ch} className="flex items-center gap-1.5 text-slate-200">
+              <label key={ch} className="flex items-center gap-1.5 text-[#334155] dark:text-slate-200">
                 <input
                   type="radio"
                   checked={gponChannel === ch}
@@ -688,7 +688,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Board */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Board
           </label>
           <div className="sm:col-span-8">
@@ -696,14 +696,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               type="number"
               value={boardNum}
               onChange={(e) => setBoardNum(Number(e.target.value))}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 font-mono text-xs text-slate-300"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 font-mono text-xs text-[#475569] dark:text-slate-300"
             />
           </div>
         </div>
 
         {/* Port + Usage Bar */}
         <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12">
-          <label className="pt-2 font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="pt-2 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Port
           </label>
           <div className="space-y-2 sm:col-span-8">
@@ -711,35 +711,35 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               type="number"
               value={portNum}
               onChange={(e) => setPortNum(Number(e.target.value))}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 font-mono text-xs text-slate-300"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 font-mono text-xs text-[#475569] dark:text-slate-300"
             />
-            <div className="flex items-center gap-3 text-[11px] text-slate-300">
+            <div className="flex items-center gap-3 text-[11px] text-[#475569] dark:text-slate-300">
               <span>Usage:</span>
-              <div className="h-2 w-36 overflow-hidden rounded-full bg-slate-700">
+              <div className="h-2 w-36 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                 <div
                   className="h-full bg-emerald-500"
                   style={{ width: `${Math.max(5, usagePct)}%` }}
                 />
               </div>
-              <span className="rounded bg-emerald-900/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              <span className="rounded bg-[#e6f7ee] dark:bg-emerald-900/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                 {freeCount} free
               </span>
-              <span className="font-mono font-bold text-white">
+              <span className="font-mono font-bold text-[#012970] dark:text-white">
                 {usedCount} / 128 ({usagePct}%)
               </span>
               <button
                 type="button"
                 onClick={() => void checkLivePonPortIndices()}
-                className="flex items-center gap-1 rounded border border-sky-600/60 bg-sky-950/60 px-2 py-0.5 text-[10px] font-semibold text-sky-300 hover:bg-sky-900"
+                className="flex items-center gap-1 rounded border border-sky-600/60 bg-[#e8f1ff] dark:bg-sky-950/60 px-2 py-0.5 text-[10px] font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#e8f1ff] dark:bg-sky-900"
               >
                 <RefreshCw className={`h-3 w-3 ${checkingPonLive ? 'animate-spin' : ''}`} />
                 {checkingPonLive ? 'Checking OLT...' : 'Check Live PON Index'}
               </button>
-              <Info className="h-3.5 w-3.5 text-slate-400" />
+              <Info className="h-3.5 w-3.5 text-[#6c7f99] dark:text-slate-400" />
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569] dark:text-slate-300">
               <span>Allocated ONU Index on OLT:</span>
-              <span className="rounded bg-emerald-950/90 border border-emerald-500/50 px-2 py-0.5 font-mono font-bold text-emerald-300">
+              <span className="rounded bg-[#e6f7ee] dark:bg-emerald-950/90 border border-emerald-500/50 px-2 py-0.5 font-mono font-bold text-emerald-700 dark:text-emerald-300">
                 onu {allocatedOnuIndex} ({targetOnuIf})
               </span>
               <input
@@ -752,10 +752,10 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   setManualOnuIndex(val);
                 }}
                 placeholder={`Auto: ${autoAllocatedOnuIndex}`}
-                className="w-24 rounded border border-[#284870] bg-[#10233a] px-2 py-0.5 font-mono text-[11px] text-white"
+                className="w-24 rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2 py-0.5 font-mono text-[11px] text-[#012970] dark:text-white"
               />
               {manualOnuIndex !== null && combinedUsedIndices.includes(manualOnuIndex) && (
-                <span className="text-red-400 font-semibold">
+                <span className="text-[#dc3545] dark:text-red-400 font-semibold">
                   ⚠ Index #{manualOnuIndex} sudah terpakai di OLT! Otomatis dialihkan ke #{autoAllocatedOnuIndex}
                 </span>
               )}
@@ -765,7 +765,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* SN */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             SN
           </label>
           <div className="sm:col-span-8">
@@ -773,21 +773,21 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               type="text"
               readOnly
               value={onu.serial_number}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 font-mono text-xs text-slate-300"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 font-mono text-xs text-[#475569] dark:text-slate-300"
             />
           </div>
         </div>
 
         {/* ONU type + Use custom profile */}
         <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12">
-          <label className="pt-2 font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="pt-2 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             ONU type
           </label>
           <div className="space-y-2 sm:col-span-8">
             <select
               value={onuType}
               onChange={(e) => setOnuType(e.target.value)}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             >
               {Array.from(
                 new Set([
@@ -803,7 +803,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                 </option>
               ))}
             </select>
-            <label className="flex items-center gap-2 text-xs text-slate-200">
+            <label className="flex items-center gap-2 text-xs text-[#334155] dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={useCustomProfile}
@@ -817,14 +817,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Service-profile */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Service-profile
           </label>
           <div className="sm:col-span-8">
             <select
               value={serviceProfile}
               onChange={(e) => setServiceProfile(e.target.value)}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             >
               <option value="Default (ALL)">Default (ALL)</option>
               <option value="ZTE-OMCI-ROUTING">ZTE-OMCI-ROUTING</option>
@@ -835,11 +835,11 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* ONU mode */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             ONU mode
           </label>
           <div className="flex items-center gap-5 sm:col-span-8">
-            <label className="flex cursor-pointer items-center gap-1.5 text-white">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[#012970] dark:text-white">
               <input
                 type="radio"
                 checked={onuMode === 'Routing'}
@@ -848,7 +848,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               />
               Routing
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5 text-white">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[#012970] dark:text-white">
               <input
                 type="radio"
                 checked={onuMode === 'Bridging'}
@@ -862,14 +862,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* User VLAN-ID */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             User VLAN-ID
           </label>
               <div className="sm:col-span-8">
                 <select
                   value={vlanRecordId}
                   onChange={(e) => setVlanRecordId(Number(e.target.value))}
-                  className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+                  className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
                 >
                   {db.vlans.length === 0 ? (
                     <>
@@ -888,11 +888,11 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   )}
                 </select>
                 {isSelectedVlanMgmtOnly && (
-                  <div className="mt-2 rounded border border-amber-500/50 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
+                  <div className="mt-2 rounded border border-amber-500/50 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-200">
                     <strong>Mode VLAN Management (VLAN {selectedVlan.vlan_id}):</strong> Service yang dikirim hanya <strong>TR-069 &amp; VoIP</strong>, tanpa push Internet (PPPoE / DHCP WAN / Bridge).
                   </div>
                 )}
-                <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-semibold text-emerald-300">
+                <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   <input
                     type="checkbox"
                     checked={effectiveEnableNat}
@@ -902,7 +902,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   />
                   <span>Enable NAT</span>
                   {!effectiveEnableNat && (
-                    <span className="text-[11px] font-normal text-amber-300">
+                    <span className="text-[11px] font-normal text-amber-700 dark:text-amber-300">
                       (Non-NAT: perintah `nat` / `ip nat` dikecualikan dari CLI untuk VLAN {selectedVlan.name || selectedVlan.vlan_id})
                     </span>
                   )}
@@ -912,7 +912,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Zone */}
         <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12">
-          <label className="pt-2 font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="pt-2 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Zone
           </label>
           <div className="space-y-2 sm:col-span-8">
@@ -932,7 +932,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     if (matchingOdb) setOdbId(matchingOdb.id);
                   }
                 }}
-                className="flex-1 rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+                className="flex-1 rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
               >
                 <option value="NONE">
                   {db.zones.length === 0
@@ -951,7 +951,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   setQuickAddMode(quickAddMode === 'ZONE' ? null : 'ZONE')
                 }
                 title="Tambah Zone baru (langsung sinkron ke Settings -> Zones)"
-                className="flex items-center gap-1 rounded border border-emerald-600/60 bg-emerald-950/70 px-2.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-900"
+                className="flex items-center gap-1 rounded border border-emerald-600/60 bg-[#e6f7ee] dark:bg-emerald-950/70 px-2.5 py-2 text-xs font-semibold text-[#146c43] dark:text-emerald-300 hover:bg-[#e6f7ee] dark:bg-emerald-900"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Zone
@@ -959,15 +959,15 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
             </div>
 
             {quickAddMode === 'ZONE' && (
-              <div className="rounded border border-emerald-600/50 bg-[#0a1829] p-3 space-y-2">
+              <div className="rounded border border-emerald-600/50 bg-white dark:bg-[#0a1829] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-300">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300">
                     + Quick Add Zone (Sinkron ke Settings → Zones)
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuickAddMode(null)}
-                    className="text-slate-400 hover:text-white"
+                    className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -978,21 +978,21 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     value={newZoneName}
                     onChange={(e) => setNewZoneName(e.target.value)}
                     placeholder="Zone Name (e.g. MUARA LEBAK - RK 01)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 text-xs text-[#012970] dark:text-white"
                   />
                   <input
                     type="text"
                     value={newZoneCode}
                     onChange={(e) => setNewZoneCode(e.target.value)}
                     placeholder="Code (e.g. ZN-ML01)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                   />
                   <input
                     type="text"
                     value={newZoneCity}
                     onChange={(e) => setNewZoneCity(e.target.value)}
                     placeholder="City / District (e.g. Lebak)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 text-xs text-[#012970] dark:text-white"
                   />
                 </div>
                 <div className="flex justify-end">
@@ -1026,7 +1026,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Sector */}
         <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12">
-          <label className="pt-2 font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="pt-2 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Sector
           </label>
           <div className="space-y-2 sm:col-span-8">
@@ -1038,7 +1038,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     e.target.value === 'NONE' ? 'NONE' : Number(e.target.value)
                   )
                 }
-                className="flex-1 rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+                className="flex-1 rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
               >
                 <option value="NONE">
                   {availableSectors.length === 0
@@ -1061,7 +1061,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   setQuickAddMode(quickAddMode === 'SECTOR' ? null : 'SECTOR')
                 }
                 title="Tambah Sector baru (langsung sinkron ke Settings -> Sectors)"
-                className="flex items-center gap-1 rounded border border-sky-600/60 bg-sky-950/70 px-2.5 py-2 text-xs font-semibold text-sky-300 hover:bg-sky-900"
+                className="flex items-center gap-1 rounded border border-sky-600/60 bg-[#e8f1ff] dark:bg-sky-950/70 px-2.5 py-2 text-xs font-semibold text-[#0a58ca] dark:text-sky-300 hover:bg-[#e8f1ff] dark:bg-sky-900"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Sector
@@ -1069,15 +1069,15 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
             </div>
 
             {quickAddMode === 'SECTOR' && (
-              <div className="rounded border border-sky-600/50 bg-[#0a1829] p-3 space-y-2">
+              <div className="rounded border border-sky-600/50 bg-white dark:bg-[#0a1829] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-sky-300">
+                  <span className="font-bold text-sky-700 dark:text-sky-300">
                     + Quick Add Sector (Sinkron ke Settings → Sectors)
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuickAddMode(null)}
-                    className="text-slate-400 hover:text-white"
+                    className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1088,14 +1088,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     value={newSectorName}
                     onChange={(e) => setNewSectorName(e.target.value)}
                     placeholder="Sector Name (e.g. SECTOR UTARA - PON 3)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 text-xs text-[#012970] dark:text-white"
                   />
                   <input
                     type="text"
                     value={newSectorCode}
                     onChange={(e) => setNewSectorCode(e.target.value)}
                     placeholder="Sector Code (e.g. SEC-01)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                   />
                 </div>
                 <div className="flex justify-end">
@@ -1130,7 +1130,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Splitter */}
         <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12">
-          <label className="pt-2 font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="pt-2 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Splitter
           </label>
           <div className="space-y-2 sm:col-span-8">
@@ -1166,7 +1166,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   )
                 }
                 title="Tambah Splitter / ODP baru (langsung sinkron ke Settings -> Splitters)"
-                className="flex items-center gap-1 rounded border border-amber-600/60 bg-amber-950/70 px-2.5 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-900"
+                className="flex items-center gap-1 rounded border border-amber-600/60 bg-[#fff4e5] dark:bg-amber-950/70 px-2.5 py-2 text-xs font-semibold text-[#b45309] dark:text-amber-300 hover:bg-[#fff4e5] dark:bg-amber-900"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Splitter
@@ -1174,15 +1174,15 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
             </div>
 
             {quickAddMode === 'SPLITTER' && (
-              <div className="rounded border border-amber-600/50 bg-[#0a1829] p-3 space-y-2">
+              <div className="rounded border border-amber-600/50 bg-white dark:bg-[#0a1829] p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-300">
+                  <span className="font-bold text-amber-700 dark:text-amber-300">
                     + Quick Add Splitter / ODP (Sinkron ke Settings → Splitters)
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuickAddMode(null)}
-                    className="text-slate-400 hover:text-white"
+                    className="text-[#6c7f99] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1193,7 +1193,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     value={newSplitterName}
                     onChange={(e) => setNewSplitterName(e.target.value)}
                     placeholder="Splitter/ODP Name (e.g. ODP-ML-01)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 text-xs text-[#012970] dark:text-white"
                   />
                   <select
                     value={newSplitterRatio}
@@ -1208,7 +1208,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                           | '1:64'
                       )
                     }
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                   >
                     <option value="1:2">Ratio 1:2 (2 Ports)</option>
                     <option value="1:4">Ratio 1:4 (4 Ports)</option>
@@ -1222,7 +1222,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     value={newSplitterPole}
                     onChange={(e) => setNewSplitterPole(e.target.value)}
                     placeholder="Pole / Tiang (e.g. TIANG-01)"
-                    className="rounded border border-[#284870] bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                   />
                 </div>
                 <div className="flex justify-end">
@@ -1263,7 +1263,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Splitter port */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Splitter port
           </label>
           <div className="sm:col-span-8">
@@ -1272,7 +1272,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               onChange={(e) =>
                 setOdbPort(e.target.value === 'NONE' ? 'NONE' : Number(e.target.value))
               }
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             >
               <option value="NONE">None</option>
               {Array.from(
@@ -1293,14 +1293,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Download speed */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Download speed
           </label>
           <div className="sm:col-span-8">
             <select
               value={downSpeedId}
               onChange={(e) => setDownSpeedId(Number(e.target.value))}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             >
               {db.speed_profiles.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -1313,14 +1313,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Upload speed */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Upload speed
           </label>
           <div className="sm:col-span-8">
             <select
               value={upSpeedId}
               onChange={(e) => setUpSpeedId(Number(e.target.value))}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             >
               {db.speed_profiles.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -1333,7 +1333,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* Name */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Name
           </label>
           <div className="sm:col-span-8">
@@ -1348,14 +1348,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                 }
               }}
               placeholder="Customer Name (e.g. SAIPUL-RIFAI)"
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             />
           </div>
         </div>
 
         {/* Address or comment */}
         <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-12">
-          <label className="font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             Address or comment
           </label>
           <div className="sm:col-span-8">
@@ -1364,14 +1364,14 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Address or comment (optional, defaults to none)"
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 text-xs text-[#012970] dark:text-white"
             />
           </div>
         </div>
 
         {/* ONU external ID */}
         <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-12">
-          <label className="pt-2 font-semibold text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
+          <label className="pt-2 font-semibold text-[#334155] dark:text-slate-200 sm:col-span-3 sm:text-right sm:pr-4">
             ONU external ID
           </label>
           <div className="space-y-2.5 sm:col-span-8">
@@ -1379,10 +1379,10 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               type="text"
               value={externalId}
               onChange={(e) => setExternalId(e.target.value)}
-              className="w-full rounded border border-[#284870] bg-[#10233a] px-3 py-2 font-mono text-xs text-white"
+              className="w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#10233a] px-3 py-2 font-mono text-xs text-[#012970] dark:text-white"
             />
 
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#334155] dark:text-slate-200">
               <input
                 type="checkbox"
                 checked={useGps}
@@ -1396,15 +1396,15 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
 
         {/* WAN PPPoE + WAN Remote Access + TR069 Inline Quick Config */}
         {(onuMode === 'Routing' || isSelectedVlanMgmtOnly) && (
-          <div className="grid grid-cols-1 items-start gap-2 border-t border-[#1e3a5f] pt-3 sm:grid-cols-12">
-            <label className="pt-2 font-semibold text-emerald-400 sm:col-span-3 sm:text-right sm:pr-4">
+          <div className="grid grid-cols-1 items-start gap-2 border-t border-slate-200 dark:border-[#1e3a5f] pt-3 sm:grid-cols-12">
+            <label className="pt-2 font-semibold text-[#198754] dark:text-emerald-400 sm:col-span-3 sm:text-right sm:pr-4">
               {isSelectedVlanMgmtOnly ? 'TR-069 & VoIP Mgmt' : 'WAN PPPoE & TR-069'}
             </label>
-            <div className="grid grid-cols-1 gap-3 rounded border border-[#284870] bg-[#10233a]/80 p-3 sm:col-span-8 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 rounded border border-slate-300 dark:border-[#284870] bg-slate-50 dark:bg-[#10233a]/80 p-3 sm:col-span-8 sm:grid-cols-2">
               {!isSelectedVlanMgmtOnly && (
                 <>
                   <div>
-                    <label className="block text-[11px] text-slate-400">
+                    <label className="block text-[11px] text-[#6c7f99] dark:text-slate-400">
                       PPPoE Username
                     </label>
                     <input
@@ -1415,38 +1415,38 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                         setPppoeUsername(e.target.value);
                       }}
                       placeholder={effectivePppoeUser}
-                      className="mt-1 w-full rounded border border-[#284870] bg-[#0c1c30] px-2.5 py-1.5 font-mono text-xs text-white"
+                      className="mt-1 w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#0c1c30] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-400">
+                    <label className="block text-[11px] text-[#6c7f99] dark:text-slate-400">
                       PPPoE Password
                     </label>
                     <input
                       type="text"
                       value={pppoePassword}
                       onChange={(e) => setPppoePassword(e.target.value)}
-                      className="mt-1 w-full rounded border border-[#284870] bg-[#0c1c30] px-2.5 py-1.5 font-mono text-xs text-white"
+                      className="mt-1 w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#0c1c30] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                     />
                   </div>
                 </>
               )}
               <div>
-                <label className="block text-[11px] text-slate-400">
+                <label className="block text-[11px] text-[#6c7f99] dark:text-slate-400">
                   Config method
                 </label>
                 <select
                   value={effectiveConfigMethod}
                   disabled={isSelectedVlanMgmtOnly}
                   onChange={(e) => setConfigMethod(e.target.value as ConfigMethodOption)}
-                  className="mt-1 w-full rounded border border-[#284870] bg-[#0c1c30] px-2.5 py-1.5 text-xs text-white"
+                  className="mt-1 w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#0c1c30] px-2.5 py-1.5 text-xs text-[#012970] dark:text-white"
                 >
                   <option value="OMCI">OMCI</option>
                   <option value="TR069">TR069 - Active (CWMP ACS)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400">
+                <label className="block text-[11px] text-[#6c7f99] dark:text-slate-400">
                   WAN remote access
                 </label>
                 <select
@@ -1454,7 +1454,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                   onChange={(e) =>
                     setWanRemoteAccess(e.target.value as WanRemoteAccessOption)
                   }
-                  className="mt-1 w-full rounded border border-[#284870] bg-[#0c1c30] px-2.5 py-1.5 text-xs text-white"
+                  className="mt-1 w-full rounded border border-slate-300 dark:border-[#284870] bg-white dark:bg-[#0c1c30] px-2.5 py-1.5 text-xs text-[#012970] dark:text-white"
                 >
                   <option value="Enabled from everywhere in the internet">
                     Enabled from everywhere in the internet
@@ -1469,7 +1469,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
               {effectiveConfigMethod === 'TR069' && (
                 <>
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] text-emerald-300">
+                    <label className="block text-[11px] text-emerald-700 dark:text-emerald-300">
                       TR-069 ACS Profile (ISP) — Mgmt VLAN {effectiveMgmtVlanId}
                     </label>
                     <select
@@ -1482,7 +1482,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                           setVoipSipEnabled(prof.voip_enabled);
                         }
                       }}
-                      className="mt-1 w-full rounded border border-emerald-600/50 bg-[#0c1c30] px-2.5 py-1.5 font-mono text-xs text-white"
+                      className="mt-1 w-full rounded border border-emerald-600/50 bg-white dark:bg-[#0c1c30] px-2.5 py-1.5 font-mono text-xs text-[#012970] dark:text-white"
                     >
                       {db.tr069_profiles.map((prof) => (
                         <option key={prof.id} value={prof.id}>
@@ -1492,7 +1492,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-sky-300">
+                    <label className="flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-sky-700 dark:text-sky-300">
                       <input
                         type="checkbox"
                         checked={isSelectedVlanMgmtOnly ? true : voipSipEnabled}
@@ -1515,7 +1515,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
           <div className="flex items-center gap-4 sm:col-span-8">
             <button
               type="submit"
-              className="flex items-center gap-1.5 rounded bg-[#4caf50] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#43a047]"
+              className="flex items-center gap-1.5 rounded bg-[#4caf50] px-4 py-2 text-xs font-bold text-[#012970] dark:text-white shadow-sm hover:bg-[#43a047]"
             >
               <Save className="h-3.5 w-3.5" />
               Save
@@ -1523,7 +1523,7 @@ export const AuthorizeOnuModal: React.FC<AuthorizeOnuModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="text-xs font-medium text-sky-400 hover:underline"
+              className="text-xs font-medium text-[#0d6efd] dark:text-sky-400 hover:underline"
             >
               Cancel
             </button>

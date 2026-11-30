@@ -258,20 +258,20 @@ export const DocumentationGuideView: React.FC = () => {
   };
 
   const renderCodeBlock = (key: string, title: string, code: string) => (
-    <div className="overflow-hidden rounded-lg border border-slate-700/80 bg-slate-950">
-      <div className="flex items-center justify-between border-b border-slate-800 bg-[#0d192b] px-3.5 py-2">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-emerald-400">
+    <div className="overflow-hidden rounded-lg border border-[#d4dfee] dark:border-slate-700/80 bg-slate-100 dark:bg-slate-950">
+      <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0d192b] px-3.5 py-2">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#198754] dark:text-emerald-400">
           <Terminal className="h-3.5 w-3.5" />
           <span>{title}</span>
         </div>
         <button
           type="button"
           onClick={() => handleCopy(key, code)}
-          className="inline-flex items-center gap-1 rounded bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:bg-sky-600 hover:text-white"
+          className="inline-flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-[#334155] dark:text-slate-200 transition hover:bg-sky-600 hover:text-white"
         >
           {copiedKey === key ? (
             <>
-              <Check className="h-3 w-3 text-emerald-400" />
+              <Check className="h-3 w-3 text-[#198754] dark:text-emerald-400" />
               Disalin
             </>
           ) : (
@@ -289,8 +289,8 @@ export const DocumentationGuideView: React.FC = () => {
   );
 
   const renderImageCard = (src: string, title: string, caption: string) => (
-    <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-[#0f172a] shadow-lg">
-      <div className="group relative cursor-pointer overflow-hidden bg-slate-950">
+    <div className="overflow-hidden rounded-xl border border-[#d4dfee] dark:border-slate-700/80 bg-white dark:bg-[#0f172a] shadow-lg">
+      <div className="group relative cursor-pointer overflow-hidden bg-slate-100 dark:bg-slate-950">
         <img
           src={src}
           alt={title}
@@ -301,32 +301,32 @@ export const DocumentationGuideView: React.FC = () => {
         <button
           type="button"
           onClick={() => setZoomedImage({ src, title })}
-          className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-950/85 px-3 py-1.5 text-[11px] font-semibold text-sky-300 backdrop-blur-xs transition hover:bg-sky-600 hover:text-white"
+          className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-950/85 px-3 py-1.5 text-[11px] font-semibold text-[#0a58ca] dark:text-sky-300 backdrop-blur-xs transition hover:bg-sky-600 hover:text-white"
         >
           <ZoomIn className="h-3.5 w-3.5" />
           Perbesar Gambar
         </button>
       </div>
-      <div className="border-t border-slate-800 px-4 py-3">
-        <div className="text-xs font-bold text-white">{title}</div>
-        <p className="mt-0.5 text-[11px] text-slate-400">{caption}</p>
+      <div className="border-t border-[#e5edf8] dark:border-slate-800 px-4 py-3">
+        <div className="text-xs font-bold text-[#012970] dark:text-white">{title}</div>
+        <p className="mt-0.5 text-[11px] text-[#6c7f99] dark:text-slate-400">{caption}</p>
       </div>
     </div>
   );
 
   return (
-    <div className="space-y-5 text-xs text-slate-200">
+    <div className="space-y-5 text-xs text-[#334155] dark:text-slate-200">
       {/* Header Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-gradient-to-r from-[#0e1b30] via-[#10233d] to-[#0d1c2e] p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-gradient-to-r from-[#0e1b30] via-[#10233d] to-[#0d1c2e] p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/15 text-sky-400">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-[#e8f1ff] dark:bg-sky-500/15 text-[#0d6efd] dark:text-sky-400">
             <BookOpen className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-base font-bold text-white sm:text-lg">
+            <h1 className="text-base font-bold text-[#012970] dark:text-white sm:text-lg">
               Dokumentasi Registrasi &amp; Konfigurasi OLT/ONU (Lengkap Alat Dummy)
             </h1>
-            <p className="mt-0.5 text-xs text-slate-300">
+            <p className="mt-0.5 text-xs text-[#475569] dark:text-slate-300">
               Panduan end-to-end untuk ZTE C300/C320 (GTGH GPON &amp; ETGH EPON), konfigurasi Uplink VLAN, Aktivasi PON, Authorize ONU, Auto-Provisioning, dan data dummy siap uji.
             </p>
           </div>
@@ -342,7 +342,7 @@ export const DocumentationGuideView: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3 print:hidden">
+      <div className="flex flex-wrap gap-2 border-b border-[#e5edf8] dark:border-slate-800 pb-3 print:hidden">
         {(
           [
             {
@@ -377,7 +377,7 @@ export const DocumentationGuideView: React.FC = () => {
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
                 active
                   ? 'bg-sky-600 text-white shadow-sm'
-                  : 'border border-slate-800 bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  : 'border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 text-[#475569] dark:text-slate-300 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -406,19 +406,19 @@ export const DocumentationGuideView: React.FC = () => {
           </div>
 
           {/* Tabel Perangkat Dummy */}
-          <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0e1624]">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-[#121d30] px-4 py-3">
-              <div className="flex items-center gap-2 font-bold text-white">
-                <Cpu className="h-4 w-4 text-sky-400" />
+          <div className="overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0e1624]">
+            <div className="flex items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 bg-[#f4f7fc] dark:bg-[#121d30] px-4 py-3">
+              <div className="flex items-center gap-2 font-bold text-[#012970] dark:text-white">
+                <Cpu className="h-4 w-4 text-[#0d6efd] dark:text-sky-400" />
                 <span>Inventaris Alat Dummy &amp; Parameter Lab Siap Uji</span>
               </div>
-              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              <span className="rounded bg-[#e6f7ee] dark:bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#146c43] dark:text-emerald-300">
                 LAB PRESET V2.1
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-900/80 text-[11px] text-slate-400">
+                <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 text-[11px] text-[#6c7f99] dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-2.5">Perangkat Dummy</th>
                     <th className="px-4 py-2.5">Model / Board</th>
@@ -427,46 +427,46 @@ export const DocumentationGuideView: React.FC = () => {
                     <th className="px-4 py-2.5">VLAN &amp; Fungsi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80 text-[#334155] dark:text-slate-200">
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-sky-300">Router Core (BRAS)</td>
+                    <td className="px-4 py-2.5 font-bold text-sky-700 dark:text-sky-300">Router Core (BRAS)</td>
                     <td className="px-4 py-2.5">MikroTik CCR1036-12G-4S</td>
-                    <td className="px-4 py-2.5 font-mono text-emerald-300">10.10.10.1 / 24</td>
+                    <td className="px-4 py-2.5 font-mono text-emerald-700 dark:text-emerald-300">10.10.10.1 / 24</td>
                     <td className="px-4 py-2.5 font-mono">sfp-sfpplus1 (10G)</td>
                     <td className="px-4 py-2.5">PPPoE Server (101), Hotspot (102), ACS TR-069 (100), OLT Mgmt (999)</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-sky-300">OLT Utama (Dummy)</td>
+                    <td className="px-4 py-2.5 font-bold text-sky-700 dark:text-sky-300">OLT Utama (Dummy)</td>
                     <td className="px-4 py-2.5">ZTE ZXA10 C320 (V2.1.0)</td>
-                    <td className="px-4 py-2.5 font-mono text-emerald-300">10.10.10.2 : 23</td>
+                    <td className="px-4 py-2.5 font-mono text-emerald-700 dark:text-emerald-300">10.10.10.2 : 23</td>
                     <td className="px-4 py-2.5 font-mono">xgei_1/19/1, GTGH S3, ETGH S2</td>
-                    <td className="px-4 py-2.5">User Telnet: <code className="text-amber-300">zte / zxr10</code> · Hybrid VLAN 100,101,102,999</td>
+                    <td className="px-4 py-2.5">User Telnet: <code className="text-amber-700 dark:text-amber-300">zte / zxr10</code> · Hybrid VLAN 100,101,102,999</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-sky-300">Distribusi ODP</td>
+                    <td className="px-4 py-2.5 font-bold text-sky-700 dark:text-sky-300">Distribusi ODP</td>
                     <td className="px-4 py-2.5">Splitter PLC 1:8 SC/APC</td>
                     <td className="px-4 py-2.5 font-mono">ODP-LBK-01</td>
                     <td className="px-4 py-2.5 font-mono">Zone: Lebak-Utara / RK-01</td>
                     <td className="px-4 py-2.5">Redaman splitter ±10.5 dB · Target RX ONU: -18 s/d -23 dBm</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-emerald-300">ONU Dummy #1</td>
+                    <td className="px-4 py-2.5 font-bold text-emerald-700 dark:text-emerald-300">ONU Dummy #1</td>
                     <td className="px-4 py-2.5">ZTE F609 V3 (GPON)</td>
-                    <td className="px-4 py-2.5 font-mono text-amber-300">ZTEGC85A1101</td>
+                    <td className="px-4 py-2.5 font-mono text-amber-700 dark:text-amber-300">ZTEGC85A1101</td>
                     <td className="px-4 py-2.5 font-mono">gpon-onu_1/3/1:1</td>
                     <td className="px-4 py-2.5">Mode <b>Routing PPPoE</b> · VLAN 101 · 50M · RX -19.45 dBm</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-emerald-300">ONU Dummy #2</td>
+                    <td className="px-4 py-2.5 font-bold text-emerald-700 dark:text-emerald-300">ONU Dummy #2</td>
                     <td className="px-4 py-2.5">ZTE F670L (GPON)</td>
-                    <td className="px-4 py-2.5 font-mono text-amber-300">ZTEGC85A2202</td>
+                    <td className="px-4 py-2.5 font-mono text-amber-700 dark:text-amber-300">ZTEGC85A2202</td>
                     <td className="px-4 py-2.5 font-mono">gpon-onu_1/3/1:2</td>
                     <td className="px-4 py-2.5">Mode <b>Bridging</b> · VLAN 102 · 100M · RX -21.10 dBm</td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-purple-300">ONU Dummy #3</td>
+                    <td className="px-4 py-2.5 font-bold text-purple-700 dark:text-purple-300">ONU Dummy #3</td>
                     <td className="px-4 py-2.5">ZTE F460 (EPON / ETGH)</td>
-                    <td className="px-4 py-2.5 font-mono text-amber-300">c85a.9f11.2233</td>
+                    <td className="px-4 py-2.5 font-mono text-amber-700 dark:text-amber-300">c85a.9f11.2233</td>
                     <td className="px-4 py-2.5 font-mono">epon-onu_1/2/1:1</td>
                     <td className="px-4 py-2.5">Mode <b>Routing PPPoE</b> · VLAN 101 · 50M · RX -20.30 dBm</td>
                   </tr>
@@ -477,9 +477,9 @@ export const DocumentationGuideView: React.FC = () => {
 
           {/* Alokasi VLAN Dummy + Script MikroTik */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-[#0e1624] p-4 space-y-3">
-              <div className="flex items-center gap-2 font-bold text-white">
-                <Layers className="h-4 w-4 text-emerald-400" />
+            <div className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0e1624] p-4 space-y-3">
+              <div className="flex items-center gap-2 font-bold text-[#012970] dark:text-white">
+                <Layers className="h-4 w-4 text-[#198754] dark:text-emerald-400" />
                 <span>Skema Alokasi VLAN Standar Lab</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -488,32 +488,32 @@ export const DocumentationGuideView: React.FC = () => {
                     id: 'VLAN 100',
                     name: 'MGMT_TR069',
                     desc: 'Manajemen ACS GenieACS / TR-069 & VoIP (NAT Dimatikan)',
-                    color: 'border-amber-500/40 bg-amber-950/20 text-amber-300',
+                    color: 'border-amber-500/40 bg-[#fff4e5] dark:bg-amber-950/20 text-[#b45309] dark:text-amber-300',
                   },
                   {
                     id: 'VLAN 101',
                     name: 'PPPOE_CUST',
                     desc: 'Layanan Internet PPPoE Pelanggan Rumahan (NAT Aktif)',
-                    color: 'border-emerald-500/40 bg-emerald-950/20 text-emerald-300',
+                    color: 'border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/20 text-emerald-300',
                   },
                   {
                     id: 'VLAN 102',
                     name: 'HOTSPOT_BRIDGE',
                     desc: 'Mode Bridge ke Router Pelanggan / Voucher Hotspot',
-                    color: 'border-sky-500/40 bg-sky-950/20 text-sky-300',
+                    color: 'border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-950/20 text-[#0a58ca] dark:text-sky-300',
                   },
                   {
                     id: 'VLAN 999',
                     name: 'OLT_MGMT',
                     desc: 'Akses IP Telnet/SNMP ke Manajemen OLT ZTE C300/C320',
-                    color: 'border-purple-500/40 bg-purple-950/20 text-purple-300',
+                    color: 'border-purple-500/40 bg-[#f3eeff] dark:bg-purple-950/20 text-purple-300',
                   },
                 ].map((v) => (
                   <div key={v.id} className={`rounded-lg border p-3 ${v.color}`}>
                     <div className="font-mono text-xs font-bold">
                       {v.id} · {v.name}
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-300">{v.desc}</p>
+                    <p className="mt-1 text-[11px] text-[#475569] dark:text-slate-300">{v.desc}</p>
                   </div>
                 ))}
               </div>
@@ -540,29 +540,29 @@ export const DocumentationGuideView: React.FC = () => {
           )}
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="space-y-3 rounded-xl border border-slate-800 bg-[#0e1624] p-4">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                <Server className="h-4 w-4 text-sky-400" />
+            <div className="space-y-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0e1624] p-4">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#012970] dark:text-white">
+                <Server className="h-4 w-4 text-[#0d6efd] dark:text-sky-400" />
                 Langkah 1 — Registrasi Perangkat OLT Baru
               </h3>
-              <ol className="list-decimal space-y-2 pl-4 text-slate-300">
+              <ol className="list-decimal space-y-2 pl-4 text-[#475569] dark:text-slate-300">
                 <li>
-                  Buka menu <b className="text-white">OLTs</b> di sidebar kiri, lalu klik tombol{' '}
-                  <span className="rounded bg-emerald-600/20 px-1.5 py-0.5 font-bold text-emerald-300">
+                  Buka menu <b className="text-[#012970] dark:text-white">OLTs</b> di sidebar kiri, lalu klik tombol{' '}
+                  <span className="rounded bg-emerald-600/20 px-1.5 py-0.5 font-bold text-[#146c43] dark:text-emerald-300">
                     + Add OLT
                   </span>.
                 </li>
                 <li>
                   Isi data perangkat dummy:
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-400">
-                    <li><b>Name</b>: <code className="text-sky-300">OLT-LAB-C320</code></li>
-                    <li><b>IP Address</b>: <code className="text-sky-300">10.10.10.2</code> · <b>Telnet Port</b>: <code className="text-sky-300">23</code></li>
-                    <li><b>Username / Password</b>: akun Telnet OLT (contoh <code className="text-amber-300">zte / zxr10</code>)</li>
-                    <li><b>Enable Password</b>: password mode <code className="text-amber-300">enable</code> OLT</li>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-[#6c7f99] dark:text-slate-400">
+                    <li><b>Name</b>: <code className="text-sky-700 dark:text-sky-300">OLT-LAB-C320</code></li>
+                    <li><b>IP Address</b>: <code className="text-sky-700 dark:text-sky-300">10.10.10.2</code> · <b>Telnet Port</b>: <code className="text-sky-700 dark:text-sky-300">23</code></li>
+                    <li><b>Username / Password</b>: akun Telnet OLT (contoh <code className="text-amber-700 dark:text-amber-300">zte / zxr10</code>)</li>
+                    <li><b>Enable Password</b>: password mode <code className="text-amber-700 dark:text-amber-300">enable</code> OLT</li>
                     <li>
-                      <b>Supported PON Types</b>: pilih <code className="text-emerald-300">GPON</code> (untuk GTGH/GTGO),{' '}
-                      <code className="text-purple-300">EPON</code> (untuk ETGH/ETGO), atau{' '}
-                      <code className="text-sky-300">GPON+EPON</code> (chassis campuran).
+                      <b>Supported PON Types</b>: pilih <code className="text-emerald-700 dark:text-emerald-300">GPON</code> (untuk GTGH/GTGO),{' '}
+                      <code className="text-purple-700 dark:text-purple-300">EPON</code> (untuk ETGH/ETGO), atau{' '}
+                      <code className="text-sky-700 dark:text-sky-300">GPON+EPON</code> (chassis campuran).
                     </li>
                   </ul>
                 </li>
@@ -572,20 +572,20 @@ export const DocumentationGuideView: React.FC = () => {
               </ol>
             </div>
 
-            <div className="space-y-3 rounded-xl border border-slate-800 bg-[#0e1624] p-4">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                <Network className="h-4 w-4 text-emerald-400" />
+            <div className="space-y-3 rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0e1624] p-4">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#012970] dark:text-white">
+                <Network className="h-4 w-4 text-[#198754] dark:text-emerald-400" />
                 Langkah 2 — Buat VLAN, Tag ke Uplink &amp; Aktifkan PON Port
               </h3>
-              <ol className="list-decimal space-y-2 pl-4 text-slate-300">
+              <ol className="list-decimal space-y-2 pl-4 text-[#475569] dark:text-slate-300">
                 <li>
-                  Masuk ke detail OLT → tab <b className="text-white">VLANs</b> → klik <b>Add VLAN</b> untuk mendaftarkan VLAN <code className="text-sky-300">100, 101, 102, 999</code>. Centang <i>Used for Mgmt/TR069</i> khusus VLAN 100.
+                  Masuk ke detail OLT → tab <b className="text-[#012970] dark:text-white">VLANs</b> → klik <b>Add VLAN</b> untuk mendaftarkan VLAN <code className="text-sky-700 dark:text-sky-300">100, 101, 102, 999</code>. Centang <i>Used for Mgmt/TR069</i> khusus VLAN 100.
                 </li>
                 <li>
-                  Pindah ke tab <b className="text-white">Uplink</b> → klik <b>Configure</b> pada <code className="text-sky-300">xgei_1/19/1</code> → pilih Mode <b>Hybrid</b> → centang seluruh VLAN (100, 101, 102, 999) → klik <b>Save &amp; Tag VLANs on Uplink</b>.
+                  Pindah ke tab <b className="text-[#012970] dark:text-white">Uplink</b> → klik <b>Configure</b> pada <code className="text-sky-700 dark:text-sky-300">xgei_1/19/1</code> → pilih Mode <b>Hybrid</b> → centang seluruh VLAN (100, 101, 102, 999) → klik <b>Save &amp; Tag VLANs on Uplink</b>.
                 </li>
                 <li>
-                  Pindah ke tab <b className="text-white">PON ports</b> → pilih Slot <code className="text-emerald-300">GTGH (GPON)</code> atau <code className="text-purple-300">ETGH (EPON)</code> → klik <b>Enable</b> atau <b>Configure</b> untuk mengirim <code className="text-emerald-300">no shutdown</code> dan <code className="text-emerald-300">linktrap enable</code> ke OLT.
+                  Pindah ke tab <b className="text-[#012970] dark:text-white">PON ports</b> → pilih Slot <code className="text-emerald-700 dark:text-emerald-300">GTGH (GPON)</code> atau <code className="text-purple-700 dark:text-purple-300">ETGH (EPON)</code> → klik <b>Enable</b> atau <b>Configure</b> untuk mengirim <code className="text-emerald-700 dark:text-emerald-300">no shutdown</code> dan <code className="text-emerald-700 dark:text-emerald-300">linktrap enable</code> ke OLT.
                 </li>
                 <li>
                   Siapkan data pendukung sebelum registrasi pelanggan: menu <b>Speed &amp; ONU Types</b>, <b>Zones</b>, <b>Sectors (RK)</b>, <b>Splitters (ODP)</b>, serta akun teknisi di <b>Users &amp; Hak Akses</b>.
@@ -627,32 +627,32 @@ export const DocumentationGuideView: React.FC = () => {
                 step: 'STEP 1 · DETEKSI UNCFG',
                 title: 'Colok Kabel Fiber & Scan ONU',
                 body: 'Buka menu Unconfigured ONUs lalu klik Scan Live. OLT otomatis menjalankan show gpon onu uncfg (slot GTGH) dan show onu unauthentication (slot ETGH).',
-                accent: 'border-sky-500/40 bg-sky-950/15 text-sky-300',
+                accent: 'border-sky-500/40 bg-[#e8f1ff] dark:bg-sky-950/15 text-[#0a58ca] dark:text-sky-300',
               },
               {
                 step: 'STEP 2 · AUTHORIZE & PROFIL',
                 title: 'Isi Mode, VLAN, PPPoE & ODP',
                 body: 'Klik Authorize pada ONU yang muncul. Pilih Mode Routing (PPPoE + WiFi + TR-069) atau Bridging, pilih VLAN 101/102, Speed Profile 50M, serta lokasi Zone/RK/ODP.',
-                accent: 'border-emerald-500/40 bg-emerald-950/15 text-emerald-300',
+                accent: 'border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/15 text-emerald-300',
               },
               {
                 step: 'STEP 3 · AUTO-PROVISIONING',
                 title: 'Zero-Touch Opsional via Task',
                 body: 'Untuk aktivasi otomatis tanpa klik manual, buat aturan di menu Auto-Provisioning Tasks berdasarkan OLT, Board, PON, Vendor/Model, dan template PPPoE.',
-                accent: 'border-purple-500/40 bg-purple-950/15 text-purple-300',
+                accent: 'border-purple-500/40 bg-[#f3eeff] dark:bg-purple-950/15 text-purple-300',
               },
             ].map((item) => (
               <div
                 key={item.step}
-                className="rounded-xl border border-slate-800 bg-[#0e1624] p-4"
+                className="rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0e1624] p-4"
               >
                 <span
                   className={`inline-block rounded border px-2 py-0.5 font-mono text-[10px] font-bold ${item.accent}`}
                 >
                   {item.step}
                 </span>
-                <h4 className="mt-2 text-sm font-bold text-white">{item.title}</h4>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                <h4 className="mt-2 text-sm font-bold text-[#012970] dark:text-white">{item.title}</h4>
+                <p className="mt-1 text-xs leading-relaxed text-[#475569] dark:text-slate-300">
                   {item.body}
                 </p>
               </div>
@@ -660,15 +660,15 @@ export const DocumentationGuideView: React.FC = () => {
           </div>
 
           {/* Interactive Dummy ONU CLI Simulator */}
-          <div className="rounded-xl border border-sky-500/40 bg-[#0d1829] p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div className="rounded-xl border border-sky-500/40 bg-white dark:bg-[#0d1829] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5edf8] dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-sky-400" />
-                <h3 className="text-sm font-bold text-white">
+                <Sliders className="h-4 w-4 text-[#0d6efd] dark:text-sky-400" />
+                <h3 className="text-sm font-bold text-[#012970] dark:text-white">
                   Simulator Alat Dummy — Preview CLI Authorize GPON (GTGH) vs EPON (ETGH)
                 </h3>
               </div>
-              <span className="rounded bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-sky-300">
+              <span className="rounded bg-[#e8f1ff] dark:bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0a58ca] dark:text-sky-300">
                 Generated Real-Time dari Engine Aplikasi
               </span>
             </div>
@@ -684,26 +684,26 @@ export const DocumentationGuideView: React.FC = () => {
                     onClick={() => setSelectedPresetId(preset.id)}
                     className={`rounded-lg border p-3 text-left transition ${
                       active
-                        ? 'border-emerald-500 bg-emerald-950/40 text-white shadow-md'
-                        : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500'
+                        ? 'border-emerald-500 bg-[#e6f7ee] dark:bg-emerald-950/40 text-[#012970] dark:text-white shadow-md'
+                        : 'border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-slate-900/70 text-[#475569] dark:text-slate-300 hover:border-slate-500'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-bold text-sky-400">
+                      <span className="font-mono text-[10px] font-bold text-[#0d6efd] dark:text-sky-400">
                         {preset.badge}
                       </span>
-                      <span className="font-mono text-[10px] text-emerald-400">
+                      <span className="font-mono text-[10px] text-[#198754] dark:text-emerald-400">
                         {preset.rxDbm}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs font-bold text-white">
+                    <div className="mt-1 text-xs font-bold text-[#012970] dark:text-white">
                       {preset.onuType} · {preset.customerName}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-amber-300">
+                    <div className="mt-0.5 font-mono text-[11px] text-amber-700 dark:text-amber-300">
                       {preset.tech === 'EPON' ? 'MAC: ' : 'SN: '}
                       {preset.serialNumber}
                     </div>
-                    <div className="mt-0.5 text-[10px] text-slate-400">
+                    <div className="mt-0.5 text-[10px] text-[#6c7f99] dark:text-slate-400">
                       {preset.ponInterface}:{preset.onuIndex} · VLAN {preset.vlanId}
                     </div>
                   </button>
@@ -714,39 +714,39 @@ export const DocumentationGuideView: React.FC = () => {
             {/* Selected Dummy Metadata + Uncfg Output + Full CLI */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
               <div className="space-y-3 lg:col-span-2">
-                <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
-                  <div className="text-[11px] font-bold text-sky-300">
+                <div className="rounded-lg border border-[#e5edf8] dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/70 p-3.5 space-y-2">
+                  <div className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
                     Parameter Form Authorize (Alat Dummy Terpilih)
                   </div>
                   <div className="grid grid-cols-2 gap-y-1.5 text-[11px]">
-                    <span className="text-slate-400">Board / Teknologi</span>
-                    <span className="font-mono font-bold text-white">
+                    <span className="text-[#6c7f99] dark:text-slate-400">Board / Teknologi</span>
+                    <span className="font-mono font-bold text-[#012970] dark:text-white">
                       {selectedPreset.boardModel} ({selectedPreset.tech})
                     </span>
-                    <span className="text-slate-400">PON Interface</span>
-                    <span className="font-mono text-sky-300">
+                    <span className="text-[#6c7f99] dark:text-slate-400">PON Interface</span>
+                    <span className="font-mono text-sky-700 dark:text-sky-300">
                       {selectedPreset.ponInterface}:{selectedPreset.onuIndex}
                     </span>
-                    <span className="text-slate-400">
+                    <span className="text-[#6c7f99] dark:text-slate-400">
                       {selectedPreset.tech === 'EPON' ? 'MAC Address' : 'Serial Number'}
                     </span>
-                    <span className="font-mono text-amber-300">
+                    <span className="font-mono text-amber-700 dark:text-amber-300">
                       {selectedPreset.serialNumber}
                     </span>
-                    <span className="text-slate-400">Mode Layanan</span>
-                    <span className="font-bold text-emerald-300">
+                    <span className="text-[#6c7f99] dark:text-slate-400">Mode Layanan</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
                       {selectedPreset.onuMode} ({selectedPreset.wanMode})
                     </span>
-                    <span className="text-slate-400">VLAN / Speed</span>
-                    <span className="font-mono text-white">
+                    <span className="text-[#6c7f99] dark:text-slate-400">VLAN / Speed</span>
+                    <span className="font-mono text-[#012970] dark:text-white">
                       VLAN {selectedPreset.vlanId} · {selectedPreset.speedProfile}
                     </span>
-                    <span className="text-slate-400">ODP / Lokasi</span>
-                    <span className="text-slate-200">{selectedPreset.odp}</span>
+                    <span className="text-[#6c7f99] dark:text-slate-400">ODP / Lokasi</span>
+                    <span className="text-[#334155] dark:text-slate-200">{selectedPreset.odp}</span>
                     {selectedPreset.pppoeUsername && (
                       <>
-                        <span className="text-slate-400">Akun PPPoE</span>
-                        <span className="font-mono text-emerald-300">
+                        <span className="text-[#6c7f99] dark:text-slate-400">Akun PPPoE</span>
+                        <span className="font-mono text-emerald-700 dark:text-emerald-300">
                           {selectedPreset.pppoeUsername}
                         </span>
                       </>
@@ -780,76 +780,76 @@ export const DocumentationGuideView: React.FC = () => {
         <div className="space-y-5">
           {/* Optical Power Standards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-4">
-              <div className="flex items-center gap-2 font-bold text-emerald-300">
+            <div className="rounded-xl border border-emerald-500/40 bg-[#e6f7ee] dark:bg-emerald-950/20 p-4">
+              <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>Sinyal Optimal (-15 s/d -24 dBm)</span>
               </div>
-              <p className="mt-1.5 text-slate-300">
-                Status ONU <b>Working</b>, trafik PPPoE stabil tanpa packet loss. Contoh dummy: <code className="font-mono text-emerald-300">-19.45 dBm</code>.
+              <p className="mt-1.5 text-[#475569] dark:text-slate-300">
+                Status ONU <b>Working</b>, trafik PPPoE stabil tanpa packet loss. Contoh dummy: <code className="font-mono text-emerald-700 dark:text-emerald-300">-19.45 dBm</code>.
               </p>
             </div>
-            <div className="rounded-xl border border-amber-500/40 bg-amber-950/20 p-4">
-              <div className="flex items-center gap-2 font-bold text-amber-300">
+            <div className="rounded-xl border border-amber-500/40 bg-[#fff4e5] dark:bg-amber-950/20 p-4">
+              <div className="flex items-center gap-2 font-bold text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="h-4 w-4" />
                 <span>Sinyal Warning (-25 s/d -27 dBm)</span>
               </div>
-              <p className="mt-1.5 text-slate-300">
+              <p className="mt-1.5 text-[#475569] dark:text-slate-300">
                 Koneksi rentan putus-nyambung. Periksa konektor SC/APC di ODP, kotoran ujung pigtail, atau tekukan tajam kabel dropcore.
               </p>
             </div>
-            <div className="rounded-xl border border-rose-500/40 bg-rose-950/20 p-4">
-              <div className="flex items-center gap-2 font-bold text-rose-300">
+            <div className="rounded-xl border border-rose-500/40 bg-rose-50 dark:bg-rose-950/20 p-4">
+              <div className="flex items-center gap-2 font-bold text-rose-700 dark:text-rose-300">
                 <AlertTriangle className="h-4 w-4" />
                 <span>Kritis / Offline (&lt; -28 dBm / LOS)</span>
               </div>
-              <p className="mt-1.5 text-slate-300">
+              <p className="mt-1.5 text-[#475569] dark:text-slate-300">
                 <b>LOS</b> = kabel fiber putus/tercabut; <b>DyingGasp</b> = adaptor listrik ONU pelanggan mati/padam.
               </p>
             </div>
           </div>
 
           {/* Checklist Troubleshooting */}
-          <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0e1624]">
-            <div className="border-b border-slate-800 bg-[#121d30] px-4 py-3 font-bold text-white">
+          <div className="overflow-hidden rounded-xl border border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-[#0e1624]">
+            <div className="border-b border-[#e5edf8] dark:border-slate-800 bg-[#f4f7fc] dark:bg-[#121d30] px-4 py-3 font-bold text-[#012970] dark:text-white">
               Checklist Troubleshooting Cepat (GPON GTGH &amp; EPON ETGH)
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 bg-slate-900/80 text-[11px] text-slate-400">
+                <thead className="border-b border-[#e5edf8] dark:border-slate-800 bg-white dark:bg-slate-900/80 text-[11px] text-[#6c7f99] dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-2.5">Gejala / Masalah</th>
                     <th className="px-4 py-2.5">Penyebab Umum</th>
                     <th className="px-4 py-2.5">Perintah Cek / Solusi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 text-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80 text-[#334155] dark:text-slate-200">
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-amber-300">ONU tidak muncul di Unconfigured</td>
-                    <td className="px-4 py-2.5">Port PON masih <code className="text-rose-300">shutdown</code> atau redaman &lt; -28 dBm</td>
+                    <td className="px-4 py-2.5 font-bold text-amber-700 dark:text-amber-300">ONU tidak muncul di Unconfigured</td>
+                    <td className="px-4 py-2.5">Port PON masih <code className="text-rose-700 dark:text-rose-300">shutdown</code> atau redaman &lt; -28 dBm</td>
                     <td className="px-4 py-2.5">
-                      Cek <code className="font-mono text-sky-300">show running-config interface gpon-olt_1/3/1</code> (atau <code className="font-mono text-purple-300">epon-olt_1/2/1</code>), pastikan <code className="text-emerald-300">no shutdown</code>.
+                      Cek <code className="font-mono text-sky-700 dark:text-sky-300">show running-config interface gpon-olt_1/3/1</code> (atau <code className="font-mono text-purple-700 dark:text-purple-300">epon-olt_1/2/1</code>), pastikan <code className="text-emerald-700 dark:text-emerald-300">no shutdown</code>.
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-amber-300">ONU Working tapi PPPoE tidak dial</td>
-                    <td className="px-4 py-2.5">VLAN 101 belum di-tag pada port Uplink <code className="text-sky-300">xgei_1/19/1</code></td>
+                    <td className="px-4 py-2.5 font-bold text-amber-700 dark:text-amber-300">ONU Working tapi PPPoE tidak dial</td>
+                    <td className="px-4 py-2.5">VLAN 101 belum di-tag pada port Uplink <code className="text-sky-700 dark:text-sky-300">xgei_1/19/1</code></td>
                     <td className="px-4 py-2.5">
                       Buka tab <b>Uplink → Configure</b>, pastikan VLAN 101 ter-tag (`switchport vlan 101 tag`) dan PPPoE Server di MikroTik aktif pada VLAN 101.
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-amber-300">Sesi Telnet OLT terkunci (max session)</td>
+                    <td className="px-4 py-2.5 font-bold text-amber-700 dark:text-amber-300">Sesi Telnet OLT terkunci (max session)</td>
                     <td className="px-4 py-2.5">Login paralel dari banyak terminal/aplikasi lain bersamaan</td>
                     <td className="px-4 py-2.5">
                       Aplikasi sudah memakai antrean serial (max 1 VTY/OLT) dan jeda otomatis jika lockout terdeteksi. Hindari membuka banyak sesi Telnet manual bersamaan dengan akun yang sama.
                     </td>
                   </tr>
                   <tr>
-                    <td className="px-4 py-2.5 font-bold text-amber-300">Mode EPON (ETGH) gagal authorize</td>
+                    <td className="px-4 py-2.5 font-bold text-amber-700 dark:text-amber-300">Mode EPON (ETGH) gagal authorize</td>
                     <td className="px-4 py-2.5">Format MAC salah atau index ONU melebihi 64</td>
                     <td className="px-4 py-2.5">
-                      Gunakan format MAC ZTE <code className="font-mono text-sky-300">xxxx.xxxx.xxxx</code> dan pastikan slot terdeteksi sebagai card <b>ETGH/ETGO</b> (maks 64 ONU per port).
+                      Gunakan format MAC ZTE <code className="font-mono text-sky-700 dark:text-sky-300">xxxx.xxxx.xxxx</code> dan pastikan slot terdeteksi sebagai card <b>ETGH/ETGO</b> (maks 64 ONU per port).
                     </td>
                   </tr>
                 </tbody>
@@ -885,21 +885,21 @@ show onu detail-info epon-onu_1/2/1:1`
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-700 bg-[#0f172a] shadow-2xl"
+            className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-[#d4dfee] dark:border-slate-700 bg-white dark:bg-[#0f172a] shadow-2xl"
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-slate-800 px-4 py-3">
-              <span className="text-xs font-bold text-white sm:text-sm">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#e5edf8] dark:border-slate-800 px-4 py-3">
+              <span className="text-xs font-bold text-[#012970] dark:text-white sm:text-sm">
                 {zoomedImage.title}
               </span>
               <button
                 type="button"
                 onClick={() => setZoomedImage(null)}
-                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded p-1 text-[#6c7f99] dark:text-slate-400 hover:bg-[#eef4ff] dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto bg-slate-950 p-2 sm:p-4">
+            <div className="min-h-0 flex-1 overflow-auto bg-slate-100 dark:bg-slate-950 p-2 sm:p-4">
               <img
                 src={zoomedImage.src}
                 alt={zoomedImage.title}
