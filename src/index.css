@@ -7,21 +7,22 @@
     --font-sans: 'Nunito', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Reference-Matched Soft Ice-Blue & Royal Navy Light Palette */
-    --bg-canvas: #f6f9ff;
-    --bg-surface: #ffffff;
-    --bg-elevated: #f0f5fc;
+    /* Eye-Comfort Soft Dimmed Daylight & Royal Navy Palette (Anti-Glare) */
+    --bg-canvas: #e4ebf5;
+    --bg-surface: #f2f5fa;
+    --bg-elevated: #e8eef7;
+    --bg-input: #f7f9fd;
     --text-primary: #012970;
-    --text-body: #444b5a;
-    --text-muted: #7b8ea8;
-    --border-subtle: #e5edf8;
-    --border-input: #d4dfee;
+    --text-body: #334155;
+    --text-muted: #5c708a;
+    --border-subtle: #cfdbe9;
+    --border-input: #c1d0e4;
     --border-focus: rgba(13, 110, 253, 0.35);
     --accent-primary: #0d6efd;
-    --card-shadow: 0 2px 14px rgba(1, 41, 112, 0.06);
-    --scrollbar-track: #eef3fb;
-    --scrollbar-thumb: #c5d4e8;
-    --scrollbar-thumb-hover: #9fb5d4;
+    --card-shadow: 0 2px 12px rgba(1, 41, 112, 0.075);
+    --scrollbar-track: #dde5f1;
+    --scrollbar-thumb: #b5c6dc;
+    --scrollbar-thumb-hover: #8fa7c6;
   }
 
   .dark {
@@ -29,6 +30,7 @@
     --bg-canvas: #090d16;
     --bg-surface: #0f172a;
     --bg-elevated: #1e293b;
+    --bg-input: #020617;
     --text-primary: #f8fafc;
     --text-body: #e2e8f0;
     --text-muted: #94a3b8;
@@ -86,13 +88,14 @@
   html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
   html:not(.dark) select,
   html:not(.dark) textarea {
+    background-color: var(--bg-input);
     border-color: var(--border-input);
-    color: #334155;
+    color: #2c384a;
   }
 
   html:not(.dark) input:not([type="checkbox"]):not([type="radio"])::placeholder,
   html:not(.dark) textarea::placeholder {
-    color: #8b9db6;
+    color: #778ba6;
   }
 
   input:not([type="checkbox"]):not([type="radio"]):focus,
@@ -125,15 +128,15 @@
 
   html:not(.dark) thead th {
     color: #012970;
-    background-color: #f8fafd;
+    background-color: #e9eff8;
   }
 
   html:not(.dark) tbody tr {
-    border-color: #edf2f8;
+    border-color: #dce5f2;
   }
 
   html:not(.dark) tbody tr:hover {
-    background-color: #f4f8ff;
+    background-color: #e7effb;
   }
 
   tbody tr {
@@ -141,18 +144,40 @@
   }
 }
 
-/* Soft NiceAdmin-style elevation on Light Mode white cards & sticky header */
+/* Soft Eye-Comfort Dimmed Light Mode surfaces (eliminates harsh #ffffff glare) */
+html:not(.dark) .bg-\[\#f6f9ff\] {
+  background-color: #e4ebf5;
+}
+
+html:not(.dark) .bg-white {
+  background-color: #f3f6fb;
+}
+
+html:not(.dark) .bg-white\/95 {
+  background-color: rgba(243, 246, 251, 0.96);
+}
+
+html:not(.dark) .bg-\[\#f4f7fc\],
+html:not(.dark) .bg-\[\#f8fafd\] {
+  background-color: #e8eef7;
+}
+
 html:not(.dark) header {
-  background-color: rgba(255, 255, 255, 0.96);
-  border-bottom-color: #e4ecf7;
-  box-shadow: 0 2px 14px rgba(1, 41, 112, 0.06);
+  background-color: rgba(241, 245, 251, 0.96);
+  border-bottom-color: #cdd9e8;
+  box-shadow: 0 2px 12px rgba(1, 41, 112, 0.075);
 }
 
 html:not(.dark) .rounded-xl.border.bg-white,
 html:not(.dark) .rounded-2xl.border.bg-white,
 html:not(.dark) .rounded-xl.border.bg-white\/95 {
-  border-color: #e6edf7;
-  box-shadow: 0 2px 14px rgba(1, 41, 112, 0.055);
+  border-color: #d2deed;
+  box-shadow: 0 2px 12px rgba(1, 41, 112, 0.07);
+}
+
+/* Soften PRTG chart plot surface in Light Mode as well */
+html:not(.dark) .fill-white {
+  fill: #f5f8fc;
 }
 
 @media (max-width: 640px) {
